@@ -20,7 +20,7 @@ export async function AuthLayout({
   const dark = tone === 'dark';
   return (
     <div className={cn('flex min-h-dvh flex-col', dark ? 'bg-kds-bg text-kds-text' : 'bg-canvas')}>
-      <header className="mx-auto flex h-16 w-full max-w-[1280px] items-center gap-2 px-4 md:px-6">
+      <header className="mx-auto flex h-16 w-full items-center gap-2 px-4 md:px-6">
         <Link
           href={localizePath(locale, '/')}
           className="flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-brand-600"

@@ -25,7 +25,7 @@ export async function CustomerFooter() {
   const [t, locale, year] = await Promise.all([getT(), getLocale(), currentYear()]);
   return (
     <footer className="mt-16 border-t border-border-subtle bg-surface pb-20 md:pb-0">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 py-10 md:px-6">
+      <div className="mx-auto flex flex-col gap-6 px-4 py-10 md:px-6">
         <div>
           <p className="text-body-lg font-bold text-ink-900">{t('brand.name')}</p>
           <p className="mt-1 text-body text-ink-600">{t('footer.tagline')}</p>

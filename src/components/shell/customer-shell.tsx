@@ -10,7 +10,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col bg-canvas">
       <CustomerHeader />
       <OfflineBanner />
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 focus:outline-none md:px-6">
+      <main id="main" tabIndex={-1} className="mx-auto w-full flex-1 px-4 py-6 focus:outline-none md:px-6">
         {children}
       </main>
       <CustomerFooter />

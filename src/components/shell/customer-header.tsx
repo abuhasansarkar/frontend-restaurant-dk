@@ -17,7 +17,7 @@ export function CustomerHeader() {
     <>
       <SkipLink />
       <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-2 px-4 md:px-6">
+        <div className="mx-auto flex h-16 items-center gap-2 px-4 md:px-6">
           <Link href={href('/')} className="flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-brand-600">
             <span aria-hidden className="flex size-9 items-center justify-center rounded-lg bg-brand-500 font-bold text-white">
               {t('brand.name').charAt(0)}
