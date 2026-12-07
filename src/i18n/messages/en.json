@@ -218,6 +218,12 @@
       "ready": "Ready",
       "failed": "Failed",
       "expired": "Expired"
+    },
+    "menuItem": {
+      "available": "Available",
+      "sold_out": "Sold out",
+      "unavailable": "Hidden",
+      "draft": "Draft"
     }
   },
   "method": {
@@ -254,7 +260,38 @@
   "kitchen": {
     "soundOn": "Sound on",
     "soundOff": "Sound off",
-    "fullscreen": "Full screen"
+    "fullscreen": "Full screen",
+    "queue": "{count, plural, one {Queue: # order} other {Queue: # orders}}",
+    "offline": "Offline — showing the last known queue",
+    "empty": "No orders in the queue",
+    "cancelled": "Cancelled",
+    "late": "Late",
+    "soon": "Almost due",
+    "due": "Ready {time}",
+    "readySince": "Ready since {time}",
+    "minutesOf": "{n}/{total} min",
+    "contains": "Contains",
+    "mayContain": "May contain",
+    "ack": "Seen",
+    "accept": "Accept · {minutes} min",
+    "start": "Start",
+    "ready": "Ready",
+    "allergens": {
+      "gluten": "Gluten",
+      "crustaceans": "Crustaceans",
+      "eggs": "Eggs",
+      "fish": "Fish",
+      "peanuts": "Peanuts",
+      "soybeans": "Soy",
+      "milk": "Milk",
+      "nuts": "Nuts",
+      "celery": "Celery",
+      "mustard": "Mustard",
+      "sesame": "Sesame",
+      "sulphites": "Sulphites",
+      "lupin": "Lupin",
+      "molluscs": "Molluscs"
+    }
   },
   "driver": {
     "onShift": "On shift",
@@ -1191,6 +1228,79 @@
       "DRIVER_NOT_ON_SHIFT": "The driver is not on shift.",
       "NOT_FOUND": "The order no longer exists.",
       "FORBIDDEN": "You don't have access to do that."
+    },
+    "menu": {
+      "import": "Import",
+      "newItem": "New item",
+      "tab": {
+        "items": "Items",
+        "options": "Options in stock"
+      },
+      "emptyTitle": "Build your menu",
+      "emptyBody": "Create a category, or import a menu from a file.",
+      "newCategory": "New category",
+      "editCategory": "Edit category",
+      "search": "Search the menu…",
+      "categories": "Categories",
+      "allCategories": "All categories",
+      "timeWindow": "Only during set hours",
+      "window": "only {from}–{until}",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "movedTo": "{name} moved to position {position}",
+      "filters": "Filters",
+      "filter": {
+        "soldOut": "Sold out",
+        "hidden": "Hidden",
+        "draft": "Allergens missing"
+      },
+      "noMatch": "No items match “{q}”",
+      "noFilterMatch": "No items match the filters",
+      "emptyCategory": "No items yet",
+      "missingAllergens": "Allergens missing",
+      "noAllergens": "No allergens",
+      "variants": "{count} variants",
+      "from": "from {price}",
+      "soldOutUntil": "sold out until {time}",
+      "availabilityFor": "Availability of {name}",
+      "availability": {
+        "available": "Available",
+        "today": "Sold out for today",
+        "hidden": "Hide from the menu"
+      },
+      "availabilitySaved": {
+        "available": "{name} is available again",
+        "today": "{name} is sold out for today",
+        "hidden": "{name} is hidden from the menu"
+      },
+      "noGroups": "No option groups yet",
+      "groupRequired": "Required · choose {min}–{max}",
+      "groupOptional": "Optional · up to {max}",
+      "inStock": "In stock",
+      "soldOut": "Sold out",
+      "nameRequired": "Enter a name.",
+      "nameDa": "Name (Danish)",
+      "nameEn": "Name (English)",
+      "limitTime": "Only at certain hours",
+      "limitTimeBody": "E.g. lunch 11.00–15.00. Outside these hours customers cannot order from the category.",
+      "from_": "From",
+      "until": "Until",
+      "categorySaved": "Category saved",
+      "categoryDeleted": "Category deleted",
+      "deleteCategory": "Delete category",
+      "deleteCategoryTitle": "Delete the category?",
+      "deleteCategoryBody": "Only empty categories can be deleted. Move or delete the items first.",
+      "categoryNotEmpty": "The category still has items. Move or delete them first."
+    },
+    "diet": {
+      "vegetarian": "Vegetarian",
+      "vegan": "Vegan",
+      "gluten_free": "Gluten-free",
+      "lactose_free": "Lactose-free",
+      "halal": "Halal",
+      "spicy_1": "Mildly spicy",
+      "spicy_2": "Spicy",
+      "spicy_3": "Very spicy"
     }
   }
 }

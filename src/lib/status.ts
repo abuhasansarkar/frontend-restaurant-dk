@@ -29,15 +29,7 @@ import {
 } from 'lucide-react';
 
 /** Tone families (docs/frontend-ui-design/01 §4). A tone always means the same thing. */
-export type StatusTone =
-  | 'action'
-  | 'progress'
-  | 'transit'
-  | 'success'
-  | 'warning'
-  | 'danger'
-  | 'neutral'
-  | 'dark';
+export type StatusTone = 'action' | 'progress' | 'transit' | 'success' | 'warning' | 'danger' | 'neutral' | 'dark';
 
 interface StatusDef {
   tone: StatusTone;
@@ -129,6 +121,12 @@ export const STATUS_MAP = {
     completed: s('success', CircleCheck),
     expired: s('neutral', TimerOff),
     failed: s('danger', CircleX),
+  },
+  menuItem: {
+    available: s('success', CircleCheck),
+    sold_out: s('warning', Clock),
+    unavailable: s('neutral', EyeOff),
+    draft: s('warning', Pencil),
   },
   dataExport: {
     pending: s('progress', Loader),

@@ -218,6 +218,12 @@
       "ready": "Klar",
       "failed": "Fejlet",
       "expired": "Udløbet"
+    },
+    "menuItem": {
+      "available": "Tilgængelig",
+      "sold_out": "Udsolgt",
+      "unavailable": "Skjult",
+      "draft": "Kladde"
     }
   },
   "method": {
@@ -254,7 +260,38 @@
   "kitchen": {
     "soundOn": "Lyd til",
     "soundOff": "Lyd fra",
-    "fullscreen": "Fuld skærm"
+    "fullscreen": "Fuld skærm",
+    "queue": "{count, plural, one {Kø: # ordre} other {Kø: # ordrer}}",
+    "offline": "Offline — viser sidste kendte kø",
+    "empty": "Ingen ordrer i køen",
+    "cancelled": "Annulleret",
+    "late": "Forsinket",
+    "soon": "Snart tid",
+    "due": "Klar {time}",
+    "readySince": "Klar siden {time}",
+    "minutesOf": "{n}/{total} min",
+    "contains": "Indeholder",
+    "mayContain": "Kan indeholde",
+    "ack": "Set",
+    "accept": "Acceptér · {minutes} min",
+    "start": "Start",
+    "ready": "Klar",
+    "allergens": {
+      "gluten": "Gluten",
+      "crustaceans": "Krebsdyr",
+      "eggs": "Æg",
+      "fish": "Fisk",
+      "peanuts": "Jordnødder",
+      "soybeans": "Soja",
+      "milk": "Mælk",
+      "nuts": "Nødder",
+      "celery": "Selleri",
+      "mustard": "Sennep",
+      "sesame": "Sesam",
+      "sulphites": "Sulfitter",
+      "lupin": "Lupin",
+      "molluscs": "Bløddyr"
+    }
   },
   "driver": {
     "onShift": "På vagt",
@@ -1191,6 +1228,79 @@
       "DRIVER_NOT_ON_SHIFT": "Chaufføren er ikke på vagt.",
       "NOT_FOUND": "Ordren findes ikke længere.",
       "FORBIDDEN": "Du har ikke adgang til at gøre det."
+    },
+    "menu": {
+      "import": "Importér",
+      "newItem": "Ny vare",
+      "tab": {
+        "items": "Varer",
+        "options": "Tilvalg på lager"
+      },
+      "emptyTitle": "Byg din menu",
+      "emptyBody": "Opret en kategori, eller importér en menu fra en fil.",
+      "newCategory": "Ny kategori",
+      "editCategory": "Redigér kategori",
+      "search": "Søg i menuen…",
+      "categories": "Kategorier",
+      "allCategories": "Alle kategorier",
+      "timeWindow": "Kun i et tidsrum",
+      "window": "kun {from}–{until}",
+      "moveUp": "Flyt {name} op",
+      "moveDown": "Flyt {name} ned",
+      "movedTo": "{name} flyttet til position {position}",
+      "filters": "Filtre",
+      "filter": {
+        "soldOut": "Udsolgt",
+        "hidden": "Skjult",
+        "draft": "Mangler allergener"
+      },
+      "noMatch": "Ingen varer matcher “{q}”",
+      "noFilterMatch": "Ingen varer matcher filtrene",
+      "emptyCategory": "Ingen varer endnu",
+      "missingAllergens": "Mangler allergener",
+      "noAllergens": "Ingen allergener",
+      "variants": "{count} varianter",
+      "from": "fra {price}",
+      "soldOutUntil": "udsolgt til {time}",
+      "availabilityFor": "Tilgængelighed for {name}",
+      "availability": {
+        "available": "Tilgængelig",
+        "today": "Udsolgt resten af dagen",
+        "hidden": "Skjul fra menuen"
+      },
+      "availabilitySaved": {
+        "available": "{name} er tilgængelig igen",
+        "today": "{name} er udsolgt resten af dagen",
+        "hidden": "{name} er skjult fra menuen"
+      },
+      "noGroups": "Ingen tilvalgsgrupper endnu",
+      "groupRequired": "Påkrævet · vælg {min}–{max}",
+      "groupOptional": "Valgfri · op til {max}",
+      "inStock": "På lager",
+      "soldOut": "Udsolgt",
+      "nameRequired": "Skriv et navn.",
+      "nameDa": "Navn (dansk)",
+      "nameEn": "Navn (engelsk)",
+      "limitTime": "Kun i et bestemt tidsrum",
+      "limitTimeBody": "Fx frokost 11.00–15.00. Uden for tidsrummet kan kunderne ikke bestille fra kategorien.",
+      "from_": "Fra",
+      "until": "Til",
+      "categorySaved": "Kategorien er gemt",
+      "categoryDeleted": "Kategorien er slettet",
+      "deleteCategory": "Slet kategori",
+      "deleteCategoryTitle": "Slet kategorien?",
+      "deleteCategoryBody": "Kun tomme kategorier kan slettes. Flyt eller slet varerne først.",
+      "categoryNotEmpty": "Kategorien har stadig varer. Flyt eller slet dem først."
+    },
+    "diet": {
+      "vegetarian": "Vegetar",
+      "vegan": "Vegansk",
+      "gluten_free": "Glutenfri",
+      "lactose_free": "Laktosefri",
+      "halal": "Halal",
+      "spicy_1": "Mild stærk",
+      "spicy_2": "Stærk",
+      "spicy_3": "Meget stærk"
     }
   }
 }

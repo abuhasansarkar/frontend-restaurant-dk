@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
+import { useSyncExternalStore, type ReactNode } from 'react';
+import { Maximize, Minimize, Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format';
+import { useSoundSetting } from '@/lib/merchant/alarm';
+import { useSocketConnected } from '@/lib/realtime';
 import { useLocale, useT } from '@/i18n/client';
 import { useOnline } from '@/components/ui/states';
 import { LanguageSwitch } from './language-switch';
@@ -21,43 +23,77 @@ const serverClockSnapshot = () => null;
 function Clock() {
   const locale = useLocale();
   const minute = useSyncExternalStore(subscribeClock, clockSnapshot, serverClockSnapshot);
+  return <span className="tnum text-h3 font-semibold">{minute === null ? ' ' : formatTime(minute * MINUTE, locale)}</span>;
+}
+
+const subscribeFullscreen = (onChange: () => void) => {
+  document.addEventListener('fullscreenchange', onChange);
+  return () => document.removeEventListener('fullscreenchange', onChange);
+};
+
+function FullscreenButton() {
+  const t = useT();
+  const full = useSyncExternalStore(
+    subscribeFullscreen,
+    () => !!document.fullscreenElement,
+    () => false,
+  );
   return (
-    <span className="tnum text-h3 font-semibold">{minute === null ? ' ' : formatTime(minute * MINUTE, locale)}</span>
+    <button
+      type="button"
+      onClick={() => (full ? void document.exitFullscreen() : void document.documentElement.requestFullscreen?.().catch(() => undefined))}
+      aria-pressed={full}
+      className="inline-flex h-11 items-center gap-2 rounded-md px-3 text-caption font-semibold hover:bg-kds-surface focus-visible:outline-2 focus-visible:outline-kds-accent"
+    >
+      {full ? <Minimize aria-hidden className="size-5" /> : <Maximize aria-hidden className="size-5" />}
+      <span className="hidden md:inline">{t('kitchen.fullscreen')}</span>
+    </button>
   );
 }
 
 /** Kitchen display shell: fullscreen dark theme, no sidebar (01 §2.5, P04). */
-export function KdsShell({ restaurantName, children }: { restaurantName?: string; children: ReactNode }) {
+export function KdsShell({ restaurantName, queueCount, children }: { restaurantName?: string; queueCount?: number; children: ReactNode }) {
   const t = useT();
   const online = useOnline();
-  const [sound, setSound] = useState(true);
+  const socket = useSocketConnected();
+  const live = online && socket !== false;
+  const [sound, setSound] = useSoundSetting();
   return (
     <div className="flex min-h-dvh flex-col bg-kds-bg text-kds-text">
-      <header className="flex h-16 items-center gap-4 border-b border-white/10 px-4 md:px-6">
-        <p className="text-body-lg font-bold">{restaurantName ?? t('brand.kitchen')}</p>
+      <header className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/10 px-4 py-2 md:px-6">
+        <p className="text-body-lg font-bold">
+          {restaurantName ?? t('brand.kitchen')} <span className="font-normal text-kds-muted">· {t('nav.kitchenDisplay')}</span>
+        </p>
         <span
           role="status"
           className={cn(
             'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold',
-            online ? 'bg-kds-ok/15 text-kds-ok' : 'bg-kds-danger/15 text-kds-danger',
+            live ? 'bg-kds-ok/15 text-kds-ok' : 'bg-kds-danger/15 text-kds-danger',
           )}
         >
-          <span aria-hidden className={cn('size-2 rounded-full', online ? 'bg-kds-ok' : 'bg-kds-danger')} />
-          {online ? t('common.live') : t('common.offline')}
+          <span aria-hidden className={cn('size-2 rounded-full', live ? 'bg-kds-ok' : 'bg-kds-danger')} />
+          {live ? t('common.live') : t('common.offline')}
         </span>
+        {queueCount !== undefined ? <span className="tnum text-body font-semibold">{t('kitchen.queue', { count: queueCount })}</span> : null}
         <div className="flex-1" />
         <Clock />
         <button
           type="button"
-          onClick={() => setSound((v) => !v)}
+          onClick={() => setSound(!sound)}
           aria-pressed={sound}
           className="inline-flex h-11 items-center gap-2 rounded-md px-3 text-caption font-semibold hover:bg-kds-surface focus-visible:outline-2 focus-visible:outline-kds-accent"
         >
           {sound ? <Volume2 aria-hidden className="size-5" /> : <VolumeX aria-hidden className="size-5" />}
           {sound ? t('kitchen.soundOn') : t('kitchen.soundOff')}
         </button>
+        <FullscreenButton />
         <LanguageSwitch tone="dark" />
       </header>
+      {!live ? (
+        <p role="alert" className="bg-kds-danger px-4 py-2 text-center font-semibold text-white">
+          {t('kitchen.offline')}
+        </p>
+      ) : null}
       <main id="main" className="flex-1 p-4 md:p-6">
         {children}
       </main>
