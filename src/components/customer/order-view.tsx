@@ -106,7 +106,7 @@ export function OrderView() {
         ) : null}
       </header>
       {c.orders.map((order) => (
-        <OrderCard key={order.id} order={order} onChanged={() => void checkout.refetch()} signedIn={!!session.data} />
+        <OrderCard key={order.id} order={order} checkoutId={c.id} onChanged={() => void checkout.refetch()} signedIn={!!session.data} />
       ))}
       {!session.data && !session.isPending ? (
         <Alert
@@ -149,7 +149,17 @@ function Stepper({ order }: { order: CheckoutOrder }) {
   );
 }
 
-export function OrderCard({ order: o, onChanged, signedIn }: { order: CheckoutOrder; onChanged: () => void; signedIn: boolean }) {
+export function OrderCard({
+  order: o,
+  checkoutId,
+  onChanged,
+  signedIn,
+}: {
+  order: CheckoutOrder;
+  checkoutId: string;
+  onChanged: () => void;
+  signedIn: boolean;
+}) {
   const t = useT();
   const locale = useLocale();
   const href = useHref();
@@ -320,6 +330,11 @@ export function OrderCard({ order: o, onChanged, signedIn }: { order: CheckoutOr
         {o.status === 'placed' ? (
           <Button variant="ghost" className="text-danger-ink" onClick={() => setConfirmCancel(true)}>
             {t('customer.order.cancel')}
+          </Button>
+        ) : null}
+        {signedIn && ['delivered', 'completed', 'picked_up'].includes(o.status) ? (
+          <Button asChild variant="outline">
+            <Link href={href(`/account/orders/${checkoutId}/review/${o.id}`)}>{t('customer.order.review')}</Link>
           </Button>
         ) : null}
         {ended && signedIn ? (

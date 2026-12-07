@@ -111,7 +111,12 @@
     "driver": "Chauffør",
     "super": "Super",
     "support": "Support",
-    "sales": "Salg"
+    "sales": "Salg",
+    "customer": "Kunde",
+    "system": "System",
+    "admin": "Admin",
+    "device": "Enhed",
+    "guest": "Gæst"
   },
   "system": {
     "notFoundTitle": "Siden findes ikke",
@@ -698,6 +703,494 @@
       "NOT_FOUND": "Det findes ikke længere.",
       "CART_EXPIRED": "Kurven er udløbet. Tilføj varerne igen.",
       "serviceDown": "Tjenesten svarer ikke lige nu. Prøv igen om lidt."
+    },
+    "account": {
+      "title": "Konto",
+      "orders": "Ordrer",
+      "favourites": "Favoritter",
+      "profile": "Profil",
+      "addresses": "Adresser",
+      "notifications": "Notifikationer",
+      "privacy": "Privatliv",
+      "logout": "Log ud"
+    },
+    "search": {
+      "title": "Søg",
+      "placeholder": "Søg efter retter, restauranter eller køkkener",
+      "submit": "Søg",
+      "sort": "Sortér",
+      "sortBy": {
+        "relevance": "Relevans",
+        "price_asc": "Pris, lav til høj",
+        "price_desc": "Pris, høj til lav"
+      },
+      "tabs": {
+        "all": "Alle ({count})",
+        "restaurants": "Restauranter ({count})",
+        "dishes": "Retter ({count})"
+      },
+      "resultsFor": "Resultater for “{q}”",
+      "minChars": "Skriv mindst 2 tegn.",
+      "emptyTitle": "Ingen resultater",
+      "emptyBody": "Prøv et andet ord, eller se alle restauranter i nærheden.",
+      "restaurants": "Restauranter",
+      "dishes": "Retter",
+      "dishAt": "hos {name}",
+      "startTitle": "Hvad har du lyst til?",
+      "startBody": "Søg på en ret som “pizza” eller “butter chicken”, en restaurant eller et køkken."
+    },
+    "favourites": {
+      "title": "Favoritter",
+      "emptyTitle": "Ingen favoritter endnu",
+      "emptyBody": "Tryk på hjertet på en restaurant for at gemme den her.",
+      "add": "Gem som favorit",
+      "remove": "Fjern fra favoritter",
+      "added": "{name} er gemt som favorit",
+      "removed": "{name} er fjernet fra favoritter",
+      "signIn": "Log ind for at gemme favoritter.",
+      "notLive": "Tager ikke imod bestillinger"
+    },
+    "profile": {
+      "title": "Profil",
+      "name": "Navn",
+      "email": "Email",
+      "phone": "Mobilnummer",
+      "language": "Sprog",
+      "password": "Adgangskode",
+      "passwordBody": "Vi sender et link til din email, så du kan vælge en ny adgangskode. Du bliver logget ud alle steder bagefter.",
+      "sendReset": "Send link",
+      "resetSent": "Tjek din email for linket.",
+      "sessions": "Sessioner",
+      "sessionsBody": "Mistet en telefon eller brugt en delt computer? Log ud på alle enheder, også denne.",
+      "logoutAll": "Log ud på alle enheder",
+      "verified": "Bekræftet",
+      "unverified": "Ikke bekræftet",
+      "noPhone": "Intet nummer endnu",
+      "addPhone": "Tilføj nummer",
+      "changePhone": "Skift nummer",
+      "phoneSaved": "Dit nummer er bekræftet.",
+      "readOnly": "Navn og email kan ikke ændres her endnu. Skriv til support, hvis de skal rettes."
+    },
+    "addresses": {
+      "title": "Adresser",
+      "add": "Ny adresse",
+      "emptyTitle": "Ingen gemte adresser",
+      "emptyBody": "Gem dine adresser, så går bestillingen hurtigere.",
+      "label": "Navn på adressen",
+      "labelPlaceholder": "F.eks. Hjem eller Arbejde",
+      "instructions": "Besked til buddet",
+      "instructionsPlaceholder": "F.eks. ring på 2. sal",
+      "default": "Standard",
+      "makeDefault": "Gør til standard",
+      "edit": "Ret",
+      "delete": "Slet",
+      "deleteTitle": "Slet adressen?",
+      "deleteBody": "{address} fjernes fra dine gemte adresser.",
+      "saved": "Adressen er gemt.",
+      "deleted": "Adressen er slettet.",
+      "save": "Gem adresse",
+      "use": "Bestil hertil",
+      "newTitle": "Ny adresse",
+      "editTitle": "Ret adresse",
+      "chooseFirst": "Vælg adressen først.",
+      "chosen": "Valgt: {address}",
+      "LIMIT_REACHED": "Du har gemt det største antal adresser. Slet en for at tilføje en ny.",
+      "ADDRESS_NOT_FOUND": "Adressen kunne ikke findes. Søg igen.",
+      "saved_list": "Gemte adresser"
+    },
+    "notifications": {
+      "title": "Notifikationer",
+      "markAll": "Markér alle som læst",
+      "emptyTitle": "Ingen notifikationer",
+      "emptyBody": "Her ser du opdateringer om dine ordrer.",
+      "unread": "{count, plural, one {# ulæst} other {# ulæste}}",
+      "settings": "Indstillinger",
+      "marketing": "Nyheder og tilbud på email",
+      "marketingBody": "Højst et par gange om måneden. Du kan altid framelde dig.",
+      "orderUpdates": "Ordreopdateringer",
+      "orderUpdatesBody": "Bekræftelser og vigtige ændringer sendes altid på email og SMS, når du har en aktiv ordre.",
+      "push": "Push-beskeder",
+      "pushSoon": "Push-beskeder i browseren er ikke slået til endnu.",
+      "unreadDot": "Ulæst"
+    },
+    "privacy": {
+      "title": "Privatliv og data",
+      "consents": "Samtykker",
+      "analytics": "Statistik",
+      "analyticsBody": "Hjælper os med at forbedre siden. Vi bruger ingen statistik-cookies, før du siger ja.",
+      "marketing": "Markedsføring",
+      "marketingBody": "Nyheder og tilbud på email.",
+      "lastChanged": "Sidst ændret {date}",
+      "saved": "Dit valg er gemt.",
+      "data": "Dine data",
+      "dataBody": "Få en kopi af de oplysninger, vi har om dig (JSON-fil). Linket virker i en begrænset periode.",
+      "requestExport": "Bestil kopi af mine data",
+      "exportTitle": "Bekræft med din adgangskode",
+      "exportBody": "Af hensyn til din sikkerhed skal du bekræfte, at det er dig.",
+      "exportStarted": "Vi samler dine data. Det tager typisk et par minutter.",
+      "export": {
+        "pending": "Behandles",
+        "ready": "Klar",
+        "failed": "Fejlede",
+        "expired": "Udløbet"
+      },
+      "download": "Hent",
+      "expires": "udløber {date}",
+      "requested": "Bestilt {date}",
+      "delete": "Slet konto",
+      "deleteBody": "Din profil, adresser og favoritter slettes. Ordrehistorik anonymiseres; bogføringsdata gemmes i 5 år efter loven.",
+      "deleteButton": "Slet min konto",
+      "deleteTitle": "Slet din konto permanent?",
+      "deleteConfirm": "Det kan ikke fortrydes. Bekræft med din adgangskode.",
+      "password": "Adgangskode",
+      "deletedTitle": "Din konto er slettet",
+      "deletedBody": "Tak fordi du brugte {brand}. Du er nu logget ud.",
+      "errors": {
+        "ACCOUNT_HAS_OPEN_ORDERS": "Du har en aktiv ordre. Vent til den er afsluttet, og prøv igen.",
+        "ACCOUNT_IS_OWNER": "Kontoen ejer en restaurant. Kontakt support for at lukke den først.",
+        "ACCOUNT_IS_ADMIN": "Administratorkonti kan ikke slettes her.",
+        "REAUTH_FAILED": "Adgangskoden er forkert.",
+        "REAUTH_REQUIRED": "Indtast din adgangskode.",
+        "EXPORT_IN_PROGRESS": "Der er allerede en eksport i gang."
+      }
+    },
+    "review": {
+      "title": "Bedøm {name}",
+      "meta": "Ordre {no} · {date}",
+      "rating": "Samlet bedømmelse",
+      "star": "{n} af 5 stjerner",
+      "comment": "Fortæl andre om din oplevelse",
+      "commentHint": "Valgfrit · undgå telefonnumre og links.",
+      "submit": "Send anmeldelse",
+      "save": "Gem ændringer",
+      "thanks": "Tak! Din anmeldelse er sendt.",
+      "pending": "Den vises, når den er godkendt.",
+      "ratingRequired": "Vælg 1–5 stjerner.",
+      "editableUntil": "Du kan rette den indtil {date}.",
+      "yours": "Din anmeldelse",
+      "notReviewable": "Ordren kan ikke bedømmes.",
+      "back": "Tilbage til ordren",
+      "errors": {
+        "REVIEW_NOT_ALLOWED": "Du kan kun bedømme ordrer, der er leveret eller afhentet.",
+        "REVIEW_WINDOW_CLOSED": "Det er for længe siden, ordren blev leveret, til at den kan bedømmes.",
+        "REVIEW_EXISTS": "Du har allerede bedømt ordren.",
+        "REVIEW_EDIT_WINDOW_CLOSED": "Anmeldelsen kan ikke længere rettes."
+      }
+    },
+    "legal": {
+      "draft": "Udkast: teksten er ikke juridisk godkendt endnu.",
+      "updated": "Senest opdateret {date}",
+      "onThisPage": "På denne side",
+      "help": "Hjælp",
+      "privacy": "Privatlivspolitik",
+      "terms": "Handelsbetingelser",
+      "cookies": "Cookies",
+      "allergens": "Allergener",
+      "contactTitle": "Kontakt os",
+      "contactBody": "Har du spørgsmål til en ordre, så kontakt restauranten først: nummeret står på ordresiden. Andre spørgsmål: skriv til os.",
+      "faqSearch": "Søg i hjælpen",
+      "noFaq": "Ingen svar matcher din søgning.",
+      "cookiesSettings": "Dine valg"
+    },
+    "city": {
+      "title": "{cuisine} i {city}",
+      "titleAll": "Bestil mad i {city}",
+      "intro": "{count, plural, one {# restaurant} other {# restauranter}} i {city} på {brand}. Indtast din adresse for at se levering, pris og tid.",
+      "enterAddress": "Indtast din adresse",
+      "popular": "Køkkener i {city}",
+      "otherCities": "Andre byer",
+      "home": "Forside",
+      "noRestaurants": "Ingen restauranter her endnu."
+    }
+  },
+  "merchant": {
+    "actions": {
+      "acceptWith": "Acceptér · {minutes} min",
+      "otherPrep": "Vælg en anden tilberedningstid",
+      "accepted": "{number} er accepteret",
+      "reject": "Afvis",
+      "rejected": "{number} er afvist",
+      "cancel": "Annullér ordre",
+      "cancelled": "{number} er annulleret",
+      "to": {
+        "preparing": "Start tilberedning",
+        "ready": "Klar",
+        "picked_up": "Udlevér"
+      },
+      "done": {
+        "preparing": "{number} tilberedes",
+        "ready": "{number} er klar",
+        "picked_up": "{number} er udleveret"
+      },
+      "payAndHandOver": "Betaling og udlevering",
+      "markPaid": "Registrér betaling",
+      "assign": "Tildel chauffør",
+      "changeDriver": "Skift chauffør",
+      "unassign": "Afmeld chauffør",
+      "unassigned": "Chaufføren er afmeldt",
+      "retry": "Prøv levering igen",
+      "retried": "Ordren er klar til en ny levering",
+      "closeFailed": "Luk som mislykket",
+      "closed": "Ordren er lukket som mislykket",
+      "refund": "Refundér"
+    },
+    "prep": {
+      "title": "Tilberedningstid",
+      "body": "Hvor lang tid tager ordren? Kunden får tiden med det samme.",
+      "minutes": "{minutes} min"
+    },
+    "reason": {
+      "label": "Årsag",
+      "note": "Bemærkning",
+      "required": "Vælg en årsag.",
+      "noteRequired": "Skriv en kort bemærkning, når du vælger \"Andet\"."
+    },
+    "reject": {
+      "title": "Afvis {number}?",
+      "body": "Kunden får besked med det samme, og ordren kan ikke genåbnes.",
+      "reasons": {
+        "too_busy": "For travlt",
+        "item_unavailable": "Vare udsolgt",
+        "closing": "Vi lukker",
+        "outside_area": "Uden for leveringsområde",
+        "other": "Andet"
+      }
+    },
+    "cancel": {
+      "title": "Annullér {number}?",
+      "body": "Kunden får besked med det samme. Brug det kun, når ordren ikke kan laves.",
+      "reasons": {
+        "item_unavailable": "Vare udsolgt",
+        "kitchen_problem": "Problem i køkkenet",
+        "customer_request": "Kunden har bedt om det",
+        "other": "Andet"
+      }
+    },
+    "pay": {
+      "title": "Betaling for {number}",
+      "due": "Til betaling",
+      "payment": "Betaling",
+      "part": "Del {n}",
+      "method": "Betalingsmåde",
+      "methods": {
+        "cash": "Kontant",
+        "terminal": "Terminal"
+      },
+      "received": "Modtaget (kr.)",
+      "terminalRef": "Terminalreference",
+      "removePart": "Fjern denne del",
+      "split": "Del betalingen",
+      "tip": "Der er modtaget {amount} for meget — det registreres som drikkepenge.",
+      "short": "Der mangler {amount}.",
+      "amountInvalid": "Skriv et gyldigt beløb, fx 134,50.",
+      "confirm": "Registrér betaling",
+      "recorded": "Betalingen er registreret"
+    },
+    "assign": {
+      "title": "Tildel chauffør",
+      "body": "Chaufføren får opgaven i sin app med det samme.",
+      "none": "Restauranten har ingen chauffører endnu. Inviter dem under Personale.",
+      "tasks": "{count, plural, one {# aktiv opgave} other {# aktive opgaver}}",
+      "onShift": "På vagt",
+      "offShift": "Ikke på vagt",
+      "current": "Tildelt nu",
+      "unnamed": "Chauffør",
+      "done": "{name} har fået {number}"
+    },
+    "refund": {
+      "title": "Refundér",
+      "body": "Pengene gives tilbage uden for platformen (kontant eller terminal); her registreres refunderingen. Højst {amount}.",
+      "amount": "Beløb (kr.)",
+      "reason": "Årsag",
+      "choose": "Vælg årsag",
+      "reasons": {
+        "wrong_item": "Forkert vare",
+        "missing_item": "Manglende vare",
+        "quality": "Kvalitet",
+        "late": "Forsinket",
+        "other": "Andet"
+      },
+      "tooMuch": "Du kan højst refundere {amount}.",
+      "confirm": "Registrér refundering",
+      "done": "{amount} er registreret som refunderet"
+    },
+    "fulfilment": {
+      "delivery": "Levering",
+      "pickup": "Afhentning"
+    },
+    "tx": {
+      "cash_collection": "Kontant",
+      "terminal_collection": "Terminal",
+      "refund_offline": "Refundering",
+      "adjustment": "Justering"
+    },
+    "failReason": {
+      "no_answer": "Ingen svar",
+      "wrong_address": "Forkert adresse",
+      "refused": "Kunden afviste",
+      "unsafe": "Ikke sikkert",
+      "other": "Andet"
+    },
+    "board": {
+      "search": "Søg ordre, kunde…",
+      "type": "Type",
+      "filter": {
+        "all": "Alle",
+        "delivery": "Levering",
+        "pickup": "Afhentning"
+      },
+      "columns": "Ordrestatus",
+      "col": {
+        "new": "Nye",
+        "inProgress": "I gang",
+        "ready": "Klar",
+        "sent": "Afsendt"
+      },
+      "empty": {
+        "new": "Ingen nye ordrer",
+        "inProgress": "Intet i gang",
+        "ready": "Ingen ordrer klar",
+        "sent": "Intet afsendt"
+      },
+      "noneTitle": "Ingen åbne ordrer",
+      "noneBody": "Nye ordrer dukker op her med det samme, med lyd.",
+      "expiresIn": "Udløber om {time}",
+      "escalated": "Eskaleret",
+      "readyAt": "Klar {time}",
+      "scheduledFor": "Planlagt til {time}",
+      "driver": "Chauffør:",
+      "announce": "Ny ordre {number}, {fulfilment}, {total}",
+      "newOrderTitle": "Ny ordre",
+      "enableSound": "Klik her for at aktivere lyd ved nye ordrer",
+      "pausedTitle": "Restauranten er sat på pause",
+      "pausedBody": "Kunderne kan ikke bestille lige nu.",
+      "pausedUntil": "Kunderne kan bestille igen {time}.",
+      "scheduled": "Planlagte ({count})",
+      "scheduledTitle": "Planlagte ordrer",
+      "toHistory": "Afsluttede ordrer →"
+    },
+    "pause": {
+      "pause": "Pause",
+      "title": "Sæt nye ordrer på pause",
+      "body": "Åbne ordrer fortsætter som normalt. Kunderne ser, at I holder pause.",
+      "for": "{minutes} min",
+      "untilResumed": "Til jeg genoptager",
+      "resume": "Genoptag",
+      "paused": "Nye ordrer er sat på pause",
+      "resumed": "I tager imod ordrer igen"
+    },
+    "order": {
+      "title": "Ordre {number}",
+      "placed": "Bestilt",
+      "customer": "Kunde",
+      "items": "Varer",
+      "itemCount": "{count, plural, one {# vare} other {# varer}}",
+      "print": "Print",
+      "subtotal": "Subtotal",
+      "deliveryFee": "Levering",
+      "serviceFee": "Servicegebyr",
+      "discount": "Rabat",
+      "commission": "Platformskommission",
+      "total": "I alt",
+      "note": "Note",
+      "payment": "Betaling",
+      "collectedByDriver": "Indsamles af chauffør",
+      "difference": "Difference ved indsamling: {amount}",
+      "refunded": "Refunderet",
+      "driver": "Chauffør",
+      "noDriver": "Ingen chauffør tildelt endnu.",
+      "eta": "Forventet levering {time}",
+      "timeline": "Forløb",
+      "showPhone": "Vis telefon ({masked})",
+      "phoneHidden": "Telefonnummer skjult",
+      "masked": "Kontaktoplysninger skjules efter 24 timer",
+      "failedTitle": "{name} kunne ikke levere",
+      "notFound": "Ordren findes ikke i denne restaurant",
+      "notFoundBody": "Tjek ordrenummeret, eller gå tilbage til live ordrer."
+    },
+    "history": {
+      "tabs": "Ordrer",
+      "tab": {
+        "all": "Alle",
+        "active": "Aktive",
+        "done": "Gennemførte",
+        "cancelled": "Annullerede"
+      },
+      "search": "Søg nr., navn, telefon…",
+      "period": "Periode",
+      "range": {
+        "today": "I dag",
+        "yesterday": "I går",
+        "week": "Sidste 7 dage",
+        "month": "Sidste 30 dage"
+      },
+      "stats": {
+        "total": "Ordrer",
+        "done": "Gennemført",
+        "lost": "Afvist/annulleret",
+        "uncollected": "Ikke registreret betalt"
+      },
+      "col": {
+        "order": "Ordre",
+        "time": "Tid",
+        "customer": "Kunde",
+        "type": "Type",
+        "items": "Varer",
+        "amount": "Beløb",
+        "payment": "Betaling",
+        "status": "Status"
+      },
+      "emptyTitle": "Ingen ordrer",
+      "emptyBody": "Der er ingen ordrer, der passer til filtrene i perioden."
+    },
+    "dashboard": {
+      "period": {
+        "today": "I dag",
+        "week": "Sidste 7 dage",
+        "month": "Sidste 30 dage"
+      },
+      "vs": {
+        "today": "vs. i går",
+        "week": "vs. 7 dage før",
+        "month": "vs. 30 dage før"
+      },
+      "kpi": {
+        "orders": "Gennemførte ordrer",
+        "revenue": "Omsætning",
+        "average": "Gns. ordre",
+        "lost": "Mistede ordrer"
+      },
+      "waiting": "{count, plural, one {# ordre venter på svar} other {# ordrer venter på svar}}",
+      "toLive": "Gå til live ordrer",
+      "draftTitle": "Restauranten er ikke live endnu",
+      "draftBody": "Kunderne kan ikke se den, før den er gået live.",
+      "revenue": "Omsætning pr. dag",
+      "revenueNote": "Gennemførte ordrer inkl. levering, før refunderinger.",
+      "day": "Dag",
+      "ordersCount": "{count, plural, one {# ordre} other {# ordrer}}",
+      "topItems": "Populære retter",
+      "sold": "{count} solgt",
+      "noSales": "Intet solgt i perioden endnu.",
+      "open": "Åbne ordrer",
+      "allOrders": "Se alle ordrer",
+      "reviews": "Seneste anmeldelser",
+      "noReviews": "Ingen anmeldelser endnu.",
+      "rating": "Bedømmelse"
+    },
+    "errors": {
+      "ORDER_STATE_CONFLICT": "Ordren er allerede ændret — listen er opdateret.",
+      "ORDER_TRANSITION_NOT_ALLOWED": "Det kan ordren ikke i sin nuværende status.",
+      "PAYMENT_STATE_CONFLICT": "Betalingen kan ikke registreres nu.",
+      "COLLECTION_REQUIRED": "Registrér først, hvordan kunden betalte.",
+      "REASON_REQUIRED": "Vælg en årsag.",
+      "REFUND_EXCEEDS_PAID": "Du kan ikke refundere mere, end der er betalt.",
+      "ORDER_NOT_ASSIGNABLE": "Ordren kan ikke få en chauffør nu.",
+      "ORDER_NOT_READY": "Ordren er ikke klar endnu.",
+      "ORDER_NOT_FAILED": "Leveringen er ikke mislykket.",
+      "ASSIGNMENT_STATE_CONFLICT": "Chaufføren har allerede taget ordren.",
+      "DRIVER_NOT_ON_SHIFT": "Chaufføren er ikke på vagt.",
+      "NOT_FOUND": "Ordren findes ikke længere.",
+      "FORBIDDEN": "Du har ikke adgang til at gøre det."
     }
   }
 }

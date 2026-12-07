@@ -19,7 +19,7 @@ export function FullPageLoading({ tone = 'light' }: { tone?: 'light' | 'dark' })
   );
 }
 
-function RedirectToLogin({ loginPath }: { loginPath: string }) {
+export function RedirectToLogin({ loginPath }: { loginPath: string }) {
   const router = useRouter();
   const href = useHref();
   const path = usePublicPath();

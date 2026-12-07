@@ -6,21 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { StatusChip } from '@/components/ui/status-chip';
-import { RequireSession } from '@/components/auth/require-session';
 import { useMyOrders } from '@/lib/customer/checkout';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { useHref, useLocale, useT } from '@/i18n/client';
 
 /** C11 — my orders, one card per checkout (newest first); details at /orders/{checkoutId}. */
 export function OrderHistory() {
-  return (
-    <RequireSession loginPath="/login" allow={(s) => s.user.kind === 'person'}>
-      <History />
-    </RequireSession>
-  );
-}
-
-function History() {
   const t = useT();
   const locale = useLocale();
   const href = useHref();
@@ -28,7 +19,7 @@ function History() {
   const items = orders.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <h1 className="text-h1 font-bold text-ink-900">{t('customer.history.title')}</h1>
       {orders.isPending ? (
         <div className="flex flex-col gap-3">

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { Bike, Clock, Info, MapPin, Phone, Search, Star, Store, UtensilsCrossed } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
@@ -30,6 +30,7 @@ import type { Locale } from '@/i18n/config';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { useDebounced } from '@/lib/use-debounced';
 import { CartBar, CartRail } from './cart-rail';
+import { FavouriteButton } from './favourite-button';
 import { ItemDialog } from './item-dialog';
 
 /** "10:00" → "10.00" in Danish, unchanged in English. */
@@ -163,10 +164,13 @@ function RestaurantHeader({ restaurant: r }: { restaurant: PublicRestaurant }) {
           <h1 className="text-h1 font-bold text-ink-900">{r.name}</h1>
           <p className="text-body text-ink-600">{r.cuisines.map((c) => nameOf(locale, c)).join(' · ')}</p>
         </div>
-        <Button variant="outline" onClick={() => setInfoOpen(true)}>
-          <Info aria-hidden />
-          {t('customer.restaurant.info')}
-        </Button>
+        <div className="flex gap-2">
+          <FavouriteButton restaurantId={r.id} name={r.name} />
+          <Button variant="outline" onClick={() => setInfoOpen(true)}>
+            <Info aria-hidden />
+            {t('customer.restaurant.info')}
+          </Button>
+        </div>
       </div>
 
       <ul className="tnum flex flex-wrap items-center gap-x-5 gap-y-2 text-body text-ink-800">
@@ -335,7 +339,11 @@ function Menu({ categories, hasCombos }: { categories: MenuCategory[]; hasCombos
   const locale = useLocale();
   const [query, setQuery] = useState('');
   const debounced = useDebounced(query, 150);
-  const [openItem, setOpenItem] = useState<MenuItem | null>(null);
+  // `?item=<id>` (from search results) opens that dish straight away.
+  const linkedItem = useSearchParams().get('item');
+  const [openItem, setOpenItem] = useState<MenuItem | null>(
+    () => (linkedItem && categories.flatMap((c) => c.items).find((i) => i.id === linkedItem)) || null,
+  );
   const [active, setActive] = useState<string | null>(null);
 
   const visible = useMemo(() => {

@@ -31,8 +31,10 @@ npm run dev                  # http://localhost:3000
 | `src/components/shell/` | AppShell (merchant/admin), CustomerShell, KdsShell, DriverShell, navigation config, and the per-area guards (`MerchantArea`, `AdminArea`, `DriverArea`, `KitchenArea`). |
 | `src/components/auth/` | Sign-in, register, email code, reset, invite and device pairing forms; OtpInput, PasswordInput, RequireSession. |
 | `src/lib/auth/` | `useSession()` (`GET /me/session`), landing page per role, safe `next`, logout. |
-| `src/components/customer/` | Customer ordering: address search and pill, restaurant cards and listing, restaurant page and menu, item dialog, cart, checkout (with SMS phone check), order tracking and history. |
+| `src/components/customer/` | Customer ordering: address search and pill, restaurant cards and listing, restaurant page and menu, item dialog, cart, checkout (with SMS phone check), order tracking and history, search, the account area (favourites, profile, addresses, notifications, privacy, reviews), help and legal pages, city landing pages. |
 | `src/lib/customer/` | Customer data: chosen address and mode (`localStorage`), restaurants and menu, cart (TanStack Query, writes store the returned cart), quote and checkout, error copy. |
+| `src/components/merchant/` | Merchant back office: dashboard, live order board (tickets, alarm, pause), order detail, order history, and the shared order actions (accept, reject, status, payment and handover, driver, refund). |
+| `src/lib/merchant/` | Merchant data: orders (queries, actions, `restaurant:{rid}` room), alarm and per-second clock, error copy. |
 | `src/lib/realtime.ts` | One Socket.IO connection to `/rt`; `joinRoom()` re-joins after reconnects. |
 
 ## Conventions
@@ -42,9 +44,12 @@ npm run dev                  # http://localhost:3000
 - Do not read the current time during render. Use `useSyncExternalStore` (see the KDS clock) or a `'use cache'` function.
 - `/design-system` shows every Phase 1 component (noindex).
 - Auth is cookie-based (`rdk_access` 15 min, `rdk_refresh`). The API client refreshes once on a 401 and retries; it also retries once on `CSRF_INVALID`. The backend and frontend must share a cookie site (`localhost` in development, `COOKIE_DOMAIN` in production).
+- Layouts must always render `children` (Next checks every segment for instant navigation). Guarded areas therefore publish their state from the layout (`AreaFrame`, or `AccountArea` for the customer account) and each page wraps its content in `AreaGate` / `AccountGate`. Never import `@/i18n/server` from a module a client component imports.
 - Area guards run in the browser and only decide what to show; the API enforces every permission. Merchant menus use the permissions from `GET /merchant/me`.
 - Auth routes match the links in the backend's emails: `/verify?token=`, `/reset?token=`, `/staff/invite?token=`.
 - The customer's address and delivery/pickup mode are browser state (`rdk.location.v1`), so customer pages fetch in the browser; the cart's delivery address is kept in step with it.
 - Placing a checkout sends an `idempotency-key`; it is kept for a retry after a 503 or `IDEMPOTENCY_IN_PROGRESS` and renewed otherwise.
 - Order tracking joins `checkout:{id}` and refetches on `order.updated` (and on reconnect); it polls every 30 s only while the socket is down.
+- Legal texts (`src/content/legal.ts`) are drafts; set `NEXT_PUBLIC_LEGAL_APPROVED=true` once approved to remove the draft notice. `NEXT_PUBLIC_SUPPORT_EMAIL` shows a contact address on `/help`.
+- Merchant pages read the restaurant and the viewer's permissions with `useMerchant()` (from `MerchantArea`) and wrap content in `<Permitted permission=…>`. Order lists refetch on every `restaurant:{rid}` event and on reconnect; every action sends the order's `version`.
 - Messages support one plural form: `{count, plural, one {# vare} other {# varer}}`.

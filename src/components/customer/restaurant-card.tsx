@@ -11,7 +11,16 @@ import { cn } from '@/lib/cn';
 import { useHref, useLocale, useT } from '@/i18n/client';
 
 /** Restaurant card (02 RestaurantCard): cover, logo, cuisines, rating, ETA, fee, open state. */
-export function RestaurantCard({ restaurant: r, className }: { restaurant: RestaurantCardData; className?: string }) {
+/** `hideFees`: on pages without the visitor's address (C03), fees and times would be guesses. */
+export function RestaurantCard({
+  restaurant: r,
+  className,
+  hideFees,
+}: {
+  restaurant: RestaurantCardData;
+  className?: string;
+  hideFees?: boolean;
+}) {
   const t = useT();
   const locale = useLocale();
   const href = useHref();
@@ -60,7 +69,7 @@ export function RestaurantCard({ restaurant: r, className }: { restaurant: Resta
           )}
         </div>
         <p className="truncate text-caption text-ink-600">{r.cuisines.map((c) => nameOf(locale, c)).join(' · ')}</p>
-        <p className="tnum mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-ink-800">
+        <p className={cn('tnum mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-ink-800', hideFees && 'hidden')}>
           <span className="inline-flex items-center gap-1">
             <Clock aria-hidden className="size-4 text-ink-500" />
             {formatEtaRange(r.etaMin, r.etaMax)}

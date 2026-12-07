@@ -1,13 +1,15 @@
+'use client';
+
 import type { ReactNode } from 'react';
 import { OfflineBanner } from '@/components/ui/states';
-import { getT } from '@/i18n/server';
+import { useT } from '@/i18n/client';
 import { BottomTabBar } from './bottom-tab-bar';
 import { LanguageSwitch } from './language-switch';
 import { LogoutButton } from './logout-button';
 
 /** Driver PWA shell: top bar + bottom tabs (Opgaver · Historik · Vagt), phone-first (08). */
-export async function DriverShell({ children }: { children: ReactNode }) {
-  const t = await getT();
+export function DriverShell({ children }: { children: ReactNode }) {
+  const t = useT();
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
       <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border-subtle bg-surface px-4">

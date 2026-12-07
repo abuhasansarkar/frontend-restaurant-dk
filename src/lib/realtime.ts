@@ -1,5 +1,6 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { API_URL } from '@/lib/api/client';
 
@@ -23,4 +24,23 @@ export function joinRoom(room: string): () => void {
   return () => {
     s.off('connect', join);
   };
+}
+
+const subscribeConnection = (onChange: () => void) => {
+  const s = getSocket();
+  s.on('connect', onChange);
+  s.on('disconnect', onChange);
+  return () => {
+    s.off('connect', onChange);
+    s.off('disconnect', onChange);
+  };
+};
+
+/** Whether the live connection is up (`null` while rendering on the server). */
+export function useSocketConnected(): boolean | null {
+  return useSyncExternalStore(
+    subscribeConnection,
+    () => getSocket().connected,
+    () => null,
+  );
 }

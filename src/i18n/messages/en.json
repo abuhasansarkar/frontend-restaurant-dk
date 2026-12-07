@@ -111,7 +111,12 @@
     "driver": "Driver",
     "super": "Super",
     "support": "Support",
-    "sales": "Sales"
+    "sales": "Sales",
+    "customer": "Customer",
+    "system": "System",
+    "admin": "Admin",
+    "device": "Device",
+    "guest": "Guest"
   },
   "system": {
     "notFoundTitle": "Page not found",
@@ -698,6 +703,494 @@
       "NOT_FOUND": "It no longer exists.",
       "CART_EXPIRED": "Your cart expired. Add the items again.",
       "serviceDown": "The service isn't responding right now. Try again shortly."
+    },
+    "account": {
+      "title": "Account",
+      "orders": "Orders",
+      "favourites": "Favourites",
+      "profile": "Profile",
+      "addresses": "Addresses",
+      "notifications": "Notifications",
+      "privacy": "Privacy",
+      "logout": "Sign out"
+    },
+    "search": {
+      "title": "Search",
+      "placeholder": "Search dishes, restaurants or cuisines",
+      "submit": "Search",
+      "sort": "Sort",
+      "sortBy": {
+        "relevance": "Relevance",
+        "price_asc": "Price, low to high",
+        "price_desc": "Price, high to low"
+      },
+      "tabs": {
+        "all": "All ({count})",
+        "restaurants": "Restaurants ({count})",
+        "dishes": "Dishes ({count})"
+      },
+      "resultsFor": "Results for “{q}”",
+      "minChars": "Type at least 2 characters.",
+      "emptyTitle": "No results",
+      "emptyBody": "Try another word, or browse all restaurants nearby.",
+      "restaurants": "Restaurants",
+      "dishes": "Dishes",
+      "dishAt": "at {name}",
+      "startTitle": "What are you craving?",
+      "startBody": "Search for a dish like “pizza” or “butter chicken”, a restaurant or a cuisine."
+    },
+    "favourites": {
+      "title": "Favourites",
+      "emptyTitle": "No favourites yet",
+      "emptyBody": "Tap the heart on a restaurant to keep it here.",
+      "add": "Save as favourite",
+      "remove": "Remove from favourites",
+      "added": "{name} saved as a favourite",
+      "removed": "{name} removed from favourites",
+      "signIn": "Sign in to save favourites.",
+      "notLive": "Not taking orders"
+    },
+    "profile": {
+      "title": "Profile",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Mobile number",
+      "language": "Language",
+      "password": "Password",
+      "passwordBody": "We'll email you a link to choose a new password. You'll be signed out everywhere afterwards.",
+      "sendReset": "Send link",
+      "resetSent": "Check your email for the link.",
+      "sessions": "Sessions",
+      "sessionsBody": "Lost a phone or used a shared computer? Sign out on every device, including this one.",
+      "logoutAll": "Sign out on all devices",
+      "verified": "Verified",
+      "unverified": "Not verified",
+      "noPhone": "No number yet",
+      "addPhone": "Add number",
+      "changePhone": "Change number",
+      "phoneSaved": "Your number is verified.",
+      "readOnly": "Name and email can't be changed here yet. Write to support if they need correcting."
+    },
+    "addresses": {
+      "title": "Addresses",
+      "add": "New address",
+      "emptyTitle": "No saved addresses",
+      "emptyBody": "Save your addresses to order faster.",
+      "label": "Name for the address",
+      "labelPlaceholder": "E.g. Home or Work",
+      "instructions": "Note for the driver",
+      "instructionsPlaceholder": "E.g. ring on the 2nd floor",
+      "default": "Default",
+      "makeDefault": "Make default",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteTitle": "Delete the address?",
+      "deleteBody": "{address} will be removed from your saved addresses.",
+      "saved": "Address saved.",
+      "deleted": "Address deleted.",
+      "save": "Save address",
+      "use": "Order here",
+      "newTitle": "New address",
+      "editTitle": "Edit address",
+      "chooseFirst": "Choose the address first.",
+      "chosen": "Chosen: {address}",
+      "LIMIT_REACHED": "You've saved the maximum number of addresses. Delete one to add another.",
+      "ADDRESS_NOT_FOUND": "We couldn't find that address. Search again.",
+      "saved_list": "Saved addresses"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "markAll": "Mark all as read",
+      "emptyTitle": "No notifications",
+      "emptyBody": "Updates about your orders show up here.",
+      "unread": "{count} unread",
+      "settings": "Settings",
+      "marketing": "News and offers by email",
+      "marketingBody": "A few times a month at most. Unsubscribe any time.",
+      "orderUpdates": "Order updates",
+      "orderUpdatesBody": "Confirmations and important changes are always sent by email and SMS while you have an active order.",
+      "push": "Push notifications",
+      "pushSoon": "Browser push notifications aren't switched on yet.",
+      "unreadDot": "Unread"
+    },
+    "privacy": {
+      "title": "Privacy and data",
+      "consents": "Consents",
+      "analytics": "Statistics",
+      "analyticsBody": "Helps us improve the site. We use no statistics cookies until you say yes.",
+      "marketing": "Marketing",
+      "marketingBody": "News and offers by email.",
+      "lastChanged": "Last changed {date}",
+      "saved": "Your choice is saved.",
+      "data": "Your data",
+      "dataBody": "Get a copy of the information we hold about you (a JSON file). The link works for a limited time.",
+      "requestExport": "Request a copy of my data",
+      "exportTitle": "Confirm with your password",
+      "exportBody": "For your security, confirm that it's you.",
+      "exportStarted": "We're collecting your data. It usually takes a few minutes.",
+      "export": {
+        "pending": "Processing",
+        "ready": "Ready",
+        "failed": "Failed",
+        "expired": "Expired"
+      },
+      "download": "Download",
+      "expires": "expires {date}",
+      "requested": "Requested {date}",
+      "delete": "Delete account",
+      "deleteBody": "Your profile, addresses and favourites are deleted. Order history is anonymised; bookkeeping records are kept for 5 years by law.",
+      "deleteButton": "Delete my account",
+      "deleteTitle": "Delete your account permanently?",
+      "deleteConfirm": "This can't be undone. Confirm with your password.",
+      "password": "Password",
+      "deletedTitle": "Your account is deleted",
+      "deletedBody": "Thanks for using {brand}. You're now signed out.",
+      "errors": {
+        "ACCOUNT_HAS_OPEN_ORDERS": "You have an active order. Wait until it's finished and try again.",
+        "ACCOUNT_IS_OWNER": "This account owns a restaurant. Contact support to close it first.",
+        "ACCOUNT_IS_ADMIN": "Admin accounts can't be deleted here.",
+        "REAUTH_FAILED": "The password is wrong.",
+        "REAUTH_REQUIRED": "Enter your password.",
+        "EXPORT_IN_PROGRESS": "An export is already in progress."
+      }
+    },
+    "review": {
+      "title": "Rate {name}",
+      "meta": "Order {no} · {date}",
+      "rating": "Overall rating",
+      "star": "{n} of 5 stars",
+      "comment": "Tell others about your experience",
+      "commentHint": "Optional · avoid phone numbers and links.",
+      "submit": "Send review",
+      "save": "Save changes",
+      "thanks": "Thanks! Your review has been sent.",
+      "pending": "It will show once it's approved.",
+      "ratingRequired": "Choose 1–5 stars.",
+      "editableUntil": "You can edit it until {date}.",
+      "yours": "Your review",
+      "notReviewable": "This order can't be rated.",
+      "back": "Back to the order",
+      "errors": {
+        "REVIEW_NOT_ALLOWED": "You can only rate orders that were delivered or picked up.",
+        "REVIEW_WINDOW_CLOSED": "It's been too long since the order to rate it.",
+        "REVIEW_EXISTS": "You've already rated this order.",
+        "REVIEW_EDIT_WINDOW_CLOSED": "The review can no longer be edited."
+      }
+    },
+    "legal": {
+      "draft": "Draft: this text has not been legally approved yet.",
+      "updated": "Last updated {date}",
+      "onThisPage": "On this page",
+      "help": "Help",
+      "privacy": "Privacy policy",
+      "terms": "Terms",
+      "cookies": "Cookies",
+      "allergens": "Allergens",
+      "contactTitle": "Contact us",
+      "contactBody": "Questions about an order? Contact the restaurant first: its number is on the order page. Anything else: write to us.",
+      "faqSearch": "Search help",
+      "noFaq": "No answers match your search.",
+      "cookiesSettings": "Your choices"
+    },
+    "city": {
+      "title": "{cuisine} in {city}",
+      "titleAll": "Order food in {city}",
+      "intro": "{count, plural, one {# restaurant} other {# restaurants}} in {city} on {brand}. Enter your address to see delivery, price and time.",
+      "enterAddress": "Enter your address",
+      "popular": "Cuisines in {city}",
+      "otherCities": "Other cities",
+      "home": "Home",
+      "noRestaurants": "No restaurants here yet."
+    }
+  },
+  "merchant": {
+    "actions": {
+      "acceptWith": "Accept · {minutes} min",
+      "otherPrep": "Choose another prep time",
+      "accepted": "{number} accepted",
+      "reject": "Reject",
+      "rejected": "{number} rejected",
+      "cancel": "Cancel order",
+      "cancelled": "{number} cancelled",
+      "to": {
+        "preparing": "Start preparing",
+        "ready": "Ready",
+        "picked_up": "Hand over"
+      },
+      "done": {
+        "preparing": "{number} is being prepared",
+        "ready": "{number} is ready",
+        "picked_up": "{number} handed over"
+      },
+      "payAndHandOver": "Payment and handover",
+      "markPaid": "Record payment",
+      "assign": "Assign driver",
+      "changeDriver": "Change driver",
+      "unassign": "Unassign driver",
+      "unassigned": "Driver unassigned",
+      "retry": "Retry delivery",
+      "retried": "The order is ready for another delivery",
+      "closeFailed": "Close as failed",
+      "closed": "Order closed as failed",
+      "refund": "Refund"
+    },
+    "prep": {
+      "title": "Prep time",
+      "body": "How long will the order take? The customer sees the time right away.",
+      "minutes": "{minutes} min"
+    },
+    "reason": {
+      "label": "Reason",
+      "note": "Note",
+      "required": "Choose a reason.",
+      "noteRequired": "Add a short note when you choose \"Other\"."
+    },
+    "reject": {
+      "title": "Reject {number}?",
+      "body": "The customer is told right away, and the order cannot be reopened.",
+      "reasons": {
+        "too_busy": "Too busy",
+        "item_unavailable": "Item unavailable",
+        "closing": "Closing",
+        "outside_area": "Outside delivery area",
+        "other": "Other"
+      }
+    },
+    "cancel": {
+      "title": "Cancel {number}?",
+      "body": "The customer is told right away. Only use this when the order cannot be made.",
+      "reasons": {
+        "item_unavailable": "Item unavailable",
+        "kitchen_problem": "Kitchen problem",
+        "customer_request": "Customer request",
+        "other": "Other"
+      }
+    },
+    "pay": {
+      "title": "Payment for {number}",
+      "due": "Amount due",
+      "payment": "Payment",
+      "part": "Part {n}",
+      "method": "Payment method",
+      "methods": {
+        "cash": "Cash",
+        "terminal": "Terminal"
+      },
+      "received": "Received (kr.)",
+      "terminalRef": "Terminal reference",
+      "removePart": "Remove this part",
+      "split": "Split the payment",
+      "tip": "{amount} more than due was received — it is recorded as a tip.",
+      "short": "{amount} is still missing.",
+      "amountInvalid": "Enter a valid amount, e.g. 134.50.",
+      "confirm": "Record payment",
+      "recorded": "Payment recorded"
+    },
+    "assign": {
+      "title": "Assign driver",
+      "body": "The driver gets the task in their app right away.",
+      "none": "The restaurant has no drivers yet. Invite them under Staff.",
+      "tasks": "{count, plural, one {# active task} other {# active tasks}}",
+      "onShift": "On shift",
+      "offShift": "Not on shift",
+      "current": "Assigned now",
+      "unnamed": "Driver",
+      "done": "{name} now has {number}"
+    },
+    "refund": {
+      "title": "Refund",
+      "body": "The money is returned outside the platform (cash or terminal); this records the refund. At most {amount}.",
+      "amount": "Amount (kr.)",
+      "reason": "Reason",
+      "choose": "Choose a reason",
+      "reasons": {
+        "wrong_item": "Wrong item",
+        "missing_item": "Missing item",
+        "quality": "Quality",
+        "late": "Late",
+        "other": "Other"
+      },
+      "tooMuch": "You can refund at most {amount}.",
+      "confirm": "Record refund",
+      "done": "{amount} recorded as refunded"
+    },
+    "fulfilment": {
+      "delivery": "Delivery",
+      "pickup": "Pickup"
+    },
+    "tx": {
+      "cash_collection": "Cash",
+      "terminal_collection": "Terminal",
+      "refund_offline": "Refund",
+      "adjustment": "Adjustment"
+    },
+    "failReason": {
+      "no_answer": "No answer",
+      "wrong_address": "Wrong address",
+      "refused": "Customer refused",
+      "unsafe": "Unsafe",
+      "other": "Other"
+    },
+    "board": {
+      "search": "Search order, customer…",
+      "type": "Type",
+      "filter": {
+        "all": "All",
+        "delivery": "Delivery",
+        "pickup": "Pickup"
+      },
+      "columns": "Order status",
+      "col": {
+        "new": "New",
+        "inProgress": "In progress",
+        "ready": "Ready",
+        "sent": "Sent"
+      },
+      "empty": {
+        "new": "No new orders",
+        "inProgress": "Nothing in progress",
+        "ready": "No orders ready",
+        "sent": "Nothing sent"
+      },
+      "noneTitle": "No open orders",
+      "noneBody": "New orders appear here right away, with sound.",
+      "expiresIn": "Expires in {time}",
+      "escalated": "Escalated",
+      "readyAt": "Ready {time}",
+      "scheduledFor": "Scheduled for {time}",
+      "driver": "Driver:",
+      "announce": "New order {number}, {fulfilment}, {total}",
+      "newOrderTitle": "New order",
+      "enableSound": "Click here to turn on sound for new orders",
+      "pausedTitle": "The restaurant is paused",
+      "pausedBody": "Customers cannot order right now.",
+      "pausedUntil": "Customers can order again at {time}.",
+      "scheduled": "Scheduled ({count})",
+      "scheduledTitle": "Scheduled orders",
+      "toHistory": "Finished orders →"
+    },
+    "pause": {
+      "pause": "Pause",
+      "title": "Pause new orders",
+      "body": "Open orders continue as normal. Customers see that you are paused.",
+      "for": "{minutes} min",
+      "untilResumed": "Until I resume",
+      "resume": "Resume",
+      "paused": "New orders paused",
+      "resumed": "You are taking orders again"
+    },
+    "order": {
+      "title": "Order {number}",
+      "placed": "Placed",
+      "customer": "Customer",
+      "items": "Items",
+      "itemCount": "{count, plural, one {# item} other {# items}}",
+      "print": "Print",
+      "subtotal": "Subtotal",
+      "deliveryFee": "Delivery",
+      "serviceFee": "Service fee",
+      "discount": "Discount",
+      "commission": "Platform commission",
+      "total": "Total",
+      "note": "Note",
+      "payment": "Payment",
+      "collectedByDriver": "Collected by driver",
+      "difference": "Collection difference: {amount}",
+      "refunded": "Refunded",
+      "driver": "Driver",
+      "noDriver": "No driver assigned yet.",
+      "eta": "Expected delivery {time}",
+      "timeline": "Timeline",
+      "showPhone": "Show phone ({masked})",
+      "phoneHidden": "Phone number hidden",
+      "masked": "Contact details are hidden after 24 hours",
+      "failedTitle": "{name} could not deliver",
+      "notFound": "This order does not exist in this restaurant",
+      "notFoundBody": "Check the order number, or go back to live orders."
+    },
+    "history": {
+      "tabs": "Orders",
+      "tab": {
+        "all": "All",
+        "active": "Active",
+        "done": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "search": "Search number, name, phone…",
+      "period": "Period",
+      "range": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "week": "Last 7 days",
+        "month": "Last 30 days"
+      },
+      "stats": {
+        "total": "Orders",
+        "done": "Completed",
+        "lost": "Rejected/cancelled",
+        "uncollected": "Not recorded as paid"
+      },
+      "col": {
+        "order": "Order",
+        "time": "Time",
+        "customer": "Customer",
+        "type": "Type",
+        "items": "Items",
+        "amount": "Amount",
+        "payment": "Payment",
+        "status": "Status"
+      },
+      "emptyTitle": "No orders",
+      "emptyBody": "No orders in this period match the filters."
+    },
+    "dashboard": {
+      "period": {
+        "today": "Today",
+        "week": "Last 7 days",
+        "month": "Last 30 days"
+      },
+      "vs": {
+        "today": "vs. yesterday",
+        "week": "vs. previous 7 days",
+        "month": "vs. previous 30 days"
+      },
+      "kpi": {
+        "orders": "Completed orders",
+        "revenue": "Revenue",
+        "average": "Average order",
+        "lost": "Lost orders"
+      },
+      "waiting": "{count, plural, one {# order is waiting for an answer} other {# orders are waiting for an answer}}",
+      "toLive": "Go to live orders",
+      "draftTitle": "The restaurant is not live yet",
+      "draftBody": "Customers cannot see it until it goes live.",
+      "revenue": "Revenue per day",
+      "revenueNote": "Completed orders incl. delivery, before refunds.",
+      "day": "Day",
+      "ordersCount": "{count, plural, one {# order} other {# orders}}",
+      "topItems": "Popular dishes",
+      "sold": "{count} sold",
+      "noSales": "Nothing sold in this period yet.",
+      "open": "Open orders",
+      "allOrders": "See all orders",
+      "reviews": "Latest reviews",
+      "noReviews": "No reviews yet.",
+      "rating": "Rating"
+    },
+    "errors": {
+      "ORDER_STATE_CONFLICT": "The order has already changed — the list is updated.",
+      "ORDER_TRANSITION_NOT_ALLOWED": "The order can't do that in its current status.",
+      "PAYMENT_STATE_CONFLICT": "The payment cannot be recorded now.",
+      "COLLECTION_REQUIRED": "First record how the customer paid.",
+      "REASON_REQUIRED": "Choose a reason.",
+      "REFUND_EXCEEDS_PAID": "You cannot refund more than was paid.",
+      "ORDER_NOT_ASSIGNABLE": "The order cannot get a driver now.",
+      "ORDER_NOT_READY": "The order is not ready yet.",
+      "ORDER_NOT_FAILED": "The delivery has not failed.",
+      "ASSIGNMENT_STATE_CONFLICT": "The driver has already taken the order.",
+      "DRIVER_NOT_ON_SHIFT": "The driver is not on shift.",
+      "NOT_FOUND": "The order no longer exists.",
+      "FORBIDDEN": "You don't have access to do that."
     }
   }
 }
