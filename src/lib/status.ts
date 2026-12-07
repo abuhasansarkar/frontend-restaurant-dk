@@ -89,6 +89,13 @@ export const STATUS_MAP = {
     paused: s('warning', Pause),
     suspended: s('danger', ShieldX),
   },
+  /** The restaurant right now (computedStatus.state), M04. */
+  restaurantNow: {
+    open: s('success', CircleCheck),
+    closed: s('neutral', Circle),
+    paused: s('warning', Pause),
+    hidden: s('neutral', EyeOff),
+  },
   membership: {
     active: s('success', CircleCheck),
     deactivated: s('neutral', Circle),

@@ -39,7 +39,8 @@
     "reconnecting": "Forbindelse mistet — prøver igen",
     "comingSoon": "Denne side bygges i en senere fase.",
     "specLink": "Se specifikationen",
-    "edit": "Redigér"
+    "edit": "Redigér",
+    "opensInNewTab": "(åbner i en ny fane)"
   },
   "nav": {
     "home": "Hjem",
@@ -225,6 +226,12 @@
       "sold_out": "Udsolgt",
       "unavailable": "Skjult",
       "draft": "Kladde"
+    },
+    "restaurantNow": {
+      "open": "Åben",
+      "closed": "Lukket",
+      "paused": "På pause",
+      "hidden": "Skjult"
     }
   },
   "method": {
@@ -1585,6 +1592,114 @@
       "doneToast": "Menuen er importeret",
       "another": "Importér en fil mere",
       "toMenu": "Gå til menuen"
+    },
+    "settings": {
+      "intro": "Det, kunderne ser, og hvornår de kan bestille.",
+      "profile": "Profil",
+      "profileBody": "Navn, køkkentyper, beskrivelse, logo, coverbillede og adresse.",
+      "hours": "Åbningstider",
+      "hoursBody": "Ugentlige tider, særlige dage, pause og tilberedningstid.",
+      "zones": "Leveringszoner",
+      "zonesBody": "Hvor I leverer, minimumsordre og leveringsgebyr.",
+      "pickup": "Afhentning",
+      "pickupBody": "Afhentning og levering til og fra, og vejledning til kunderne."
+    },
+    "profile": {
+      "viewAsCustomer": "Se som kunde",
+      "name": "Restaurantens navn",
+      "nameInvalid": "Navnet skal være 2–100 tegn.",
+      "cuisines": "Køkkentyper",
+      "cuisinesHint": "vælg op til {max}",
+      "cuisinesRequired": "Vælg mindst én køkkentype.",
+      "phone": "Telefon",
+      "phoneHint": "Vises for kunderne, fx til spørgsmål om allergener.",
+      "phoneInvalid": "Skriv et gyldigt telefonnummer, fx +45 33 12 34 56.",
+      "images": "Billeder",
+      "logo": "Logo (1:1)",
+      "logoHint": "Kvadratisk, mindst 256 × 256 pixels.",
+      "cover": "Coverbillede (16:9)",
+      "coverHint": "Vises øverst på jeres side. Mindst 800 pixels bredt.",
+      "addImage": "Tilføj billede",
+      "changeImage": "Skift billede",
+      "removeImage": "Fjern",
+      "address": "Adresse",
+      "noAddress": "Ingen adresse endnu.",
+      "pin": "Placering: {lat}, {lng}",
+      "addAddress": "Tilføj adresse",
+      "changeAddress": "Skift adresse",
+      "addressLiveNote": "Adressen bestemmer, hvor I leverer. Leveringszoner med radius flytter med; tegnede zoner skal gennemgås, hvis I flytter.",
+      "slugLocked": "Webadresse: /r/{slug} (låst, efter at restauranten er gået live)",
+      "slugDraft": "Webadresse: /r/{slug} (følger navn og by, indtil restauranten går live)",
+      "saved": "Profilen er gemt",
+      "errors": {
+        "PIN_TOO_FAR": "Placeringen er for langt fra adressen. Vælg adressen igen.",
+        "ADDRESS_REQUIRED": "En live restaurant skal have en adresse og en placering.",
+        "RESTAURANT_SUSPENDED": "Restauranten er suspenderet og kan ikke ændres. Kontakt support."
+      }
+    },
+    "hours": {
+      "now": "Status nu",
+      "pausedUntil": "Pause indtil {time}",
+      "pausedOpen": "På pause, indtil I genoptager",
+      "closesAt": "Lukker {time}",
+      "opensAt": "Åbner {when}",
+      "noHours": "Ingen åbningstider sat",
+      "prep": "Tilberedningstid",
+      "minutes": "{minutes} min",
+      "prepSaved": "Tilberedningstiden er nu {minutes} min",
+      "pausedNote": "Kunderne kan ikke bestille. Ordrer, der allerede er modtaget, skal stadig færdiggøres.",
+      "weekly": "Ugentlige tider",
+      "weeklyNote": "Dansk tid. Et tidsrum kan gå over midnat, fx 17.00–01.00.",
+      "copyMonday": "Kopiér mandag til alle hverdage",
+      "weekday": {
+        "1": "Mandag",
+        "2": "Tirsdag",
+        "3": "Onsdag",
+        "4": "Torsdag",
+        "5": "Fredag",
+        "6": "Lørdag",
+        "7": "Søndag"
+      },
+      "closed": "Lukket",
+      "closedAllDay": "Lukket hele dagen",
+      "opensLabel": "{day}: åbner",
+      "closesLabel": "{day}: lukker",
+      "serviceLabel": "{day}: gælder for",
+      "service": {
+        "all": "Levering og afhentning",
+        "delivery": "Kun levering",
+        "pickup": "Kun afhentning"
+      },
+      "nextDay": "til {time} (næste dag)",
+      "removeRange": "Fjern tidsrum om {day}",
+      "addRange": "Tilføj tidsrum",
+      "overlap": "Nogle tidsrum overlapper hinanden. Ret de markerede tider.",
+      "sameTimes": "Åbner og lukker kan ikke være samme tidspunkt.",
+      "lastOrder": "Sidste bestilling",
+      "lastOrderHint": "Hvor længe før lukketid kunderne kan bestille.",
+      "untilClosing": "Helt til lukketid",
+      "beforeClosing": "{minutes} min før lukketid",
+      "scheduledWhenPaused": "Tag imod forudbestillinger, mens I holder pause",
+      "saved": "Åbningstiderne er gemt",
+      "special": "Særlige dage",
+      "specialNote": "Helligdage og ændrede tider. De går forud for de ugentlige tider.",
+      "addSpecial": "Tilføj særlig dag",
+      "addSpecialSave": "Tilføj",
+      "date": "Dato",
+      "serviceTitle": "Gælder for",
+      "changedHours": "Ændrede tider",
+      "opens": "Åbner",
+      "closes": "Lukker",
+      "note": "Note",
+      "notePlaceholder": "Fx Juleaften",
+      "dateInvalid": "Vælg en dato fra i dag og frem.",
+      "specialAdded": "{date} er tilføjet",
+      "specialRemoved": "{date} er fjernet",
+      "removeSpecial": "Fjern særlig dag {date}",
+      "noSpecial": "Ingen særlige dage planlagt.",
+      "errors": {
+        "NO_SERVICE_ENABLED": "Slå levering eller afhentning til."
+      }
     }
   }
 }

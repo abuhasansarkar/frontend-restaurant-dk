@@ -39,7 +39,8 @@
     "reconnecting": "Connection lost — retrying",
     "comingSoon": "This page is built in a later phase.",
     "specLink": "See the specification",
-    "edit": "Edit"
+    "edit": "Edit",
+    "opensInNewTab": "(opens in a new tab)"
   },
   "nav": {
     "home": "Home",
@@ -225,6 +226,12 @@
       "sold_out": "Sold out",
       "unavailable": "Hidden",
       "draft": "Draft"
+    },
+    "restaurantNow": {
+      "open": "Open",
+      "closed": "Closed",
+      "paused": "Paused",
+      "hidden": "Hidden"
     }
   },
   "method": {
@@ -1585,6 +1592,114 @@
       "doneToast": "Menu imported",
       "another": "Import another file",
       "toMenu": "Go to the menu"
+    },
+    "settings": {
+      "intro": "What customers see, and when they can order.",
+      "profile": "Profile",
+      "profileBody": "Name, cuisines, description, logo, cover photo and address.",
+      "hours": "Opening hours",
+      "hoursBody": "Weekly hours, special days, pause and prep time.",
+      "zones": "Delivery zones",
+      "zonesBody": "Where you deliver, minimum order and delivery fee.",
+      "pickup": "Pickup",
+      "pickupBody": "Pickup and delivery on or off, and instructions for customers."
+    },
+    "profile": {
+      "viewAsCustomer": "View as customer",
+      "name": "Restaurant name",
+      "nameInvalid": "The name must be 2–100 characters.",
+      "cuisines": "Cuisines",
+      "cuisinesHint": "choose up to {max}",
+      "cuisinesRequired": "Choose at least one cuisine.",
+      "phone": "Phone",
+      "phoneHint": "Shown to customers, e.g. for allergen questions.",
+      "phoneInvalid": "Enter a valid phone number, e.g. +45 33 12 34 56.",
+      "images": "Images",
+      "logo": "Logo (1:1)",
+      "logoHint": "Square, at least 256 × 256 pixels.",
+      "cover": "Cover photo (16:9)",
+      "coverHint": "Shown at the top of your page. At least 800 pixels wide.",
+      "addImage": "Add image",
+      "changeImage": "Change image",
+      "removeImage": "Remove",
+      "address": "Address",
+      "noAddress": "No address yet.",
+      "pin": "Location: {lat}, {lng}",
+      "addAddress": "Add address",
+      "changeAddress": "Change address",
+      "addressLiveNote": "The address decides where you deliver. Radius zones move with it; drawn zones need a review if you move.",
+      "slugLocked": "Web address: /r/{slug} (locked since the restaurant went live)",
+      "slugDraft": "Web address: /r/{slug} (follows name and city until the restaurant goes live)",
+      "saved": "Profile saved",
+      "errors": {
+        "PIN_TOO_FAR": "The location is too far from the address. Choose the address again.",
+        "ADDRESS_REQUIRED": "A live restaurant needs an address and a location.",
+        "RESTAURANT_SUSPENDED": "The restaurant is suspended and cannot be changed. Contact support."
+      }
+    },
+    "hours": {
+      "now": "Status now",
+      "pausedUntil": "Paused until {time}",
+      "pausedOpen": "Paused until you resume",
+      "closesAt": "Closes at {time}",
+      "opensAt": "Opens {when}",
+      "noHours": "No opening hours set",
+      "prep": "Prep time",
+      "minutes": "{minutes} min",
+      "prepSaved": "Prep time is now {minutes} min",
+      "pausedNote": "Customers cannot order. Orders already received must still be completed.",
+      "weekly": "Weekly hours",
+      "weeklyNote": "Danish time. A range may run past midnight, e.g. 17:00–01:00.",
+      "copyMonday": "Copy Monday to all weekdays",
+      "weekday": {
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday",
+        "7": "Sunday"
+      },
+      "closed": "Closed",
+      "closedAllDay": "Closed all day",
+      "opensLabel": "{day}: opens",
+      "closesLabel": "{day}: closes",
+      "serviceLabel": "{day}: applies to",
+      "service": {
+        "all": "Delivery and pickup",
+        "delivery": "Delivery only",
+        "pickup": "Pickup only"
+      },
+      "nextDay": "until {time} (next day)",
+      "removeRange": "Remove range on {day}",
+      "addRange": "Add range",
+      "overlap": "Some ranges overlap. Fix the marked times.",
+      "sameTimes": "Opening and closing cannot be the same time.",
+      "lastOrder": "Last order",
+      "lastOrderHint": "How long before closing customers can order.",
+      "untilClosing": "Right up to closing",
+      "beforeClosing": "{minutes} min before closing",
+      "scheduledWhenPaused": "Accept scheduled orders while paused",
+      "saved": "Opening hours saved",
+      "special": "Special days",
+      "specialNote": "Holidays and changed hours. They take priority over the weekly hours.",
+      "addSpecial": "Add special day",
+      "addSpecialSave": "Add",
+      "date": "Date",
+      "serviceTitle": "Applies to",
+      "changedHours": "Changed hours",
+      "opens": "Opens",
+      "closes": "Closes",
+      "note": "Note",
+      "notePlaceholder": "E.g. Christmas Eve",
+      "dateInvalid": "Choose a date from today onwards.",
+      "specialAdded": "{date} added",
+      "specialRemoved": "{date} removed",
+      "removeSpecial": "Remove special day {date}",
+      "noSpecial": "No special days planned.",
+      "errors": {
+        "NO_SERVICE_ENABLED": "Turn on delivery or pickup."
+      }
     }
   }
 }
