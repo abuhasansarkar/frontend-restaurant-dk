@@ -1,0 +1,389 @@
+{
+  "brand": {
+    "name": "{brand}",
+    "business": "{brand} Business",
+    "admin": "{brand} Admin",
+    "kitchen": "{brand} Kitchen",
+    "driver": "{brand} Driver"
+  },
+  "common": {
+    "skipToContent": "Skip to content",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "back": "Back",
+    "retry": "Try again",
+    "search": "Search",
+    "loading": "Loading…",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "profile": "Profile",
+    "help": "Help",
+    "logout": "Log out",
+    "language": "Language",
+    "danish": "Dansk",
+    "english": "English",
+    "required": "Required",
+    "optional": "optional",
+    "pagination": "Showing {from}–{to} of {total}",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page}",
+    "live": "Live",
+    "offline": "Offline",
+    "connected": "Connected",
+    "reconnecting": "Connection lost — retrying",
+    "comingSoon": "This page is built in a later phase.",
+    "specLink": "See the specification"
+  },
+  "nav": {
+    "home": "Home",
+    "search": "Search",
+    "orders": "Orders",
+    "account": "Account",
+    "cart": "Cart",
+    "dashboard": "Dashboard",
+    "liveOrders": "Live orders",
+    "orderHistory": "Order history",
+    "deliveries": "Deliveries",
+    "kitchenDisplay": "Kitchen display",
+    "menu": "Menu",
+    "coupons": "Coupons",
+    "reports": "Reports",
+    "reviews": "Reviews",
+    "payments": "Payments",
+    "staff": "Staff",
+    "devices": "Devices",
+    "settings": "Settings",
+    "activity": "Activity",
+    "group": {
+      "operations": "Operations",
+      "menu": "Menu",
+      "insights": "Insights",
+      "money": "Money",
+      "team": "Team",
+      "settings": "Settings",
+      "overview": "Overview",
+      "partners": "Partners",
+      "catalog": "Catalogue",
+      "platform": "Platform"
+    },
+    "admin": {
+      "dashboard": "Dashboard",
+      "search": "Search",
+      "applications": "Applications",
+      "merchants": "Merchants",
+      "restaurants": "Restaurants",
+      "terminals": "Terminals",
+      "orders": "Orders",
+      "customers": "Customers",
+      "complaints": "Complaints",
+      "reviews": "Reviews",
+      "supportSessions": "Support sessions",
+      "payments": "Payments & refunds",
+      "fees": "Fees & statements",
+      "catalog": "Cuisines & banners",
+      "serviceAreas": "Service areas",
+      "menuImport": "Menu import",
+      "admins": "Admin users",
+      "settings": "Settings & flags",
+      "templates": "Templates",
+      "audit": "Audit log",
+      "dac7": "DAC7",
+      "system": "System status"
+    },
+    "driver": {
+      "tasks": "Tasks",
+      "history": "History",
+      "shift": "Shift"
+    },
+    "restaurant": "Restaurant"
+  },
+  "role": {
+    "owner": "Owner",
+    "manager": "Manager",
+    "cashier": "Cashier",
+    "kitchen": "Kitchen",
+    "driver": "Driver",
+    "super": "Super",
+    "support": "Support",
+    "sales": "Sales"
+  },
+  "system": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The link may be wrong, or the page has moved.",
+    "goHome": "Go to the home page",
+    "errorTitle": "Something went wrong",
+    "errorBody": "We couldn't show this page. Please try again shortly.",
+    "errorRef": "Error reference: {ref}",
+    "offlineTitle": "You're offline",
+    "offlineBody": "Check your internet connection. The page updates when you're back online.",
+    "noPermissionTitle": "No access",
+    "noPermissionBody": "Your role doesn't have access to this page. Contact your owner or administrator."
+  },
+  "status": {
+    "order": {
+      "placed": "New",
+      "accepted": "Accepted",
+      "preparing": "Preparing",
+      "ready": "Ready",
+      "picked_up": "Picked up",
+      "out_for_delivery": "On the way",
+      "delivered": "Delivered",
+      "completed": "Completed",
+      "delivery_failed": "Delivery failed",
+      "rejected": "Rejected",
+      "cancelled_by_customer": "Cancelled by customer",
+      "cancelled_by_restaurant": "Cancelled by restaurant",
+      "cancelled_by_admin": "Cancelled by support",
+      "expired": "Expired",
+      "awaiting_payment": "Awaiting payment",
+      "payment_expired": "Payment expired"
+    },
+    "payment": {
+      "unpaid": "Unpaid",
+      "pending": "Pending",
+      "paid": "Paid",
+      "failed": "Failed",
+      "uncollected": "Uncollected",
+      "cancelled": "Cancelled",
+      "partially_refunded": "Partially refunded",
+      "refunded": "Refunded"
+    },
+    "assignment": {
+      "assigned": "Assigned",
+      "accepted": "Accepted",
+      "picked_up": "Picked up",
+      "out_for_delivery": "On the way",
+      "delivered": "Delivered",
+      "failed": "Failed",
+      "unassigned": "Unassigned"
+    },
+    "merchant": {
+      "applied": "Applied",
+      "verified": "Verified",
+      "rejected": "Rejected",
+      "suspended": "Suspended"
+    },
+    "restaurant": {
+      "draft": "Draft",
+      "live": "Live",
+      "paused": "Paused",
+      "suspended": "Suspended"
+    },
+    "membership": {
+      "active": "Active",
+      "deactivated": "Deactivated",
+      "removed": "Removed"
+    },
+    "application": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "posDevice": {
+      "pending": "Pending",
+      "verified": "Verified",
+      "rejected": "Rejected",
+      "inactive": "Inactive"
+    },
+    "review": {
+      "pending": "Pending",
+      "published": "Published",
+      "reported": "Reported",
+      "hidden": "Hidden"
+    },
+    "complaint": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "resolved": "Resolved"
+    },
+    "paymentSession": {
+      "open": "Open",
+      "completed": "Completed",
+      "expired": "Expired",
+      "failed": "Failed"
+    },
+    "dataExport": {
+      "pending": "Being prepared",
+      "ready": "Ready",
+      "failed": "Failed",
+      "expired": "Expired"
+    }
+  },
+  "method": {
+    "pay_on_delivery": "Pay on delivery",
+    "pay_at_pickup": "Pay at pickup",
+    "online_card": "Card",
+    "online_mobilepay": "MobilePay"
+  },
+  "design": {
+    "title": "Design system",
+    "intro": "Phase 1 components built from docs/frontend-ui-design. Development only.",
+    "colors": "Colours",
+    "typography": "Typography",
+    "buttons": "Buttons",
+    "forms": "Forms",
+    "statuses": "Statuses",
+    "feedback": "States",
+    "data": "Data",
+    "overlays": "Dialogs",
+    "formatting": "Formatting",
+    "shells": "Shells"
+  },
+  "footer": {
+    "about": "About us",
+    "help": "Help",
+    "becomePartner": "Become a partner",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "cookies": "Cookies",
+    "allergens": "Allergens",
+    "copyright": "© {year} {brand}",
+    "tagline": "Food from local restaurants — 0% commission."
+  },
+  "kitchen": {
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "fullscreen": "Full screen"
+  },
+  "driver": {
+    "onShift": "On shift",
+    "offShift": "Off shift"
+  },
+  "admin": {
+    "env": "Environment"
+  },
+  "auth": {
+    "tagline": "Order from local restaurants — or run your own.",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "showPassword": "Show password",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "language": "Language",
+    "or": "or",
+    "digit": "Digit {n} of {total}",
+    "codeLabel": "Code",
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Welcome back.",
+      "submit": "Sign in",
+      "forgot": "Forgot password?",
+      "noAccount": "New here?",
+      "createAccount": "Create an account",
+      "staffHint": "Staff and drivers sign in with the email they were invited with."
+    },
+    "register": {
+      "title": "Create account",
+      "subtitle": "Save addresses, track orders and order faster.",
+      "submit": "Create account",
+      "passwordHint": "At least 10 characters. Avoid common passwords and your email.",
+      "legalPrefix": "By creating an account you accept the",
+      "terms": "terms",
+      "and": "and",
+      "privacy": "privacy policy",
+      "haveAccount": "Already have an account?"
+    },
+    "strength": {
+      "label": "Strength",
+      "weak": "Weak",
+      "fair": "Fair",
+      "good": "Good",
+      "strong": "Strong"
+    },
+    "verify": {
+      "checkEmailTitle": "Check your email",
+      "checkEmailBody": "We sent a 6-digit code and a link to {email}. Enter the code below, or click the link.",
+      "submit": "Verify email",
+      "resend": "Send a new code",
+      "resendIn": "Send a new code in {time}",
+      "resent": "New code sent",
+      "verifying": "Verifying your email…",
+      "verifiedTitle": "Your email is verified",
+      "verifiedBody": "You can now sign in.",
+      "linkInvalidTitle": "The link has expired",
+      "linkInvalidBody": "The link is invalid or already used. Enter your email and we'll send a new one.",
+      "sendNewLink": "Send a new link",
+      "missingToken": "The link is missing its code. Open the link from your email again."
+    },
+    "reset": {
+      "title": "Reset password",
+      "intro": "Enter your email and we'll send a link to choose a new password.",
+      "submit": "Send reset link",
+      "sent": "If there is an account for {email}, we've sent a link. The link works for a limited time.",
+      "back": "Back to sign in",
+      "newTitle": "Choose a new password",
+      "newSubmit": "Save password",
+      "done": "Password changed. You've been signed out on all devices — please sign in again."
+    },
+    "invite": {
+      "title": "Accept invitation",
+      "intro": "You've been invited to work at a restaurant. Create your account to get started.",
+      "newAccount": "New account",
+      "submit": "Accept invitation",
+      "existing": "Already have an account?",
+      "existingAction": "Sign in and accept",
+      "existingSignedIn": "You're signed in as {email}. The invitation will be added to this account.",
+      "invalid": "This invitation is no longer valid. Ask your manager for a new one."
+    },
+    "device": {
+      "title": "Pair kitchen screen",
+      "intro": "Enter the pairing code from Settings → Devices.",
+      "submit": "Pair device",
+      "expiresHint": "The code expires quickly. Ask your manager for a new one.",
+      "success": "Paired with {restaurant}",
+      "alreadyPaired": "This screen is already paired with {restaurant}.",
+      "goToKitchen": "Go to kitchen display"
+    },
+    "admin": {
+      "title": "Admin sign in",
+      "totpTitle": "Two-factor verification",
+      "totpBody": "Enter the 6-digit code from your authenticator app.",
+      "totpSubmit": "Verify",
+      "otherAccount": "Use a different account",
+      "notAdmin": "This account doesn't have admin access."
+    },
+    "driver": {
+      "title": "Driver sign in",
+      "intro": "Sign in with the email you were invited with."
+    },
+    "guard": {
+      "checking": "Checking sign-in…",
+      "switchAccount": "Sign in with a different account"
+    },
+    "errors": {
+      "invalidCredentials": "Incorrect email or password.",
+      "blocked": "Your account is blocked. Contact support.",
+      "rateLimited": "Too many attempts. Try again in {time}.",
+      "rateLimitedNoTime": "Too many attempts. Try again shortly.",
+      "generic": "Something went wrong. Please try again.",
+      "offline": "You're offline. Check your connection.",
+      "emailInvalid": "Enter a valid email.",
+      "required": "Fill in this field.",
+      "nameTooLong": "80 characters at most.",
+      "tokenInvalid": "The link is invalid or has expired.",
+      "otpInvalid": "Wrong code. {n} attempts left.",
+      "otpInvalidNoCount": "Wrong code.",
+      "otpExpired": "The code has expired. Send a new one.",
+      "codeLength": "Enter all {n} characters.",
+      "TOO_SHORT": "The password must be at least 10 characters.",
+      "TOO_LONG": "The password is too long.",
+      "TOO_COMMON": "This password is too common. Choose another.",
+      "CONTAINS_EMAIL": "The password must not contain your email.",
+      "BREACHED": "This password has appeared in a data breach. Choose another.",
+      "weakPassword": "The password doesn't meet the requirements.",
+      "accountDetailsRequired": "Name, email and password are required.",
+      "alreadyStaff": "You already work for this business. Sign in instead.",
+      "memberOfOtherMerchant": "This account belongs to another business. Use a different email.",
+      "pairingInvalid": "The code is invalid or has expired.",
+      "totpInvalid": "Wrong code. Try again.",
+      "challengeExpired": "That took too long. Please sign in again."
+    }
+  }
+}

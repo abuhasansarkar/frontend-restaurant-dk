@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Frontend
 
-## Getting Started
+Next.js 16.5 (App Router, Cache Components) + Tailwind v4. Built from the design blueprint in [`docs/frontend-ui-design/`](../docs/frontend-ui-design/README.md).
 
-First, run the development server:
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local   # NEXT_PUBLIC_API_URL, NEXT_PUBLIC_BRAND_NAME
+npm install
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Script | What it does |
+|---|---|
+| `npm run typecheck` | `next typegen` + `tsc --noEmit` |
+| `npm run lint` | ESLint |
+| `npm run build` | Production build |
+| `npm run api:sync` | Export the backend OpenAPI document and regenerate `src/lib/api/schema.d.ts` |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Layout
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | Contents |
+|---|---|
+| `src/app/[locale]/…` | Routes. The root layout lives under `[locale]` (`da`, `en`). |
+| `src/proxy.ts` | Locale routing: Danish has no URL prefix (`/cart` → `[locale]=da`), `/da/*` redirects to `/*`, `/en/*` passes through. |
+| `src/i18n/` | Locale config, `da.json` / `en.json` dictionaries, `getT()` (server) and `useT()` (client). `{brand}` in any message is the product name. |
+| `src/lib/format.ts` | Money in øre, time, date, phone, rating and percent formatting (01 §11). The time zone is always explicit. |
+| `src/lib/status.ts` | The one status map: tone and icon for every backend enum (01 §4). |
+| `src/lib/api/` | Typed `openapi-fetch` client: cookies, double-submit CSRF header, and `ApiError` from problem+json. |
+| `src/components/ui/` | Base components (02). |
+| `src/components/shell/` | AppShell (merchant/admin), CustomerShell, KdsShell, DriverShell, navigation config, and the per-area guards (`MerchantArea`, `AdminArea`, `DriverArea`, `KitchenArea`). |
+| `src/components/auth/` | Sign-in, register, email code, reset, invite and device pairing forms; OtpInput, PasswordInput, RequireSession. |
+| `src/lib/auth/` | `useSession()` (`GET /me/session`), landing page per role, safe `next`, logout. |
 
-## Learn More
+## Conventions
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next 16.5 has breaking changes: read `node_modules/next/dist/docs/` before using an API (see `AGENTS.md`).
+- Client components that read the URL (`usePathname`, `useParams`, `useSearchParams`) must render inside `<Suspense>`. Use `usePublicPath()` for the locale-free path; it is the same on the server and in the browser.
+- Do not read the current time during render. Use `useSyncExternalStore` (see the KDS clock) or a `'use cache'` function.
+- `/design-system` shows every Phase 1 component (noindex).
+- Auth is cookie-based (`rdk_access` 15 min, `rdk_refresh`). The API client refreshes once on a 401 and retries; it also retries once on `CSRF_INVALID`. The backend and frontend must share a cookie site (`localhost` in development, `COOKIE_DOMAIN` in production).
+- Area guards run in the browser and only decide what to show; the API enforces every permission. Merchant menus use the permissions from `GET /merchant/me`.
+- Auth routes match the links in the backend's emails: `/verify?token=`, `/reset?token=`, `/staff/invite?token=`.

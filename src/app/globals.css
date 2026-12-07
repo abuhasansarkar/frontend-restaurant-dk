@@ -1,26 +1,138 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Design tokens — source of truth: docs/frontend-ui-design/01-design-system.md §10.
+ * Every text/background pair used here is AA-verified by
+ * docs/frontend-ui-design/scripts/verify-docs.mjs. Change tokens there first.
+ */
+@theme {
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-brand-50: #fff4ec;
+  --color-brand-100: #ffe7d6;
+  --color-brand-200: #ffd0ad;
+  --color-brand-500: #ff6b1a; /* fills only — never text */
+  --color-brand-600: #e8590c; /* icons, focus ring */
+  --color-brand-700: #cc4a0b; /* primary button */
+  --color-brand-800: #b8400a; /* orange text */
+  --color-brand-900: #9a3412;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-canvas: #fbf6f1;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f5efe9;
+  --color-border-subtle: #ede4db;
+  --color-border-strong: #8c7e70;
+  --color-ink-900: #1f1f1f;
+  --color-ink-800: #2b2b2b;
+  --color-ink-600: #57534e;
+  --color-ink-500: #6b5e52;
+  --color-ink-300: #c9beb3;
+
+  --color-success: #2e7d32;
+  --color-success-tint: #e8f5e9;
+  --color-success-ink: #1b5e20;
+  --color-warning: #b26a00;
+  --color-warning-tint: #fff4e0;
+  --color-warning-ink: #8a5300;
+  --color-danger: #c62828;
+  --color-danger-tint: #fdecec;
+  --color-danger-ink: #b71c1c;
+  --color-info: #1d4ed8;
+  --color-info-tint: #eaf1ff;
+  --color-info-ink: #1e40af;
+  --color-neutral: #57534e;
+  --color-neutral-tint: #f4f4f5;
+  --color-neutral-ink: #3f3f46;
+
+  --color-viz-1: #ff6b1a;
+  --color-viz-2: #2b2b2b;
+  --color-viz-3: #ffb27a;
+  --color-viz-4: #8c7e70;
+  --color-viz-5: #1d4ed8;
+  --color-rating: #f5a524; /* stars only, always next to the numeric rating */
+
+  --color-kds-bg: #16181d;
+  --color-kds-surface: #22252c;
+  --color-kds-text: #f5f5f4;
+  --color-kds-muted: #a1a1aa;
+  --color-kds-accent: #ff8a3d;
+  --color-kds-warn: #f59e0b;
+  --color-kds-danger: #ef4444;
+  --color-kds-ok: #22c55e;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --shadow-e1: 0 1px 2px rgb(31 31 31 / 0.06), 0 1px 1px rgb(31 31 31 / 0.04);
+  --shadow-e2: 0 8px 24px rgb(31 31 31 / 0.08);
+  --shadow-e3: 0 16px 48px rgb(31 31 31 / 0.16);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Type scale (01 §3): size / line height */
+  --text-display: 2.25rem;
+  --text-display--line-height: 2.75rem;
+  --text-h1: 1.75rem;
+  --text-h1--line-height: 2.25rem;
+  --text-h2: 1.375rem;
+  --text-h2--line-height: 1.875rem;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.625rem;
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.5rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+
+  --animate-attention: attention 1.2s var(--ease-standard) 3;
+  @keyframes attention {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgb(255 107 26 / 0);
+    }
+    50% {
+      box-shadow: 0 0 0 6px rgb(255 107 26 / 0.35);
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-lg);
+    line-height: var(--text-body-lg--line-height);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-brand-200);
+  }
+}
+
+/* Tabular numbers for prices, timers, KPIs and table columns. */
+@utility tnum {
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
