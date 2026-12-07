@@ -16,6 +16,7 @@ import { isApiError } from '@/lib/api/errors';
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/format';
 import { merchantErrorMessage } from '@/lib/merchant/errors';
+import { kroner, parseKroner } from '@/lib/merchant/money';
 import {
   CANCEL_REASONS,
   needsCounterPayment,
@@ -33,18 +34,6 @@ import { useLocale, useT } from '@/i18n/client';
 export const PREP_CHOICES = [10, 15, 20, 25, 30, 45, 60];
 
 type DialogKind = 'prep' | 'reject' | 'cancel' | 'pay' | 'assign' | 'refund' | null;
-
-/** "134,50" / "134.50" / "134" → øre; null when it is not an amount. */
-export function parseKroner(text: string): number | null {
-  const clean = text
-    .replace(/\s|kr\.?/gi, '')
-    .replace(/\.(?=\d{3}(\D|$))/g, '')
-    .replace(',', '.');
-  if (!/^\d+(\.\d{1,2})?$/.test(clean)) return null;
-  return Math.round(Number(clean) * 100);
-}
-
-const kroner = (ore: number) => (ore / 100).toFixed(2).replace('.', ',');
 
 /**
  * Every action an order's status allows (docs/frontend-ui-design/07 §2), as buttons plus the

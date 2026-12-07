@@ -33,9 +33,9 @@ npm run dev                  # http://localhost:3000
 | `src/lib/auth/` | `useSession()` (`GET /me/session`), landing page per role, safe `next`, logout. |
 | `src/components/customer/` | Customer ordering: address search and pill, restaurant cards and listing, restaurant page and menu, item dialog, cart, checkout (with SMS phone check), order tracking and history, search, the account area (favourites, profile, addresses, notifications, privacy, reviews), help and legal pages, city landing pages. |
 | `src/lib/customer/` | Customer data: chosen address and mode (`localStorage`), restaurants and menu, cart (TanStack Query, writes store the returned cart), quote and checkout, error copy. |
-| `src/components/merchant/` | Merchant back office: dashboard, live order board (tickets, alarm, pause), order detail, order history, and the shared order actions (accept, reject, status, payment and handover, driver, refund). |
+| `src/components/merchant/` | Merchant back office: dashboard, live order board (tickets, alarm, pause), order detail, order history, menu overview, item editor and option groups, and the shared order actions (accept, reject, status, payment and handover, driver, refund). |
 | `src/components/kitchen/` | Kitchen display (P04). |
-| `src/lib/merchant/` | Merchant data: orders (queries, actions, `restaurant:{rid}` room), kitchen queue (`kitchen:{rid}` room, wake lock), menu (optimistic availability and ordering), alarm and per-second clock, error copy. |
+| `src/lib/merchant/` | Merchant data: orders (queries, actions, `restaurant:{rid}` room), kitchen queue (`kitchen:{rid}` room, wake lock), menu (optimistic availability and ordering), image upload (presign → storage → poll), alarm and per-second clock, error copy. |
 | `src/lib/realtime.ts` | One Socket.IO connection to `/rt`; `joinRoom()` re-joins after reconnects. |
 
 ## Conventions

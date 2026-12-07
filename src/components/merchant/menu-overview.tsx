@@ -449,47 +449,59 @@ function OptionsTab({ menu }: { menu: MerchantMenu }) {
   const locale = useLocale();
   const { rid, can } = useMerchant();
   const actions = useMenuActions(rid);
+  const href = useHref();
   const canToggle = can('menu.availability.write');
-  if (menu.modifierGroups.length === 0) return <EmptyState title={t('merchant.menu.noGroups')} />;
+  const manage = can('menu.write') ? (
+    <Button asChild variant="outline">
+      <Link href={href(`/merchant/${rid}/menu/modifiers`)}>
+        <Pencil aria-hidden />
+        {t('merchant.groups.manage')}
+      </Link>
+    </Button>
+  ) : null;
+  if (menu.modifierGroups.length === 0) return <EmptyState title={t('merchant.menu.noGroups')} action={manage} />;
   return (
-    <div className="grid gap-4 xl:grid-cols-2">
-      {menu.modifierGroups.map((g) => (
-        <section key={g.id} aria-labelledby={`g-${g.id}`} className="rounded-lg border border-border-subtle bg-surface shadow-e1">
-          <header className="border-b border-border-subtle px-5 py-3">
-            <h2 id={`g-${g.id}`} className="text-h3 font-bold text-ink-900">
-              {nameOf(locale, g)}
-            </h2>
-            <p className="text-caption text-ink-600">
-              {g.required ? t('merchant.menu.groupRequired', { min: g.minSelect, max: g.maxSelect }) : t('merchant.menu.groupOptional', { max: g.maxSelect })}
-            </p>
-          </header>
-          <ul className="divide-y divide-border-subtle">
-            {g.options.map((o) => (
-              <li key={o.id} className="flex items-center justify-between gap-3 px-5 py-2">
-                <span className="text-body text-ink-900">
-                  {nameOf(locale, o)}
-                  {o.priceDeltaOre ? <span className="tnum text-caption text-ink-600"> +{formatMoney(o.priceDeltaOre, locale)}</span> : null}
-                </span>
-                {canToggle ? (
-                  <Switch
-                    label={o.isAvailable ? t('merchant.menu.inStock') : t('merchant.menu.soldOut')}
-                    checked={o.isAvailable}
-                    onCheckedChange={async (on) => {
-                      try {
-                        await actions.setOptionAvailability(o.id, on);
-                      } catch (err) {
-                        toast.error({ title: merchantErrorMessage(t, err) });
-                      }
-                    }}
-                  />
-                ) : (
-                  <StatusChip domain="menuItem" value={o.isAvailable ? 'available' : 'sold_out'} size="sm" />
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+    <div className="flex flex-col gap-4">
+      {manage ? <div className="flex justify-end">{manage}</div> : null}
+      <div className="grid gap-4 xl:grid-cols-2">
+        {menu.modifierGroups.map((g) => (
+          <section key={g.id} aria-labelledby={`g-${g.id}`} className="rounded-lg border border-border-subtle bg-surface shadow-e1">
+            <header className="border-b border-border-subtle px-5 py-3">
+              <h2 id={`g-${g.id}`} className="text-h3 font-bold text-ink-900">
+                {nameOf(locale, g)}
+              </h2>
+              <p className="text-caption text-ink-600">
+                {g.required ? t('merchant.menu.groupRequired', { min: g.minSelect, max: g.maxSelect }) : t('merchant.menu.groupOptional', { max: g.maxSelect })}
+              </p>
+            </header>
+            <ul className="divide-y divide-border-subtle">
+              {g.options.map((o) => (
+                <li key={o.id} className="flex items-center justify-between gap-3 px-5 py-2">
+                  <span className="text-body text-ink-900">
+                    {nameOf(locale, o)}
+                    {o.priceDeltaOre ? <span className="tnum text-caption text-ink-600"> +{formatMoney(o.priceDeltaOre, locale)}</span> : null}
+                  </span>
+                  {canToggle ? (
+                    <Switch
+                      label={o.isAvailable ? t('merchant.menu.inStock') : t('merchant.menu.soldOut')}
+                      checked={o.isAvailable}
+                      onCheckedChange={async (on) => {
+                        try {
+                          await actions.setOptionAvailability(o.id, on);
+                        } catch (err) {
+                          toast.error({ title: merchantErrorMessage(t, err) });
+                        }
+                      }}
+                    />
+                  ) : (
+                    <StatusChip domain="menuItem" value={o.isAvailable ? 'available' : 'sold_out'} size="sm" />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

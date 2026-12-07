@@ -1,0 +1,56 @@
+'use client';
+
+import { api, type Schemas } from '@/lib/api/client';
+import { ApiError } from '@/lib/api/errors';
+
+export type Media = Schemas['Media'];
+export const ACCEPTED_IMAGES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'] as const;
+type ImageType = (typeof ACCEPTED_IMAGES)[number];
+export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Upload an image the way the API asks: presign → POST the file straight to storage → complete →
+ * poll until processed. Resolves with the ready media; rejects with an ApiError-like code.
+ */
+export async function uploadImage(rid: string, purpose: Media['purpose'], file: File, onStage?: (stage: 'uploading' | 'processing') => void): Promise<Media> {
+  if (!(ACCEPTED_IMAGES as readonly string[]).includes(file.type)) throw new UploadError('UNSUPPORTED_FORMAT');
+  if (file.size > MAX_IMAGE_BYTES) throw new UploadError('FILE_TOO_LARGE');
+  const p = { params: { path: { restaurantId: rid } } };
+  onStage?.('uploading');
+  const { data: slot } = await api.POST('/api/v1/merchant/restaurants/{restaurantId}/uploads/presign', {
+    ...p,
+    body: { purpose, contentType: file.type as ImageType, size: file.size },
+  });
+  const form = new FormData();
+  for (const [k, v] of Object.entries(slot!.upload.fields)) form.append(k, v);
+  form.append('file', file);
+  const put = await fetch(slot!.upload.url, { method: 'POST', body: form });
+  if (!put.ok) throw new UploadError('UPLOAD_FAILED');
+
+  onStage?.('processing');
+  const mediaPath = { params: { path: { restaurantId: rid, mediaId: slot!.media.id } } };
+  await api.POST('/api/v1/merchant/restaurants/{restaurantId}/uploads/{mediaId}/complete', mediaPath);
+  for (let i = 0; i < 60; i++) {
+    const { data } = await api.GET('/api/v1/merchant/restaurants/{restaurantId}/uploads/{mediaId}', mediaPath);
+    const media = data as unknown as Media;
+    if (media.status === 'ready') return media;
+    if (media.status === 'failed') throw new UploadError(media.failureReason ?? 'PROCESSING_ERROR');
+    await sleep(i < 10 ? 500 : 1500);
+  }
+  throw new UploadError('PROCESSING_TIMEOUT');
+}
+
+export class UploadError extends Error {
+  constructor(public code: string) {
+    super(code);
+  }
+}
+
+/** The code of an upload failure, from either the API or the storage step. */
+export function uploadErrorCode(err: unknown): string {
+  if (err instanceof UploadError) return err.code;
+  if (err instanceof ApiError) return err.code;
+  return 'UPLOAD_FAILED';
+}
