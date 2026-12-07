@@ -1,0 +1,106 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, type Schemas } from '@/lib/api/client';
+import type { paths } from '@/lib/api/schema';
+
+export type Cart = Schemas['Cart'];
+export type CartGroup = Cart['groups'][number];
+export type CartLine = CartGroup['lines'][number];
+
+export const CART_KEY = ['cart'] as const;
+
+/** The cart (guest or signed-in): grouped per restaurant with live prices and issues. */
+export function useCart() {
+  return useQuery({
+    queryKey: CART_KEY,
+    queryFn: async () => (await api.GET('/api/v1/cart')).data as Cart,
+    staleTime: 15_000,
+  });
+}
+
+export function cartItemCount(cart: Cart | undefined): number {
+  return cart?.groups.reduce((n, g) => n + g.lines.reduce((m, l) => m + l.qty, 0), 0) ?? 0;
+}
+
+/** Every cart write returns the whole cart; store it instead of refetching. */
+function useCartWrite<V>(write: (vars: V) => Promise<Cart>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: write,
+    onSuccess: (cart) => queryClient.setQueryData(CART_KEY, cart),
+  });
+}
+
+export type AddToCartBody = NonNullable<paths['/api/v1/cart/items']['post']['requestBody']>['content']['application/json'];
+
+export function useAddToCart() {
+  return useCartWrite(async (body: AddToCartBody) => (await api.POST('/api/v1/cart/items', { body })).data as Cart);
+}
+
+export function useUpdateLine() {
+  return useCartWrite(
+    async ({ lineId, qty, note }: { lineId: string; qty?: number; note?: string | null }) =>
+      (await api.PATCH('/api/v1/cart/items/{lineId}', { params: { path: { lineId } }, body: { qty, note } })).data as Cart,
+  );
+}
+
+export function useRemoveLine() {
+  return useCartWrite(
+    async (lineId: string) =>
+      (await api.DELETE('/api/v1/cart/items/{lineId}', { params: { path: { lineId } } })).data as Cart,
+  );
+}
+
+export function useRemoveRestaurant() {
+  return useCartWrite(
+    async (restaurantId: string) =>
+      (await api.DELETE('/api/v1/cart/restaurants/{restaurantId}', { params: { path: { restaurantId } } })).data as Cart,
+  );
+}
+
+export function useSetPrefs() {
+  return useCartWrite(
+    async ({
+      restaurantId,
+      ...body
+    }: {
+      restaurantId: string;
+      fulfilment: 'delivery' | 'pickup';
+      scheduledFor?: string | null;
+      note?: string | null;
+    }) =>
+      (await api.PUT('/api/v1/cart/restaurants/{restaurantId}/prefs', { params: { path: { restaurantId } }, body })).data as Cart,
+  );
+}
+
+export function useSetCartAddress() {
+  return useCartWrite(
+    async (body: { providerId: string; floor?: string | null; door?: string | null } | { addressId: string }) =>
+      (await api.PUT('/api/v1/cart/address', { body })).data as Cart,
+  );
+}
+
+/** "Vesterbrogade 10, 1620 København V" starts with the cart address's street and house number. */
+export function sameAddress(cart: Cart | undefined, text: string): boolean {
+  const a = cart?.address;
+  return !!a && text.toLocaleLowerCase('da').startsWith(`${a.street} ${a.houseNo}`.toLocaleLowerCase('da'));
+}
+
+/**
+ * Keep the cart's delivery address in step with the address chosen in the header: when the
+ * cart has a delivery group and its address is missing or different, set it (once per address).
+ */
+export function useSyncCartAddress(cart: Cart | undefined, address: { providerId: string; text: string } | null | undefined) {
+  const setAddress = useSetCartAddress();
+  const tried = useRef<string | null>(null);
+  const needs =
+    !!cart && !!address && cart.groups.some((g) => g.fulfilment === 'delivery') && !sameAddress(cart, address.text);
+  useEffect(() => {
+    if (!needs || !address || tried.current === address.providerId) return;
+    tried.current = address.providerId;
+    setAddress.mutate({ providerId: address.providerId });
+  }, [needs, address, setAddress]);
+  return setAddress;
+}

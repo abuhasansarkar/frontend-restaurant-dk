@@ -1,0 +1,352 @@
+'use client';
+
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Check, MapPin, Navigation, Phone, Receipt, Radio } from 'lucide-react';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState, ErrorState } from '@/components/ui/states';
+import { StatusChip } from '@/components/ui/status-chip';
+import { toast } from '@/components/ui/toast';
+import { isApiError } from '@/lib/api/errors';
+import { useSession } from '@/lib/auth/session';
+import { CART_KEY } from '@/lib/customer/cart';
+import { cancelOrder, FINAL_STATUSES, reorder, useCheckout, type CheckoutOrder } from '@/lib/customer/checkout';
+import { customerErrorMessage } from '@/lib/customer/errors';
+import { nameOf } from '@/lib/customer/localized';
+import { getSocket, joinRoom } from '@/lib/realtime';
+import { cn } from '@/lib/cn';
+import { formatDateTime, formatMoney, formatPhone, formatTime } from '@/lib/format';
+import { translateDynamic } from '@/i18n/translate';
+import { useHref, useLocale, useT } from '@/i18n/client';
+
+const DELIVERY_STEPS = ['placed', 'accepted', 'preparing', 'ready', 'out_for_delivery', 'delivered'] as const;
+const PICKUP_STEPS = ['placed', 'accepted', 'preparing', 'ready', 'picked_up'] as const;
+
+/** C10 — confirmation and live tracking for every order of one checkout. */
+export function OrderView() {
+  const t = useT();
+  const locale = useLocale();
+  const href = useHref();
+  const { checkoutId } = useParams<{ checkoutId: string }>();
+  const checkout = useCheckout(checkoutId);
+  const session = useSession();
+  const { refetch } = checkout;
+  const active = checkout.data?.orders.some((o) => !FINAL_STATUSES.has(o.status)) ?? false;
+
+  // Live: the server pushes order.updated to the checkout room; refetch on it and on reconnect.
+  useEffect(() => {
+    if (!active) return;
+    const socket = getSocket();
+    const leave = joinRoom(`checkout:${checkoutId}`);
+    const onUpdate = () => void refetch();
+    socket.on('order.updated', onUpdate);
+    socket.on('connect', onUpdate);
+    // Fallback when the socket is down: poll every 30 s.
+    const timer = window.setInterval(() => {
+      if (!socket.connected) void refetch();
+    }, 30_000);
+    return () => {
+      leave();
+      socket.off('order.updated', onUpdate);
+      socket.off('connect', onUpdate);
+      window.clearInterval(timer);
+    };
+  }, [active, checkoutId, refetch]);
+
+  if (checkout.isPending) {
+    return (
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-10 w-2/3" />
+        <Skeleton className="h-72 rounded-lg" />
+      </div>
+    );
+  }
+  if (checkout.isError) {
+    const missing = isApiError(checkout.error) && (checkout.error.status === 404 || checkout.error.status === 401);
+    return missing ? (
+      <EmptyState
+        variant="page"
+        icon={<Receipt />}
+        title={t('customer.order.notFoundTitle')}
+        body={t('customer.order.notFoundBody')}
+        action={
+          session.data ? undefined : (
+            <Button asChild>
+              <Link href={href(`/login?next=${encodeURIComponent(`/orders/${checkoutId}`)}`)}>{t('customer.order.signIn')}</Link>
+            </Button>
+          )
+        }
+      />
+    ) : (
+      <ErrorState variant="page" error={checkout.error} onRetry={() => checkout.refetch()} />
+    );
+  }
+
+  const c = checkout.data;
+  const firstName = c.contact.name.split(' ')[0];
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-h1 font-bold text-ink-900">
+          {firstName ? t('customer.order.thanks', { name: firstName }) : t('customer.order.thanksAnon')}
+        </h1>
+        <p className="text-body text-ink-600">
+          {t('customer.order.meta', { date: formatDateTime(c.createdAt, locale), count: c.orders.length })}
+        </p>
+        {active ? (
+          <p className="inline-flex items-center gap-1.5 text-caption font-semibold text-success-ink">
+            <Radio aria-hidden className="size-4" />
+            {t('customer.order.live')}
+          </p>
+        ) : null}
+      </header>
+      {c.orders.map((order) => (
+        <OrderCard key={order.id} order={order} onChanged={() => void checkout.refetch()} signedIn={!!session.data} />
+      ))}
+      {!session.data && !session.isPending ? (
+        <Alert
+          tone="info"
+          action={
+            <Button asChild size="sm" variant="outline">
+              <Link href={href('/register')}>{t('customer.order.createAccountAction')}</Link>
+            </Button>
+          }
+        >
+          {t('customer.order.createAccount')}
+        </Alert>
+      ) : null}
+    </div>
+  );
+}
+
+function Stepper({ order }: { order: CheckoutOrder }) {
+  const t = useT();
+  const steps = order.fulfilment === 'delivery' ? DELIVERY_STEPS : PICKUP_STEPS;
+  // "completed" closes either flow; treat it as the last step.
+  const status = order.status === 'completed' ? steps[steps.length - 1] : order.status;
+  const current = (steps as readonly string[]).indexOf(status);
+  return (
+    <ol aria-label={t('customer.order.progress')} className="grid gap-2" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+      {steps.map((step, i) => {
+        const done = i < current || (i === current && i === steps.length - 1);
+        const now = i === current && !done;
+        return (
+          <li key={step} aria-current={now ? 'step' : undefined} className="flex flex-col gap-1.5">
+            <span className={cn('h-1.5 rounded-full', i <= current ? 'bg-brand-600' : 'bg-surface-sunken', now && 'animate-pulse motion-reduce:animate-none')} />
+            <span className={cn('flex items-center gap-1 text-[0.75rem] leading-tight', i <= current ? 'font-semibold text-ink-900' : 'text-ink-500')}>
+              {done ? <Check aria-hidden className="size-3.5 shrink-0" /> : null}
+              {t(`customer.order.step.${step}`)}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+export function OrderCard({ order: o, onChanged, signedIn }: { order: CheckoutOrder; onChanged: () => void; signedIn: boolean }) {
+  const t = useT();
+  const locale = useLocale();
+  const href = useHref();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [busy, setBusy] = useState<'cancel' | 'reorder' | null>(null);
+  const ended = FINAL_STATUSES.has(o.status);
+  const failed = ended && !['delivered', 'completed'].includes(o.status);
+  const count = o.items.reduce((n, i) => n + i.qty, 0);
+  const etaFrom = o.etaMin != null ? new Date(new Date(o.createdAt).getTime() + o.etaMin * 60_000) : null;
+  const etaTo = o.etaMax != null ? new Date(new Date(o.createdAt).getTime() + o.etaMax * 60_000) : null;
+  const restaurantAddress = o.restaurant.address.street
+    ? `${o.restaurant.address.street}, ${o.restaurant.address.postcode ?? ''} ${o.restaurant.address.city ?? ''}`.trim()
+    : null;
+
+  async function doCancel() {
+    setBusy('cancel');
+    try {
+      await cancelOrder(o.id);
+      toast.success({ title: t('customer.order.cancelled') });
+      setConfirmCancel(false);
+      onChanged();
+    } catch (err) {
+      toast.error({ title: customerErrorMessage(t, err) });
+      onChanged();
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function doReorder() {
+    setBusy('reorder');
+    try {
+      const cart = await reorder(o.id);
+      queryClient.setQueryData(CART_KEY, cart);
+      toast.success({ title: t('customer.order.reordered') });
+      router.push(href('/cart'));
+    } catch (err) {
+      toast.error({ title: customerErrorMessage(t, err) });
+      setBusy(null);
+    }
+  }
+
+  return (
+    <article aria-labelledby={`order-${o.id}`} className="flex flex-col gap-5 rounded-lg border border-border-subtle bg-surface p-5 shadow-e1">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id={`order-${o.id}`} className="text-h3 font-bold text-ink-900">
+            {o.restaurant.name}
+          </h2>
+          <p className="tnum text-caption text-ink-600">{t('customer.order.orderNo', { no: o.orderNumber })}</p>
+        </div>
+        <StatusChip domain="order" value={o.status} live={!ended} />
+      </header>
+
+      {failed ? (
+        <Alert tone={o.status === 'cancelled_by_customer' ? 'info' : 'warning'}>
+          {t('customer.order.ended', { status: translateDynamic(t, `status.order.${o.status}`, o.status) })}
+        </Alert>
+      ) : (
+        <>
+          <Stepper order={o} />
+          {!ended ? (
+            <p className="tnum text-h3 font-semibold text-ink-900" aria-live="polite">
+              {o.scheduledFor
+                ? t('customer.order.scheduledFor', { time: formatDateTime(o.scheduledFor, locale) })
+                : etaFrom && etaTo
+                  ? t('customer.order.expectedAt', { from: formatTime(etaFrom, locale), to: formatTime(etaTo, locale).replace(/^kl\. /, '') })
+                  : null}
+            </p>
+          ) : null}
+        </>
+      )}
+
+      <p className="flex items-start gap-2 text-body text-ink-800">
+        <MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-ink-500" />
+        {o.fulfilment === 'delivery' && o.address
+          ? t('customer.order.deliverTo', {
+              address: `${o.address.street} ${o.address.houseNo}${o.address.floor ? `, ${o.address.floor}.` : ''}${o.address.door ? ` ${o.address.door}` : ''}, ${o.address.postcode} ${o.address.city}`,
+            })
+          : restaurantAddress
+            ? t('customer.order.pickupFrom', { address: restaurantAddress })
+            : null}
+      </p>
+
+      <details className="group rounded-md border border-border-subtle">
+        <summary className="flex cursor-pointer items-center justify-between px-4 py-3 text-body font-semibold text-ink-900">
+          {t('customer.order.items', { count })}
+          <span className="tnum">{formatMoney(o.totalOre, locale)}</span>
+        </summary>
+        <ul className="flex flex-col divide-y divide-border-subtle border-t border-border-subtle px-4">
+          {o.items.map((item) => (
+            <li key={item.id} className="tnum flex justify-between gap-3 py-2 text-body">
+              <span>
+                {item.qty} × {nameOf(locale, item)}
+                {item.variant || item.options.length ? (
+                  <span className="block text-caption text-ink-600">
+                    {[item.variant ? nameOf(locale, item.variant) : null, ...item.options.map((op) => nameOf(locale, op))]
+                      .filter(Boolean)
+                      .join(', ')}
+                  </span>
+                ) : null}
+              </span>
+              <span>{formatMoney(item.lineTotalOre, locale)}</span>
+            </li>
+          ))}
+        </ul>
+        <dl className="tnum flex flex-col gap-1 border-t border-border-subtle px-4 py-3 text-caption text-ink-800">
+          <div className="flex justify-between">
+            <dt>{t('customer.cart.subtotal')}</dt>
+            <dd>{formatMoney(o.itemsSubtotalOre, locale)}</dd>
+          </div>
+          {o.fulfilment === 'delivery' ? (
+            <div className="flex justify-between">
+              <dt>{t('customer.cart.deliveryFee')}</dt>
+              <dd>{formatMoney(o.deliveryFeeOre, locale)}</dd>
+            </div>
+          ) : null}
+          {o.serviceFeeOre ? (
+            <div className="flex justify-between">
+              <dt>{t('customer.checkout.serviceFee')}</dt>
+              <dd>{formatMoney(o.serviceFeeOre, locale)}</dd>
+            </div>
+          ) : null}
+          {o.discountOre ? (
+            <div className="flex justify-between">
+              <dt>{t('customer.checkout.discount')}</dt>
+              <dd>−{formatMoney(o.discountOre, locale)}</dd>
+            </div>
+          ) : null}
+          <div className="flex justify-between text-body font-bold text-ink-900">
+            <dt>{t('customer.cart.total')}</dt>
+            <dd>{formatMoney(o.totalOre, locale)}</dd>
+          </div>
+        </dl>
+      </details>
+
+      {o.payment ? (
+        <p className="flex flex-wrap items-center gap-2 text-body text-ink-800">
+          <span className="font-semibold">{t(`method.${o.payment.method}`)}</span>
+          {o.payment.amountDueOre > 0 ? (
+            <span>· {t('customer.order.amountDue', { amount: formatMoney(o.payment.amountDueOre, locale) })}</span>
+          ) : o.payment.amountPaidOre > 0 ? (
+            <span className="text-success-ink">· {t('customer.order.paidOnline')}</span>
+          ) : null}
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap gap-2">
+        {o.restaurant.phone ? (
+          <Button asChild variant="outline">
+            <a href={`tel:${o.restaurant.phone}`}>
+              <Phone aria-hidden />
+              {t('customer.order.callRestaurant')}
+              <span className="sr-only">{formatPhone(o.restaurant.phone)}</span>
+            </a>
+          </Button>
+        ) : null}
+        {o.fulfilment === 'pickup' && restaurantAddress ? (
+          <Button asChild variant="outline">
+            <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(restaurantAddress)}`} target="_blank" rel="noreferrer">
+              <Navigation aria-hidden />
+              {t('customer.order.directions')}
+            </a>
+          </Button>
+        ) : null}
+        {o.status === 'placed' ? (
+          <Button variant="ghost" className="text-danger-ink" onClick={() => setConfirmCancel(true)}>
+            {t('customer.order.cancel')}
+          </Button>
+        ) : null}
+        {ended && signedIn ? (
+          <Button variant="secondary" loading={busy === 'reorder'} onClick={doReorder}>
+            {t('customer.order.reorder')}
+          </Button>
+        ) : null}
+      </div>
+
+      <Dialog open={confirmCancel} onOpenChange={setConfirmCancel}>
+        <DialogContent
+          title={t('customer.order.cancelTitle', { no: o.orderNumber })}
+          size="sm"
+          footer={
+            <>
+              <DialogClose asChild>
+                <Button variant="outline">{t('customer.order.keep')}</Button>
+              </DialogClose>
+              <Button variant="danger" loading={busy === 'cancel'} onClick={doCancel}>
+                {t('customer.order.cancel')}
+              </Button>
+            </>
+          }
+        >
+          <p className="text-body text-ink-800">{t('customer.order.cancelBody')}</p>
+        </DialogContent>
+      </Dialog>
+    </article>
+  );
+}

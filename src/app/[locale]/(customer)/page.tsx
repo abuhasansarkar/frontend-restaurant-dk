@@ -1,5 +1,6 @@
-import { ComingSoon } from '@/components/shell/coming-soon';
+import { HomeView } from '@/components/customer/home-view';
 
+/** C01 — Home. */
 export default function HomePage() {
-  return <ComingSoon titleKey="nav.home" spec="docs/frontend-ui-design/pages/customer/C01-home.md" />;
+  return <HomeView />;
 }

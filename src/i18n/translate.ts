@@ -23,6 +23,12 @@ function lookup(messages: Messages, key: string): string | undefined {
   return typeof node === 'string' ? node : undefined;
 }
 
+/**
+ * `{count, plural, one {# vare} other {# varer}}`: Danish and English only pluralise on exactly 1,
+ * so this one ICU form is enough. `#` is the value as passed (already number-formatted).
+ */
+const PLURAL = /\{(\w+), plural, one \{([^{}]*)\} other \{([^{}]*)\}\}/g;
+
 export function createTranslator(messages: Messages): Translate {
   return (key, values) => {
     const template = lookup(messages, key);
@@ -31,7 +37,9 @@ export function createTranslator(messages: Messages): Translate {
       return key;
     }
     const all: Values = { brand: BRAND_NAME, ...values };
-    return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    return template.replace(PLURAL, (match, name: string, one: string, other: string) =>
+      name in all ? (Number(all[name]) === 1 ? one : other).replaceAll('#', String(all[name])) : match,
+    ).replace(/\{(\w+)\}/g, (match, name: string) =>
       name in all ? String(all[name]) : match,
     );
   };

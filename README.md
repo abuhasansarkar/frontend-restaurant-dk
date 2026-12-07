@@ -31,6 +31,9 @@ npm run dev                  # http://localhost:3000
 | `src/components/shell/` | AppShell (merchant/admin), CustomerShell, KdsShell, DriverShell, navigation config, and the per-area guards (`MerchantArea`, `AdminArea`, `DriverArea`, `KitchenArea`). |
 | `src/components/auth/` | Sign-in, register, email code, reset, invite and device pairing forms; OtpInput, PasswordInput, RequireSession. |
 | `src/lib/auth/` | `useSession()` (`GET /me/session`), landing page per role, safe `next`, logout. |
+| `src/components/customer/` | Customer ordering: address search and pill, restaurant cards and listing, restaurant page and menu, item dialog, cart, checkout (with SMS phone check), order tracking and history. |
+| `src/lib/customer/` | Customer data: chosen address and mode (`localStorage`), restaurants and menu, cart (TanStack Query, writes store the returned cart), quote and checkout, error copy. |
+| `src/lib/realtime.ts` | One Socket.IO connection to `/rt`; `joinRoom()` re-joins after reconnects. |
 
 ## Conventions
 
@@ -41,3 +44,7 @@ npm run dev                  # http://localhost:3000
 - Auth is cookie-based (`rdk_access` 15 min, `rdk_refresh`). The API client refreshes once on a 401 and retries; it also retries once on `CSRF_INVALID`. The backend and frontend must share a cookie site (`localhost` in development, `COOKIE_DOMAIN` in production).
 - Area guards run in the browser and only decide what to show; the API enforces every permission. Merchant menus use the permissions from `GET /merchant/me`.
 - Auth routes match the links in the backend's emails: `/verify?token=`, `/reset?token=`, `/staff/invite?token=`.
+- The customer's address and delivery/pickup mode are browser state (`rdk.location.v1`), so customer pages fetch in the browser; the cart's delivery address is kept in step with it.
+- Placing a checkout sends an `idempotency-key`; it is kept for a retry after a 503 or `IDEMPOTENCY_IN_PROGRESS` and renewed otherwise.
+- Order tracking joins `checkout:{id}` and refetches on `order.updated` (and on reconnect); it polls every 30 s only while the socket is down.
+- Messages support one plural form: `{count, plural, one {# vare} other {# varer}}`.

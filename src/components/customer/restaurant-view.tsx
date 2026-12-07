@@ -1,0 +1,561 @@
+'use client';
+
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import { Bike, Clock, Info, MapPin, Phone, Search, Star, Store, UtensilsCrossed } from 'lucide-react';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/field';
+import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState, ErrorState } from '@/components/ui/states';
+import { isApiError } from '@/lib/api/errors';
+import { ApiImage } from '@/lib/customer/api-image';
+import { locationActions, useLocationState } from '@/lib/customer/location';
+import { descriptionOf, nameOf } from '@/lib/customer/localized';
+import {
+  displayPrice,
+  useMenu,
+  useRestaurant,
+  useReviews,
+  type MenuCategory,
+  type MenuItem,
+  type PublicRestaurant,
+} from '@/lib/customer/menu';
+import { cn } from '@/lib/cn';
+import { formatDate, formatEtaRange, formatMoney, formatNumber, formatPhone, formatRating, formatTime } from '@/lib/format';
+import type { Locale } from '@/i18n/config';
+import { useHref, useLocale, useT } from '@/i18n/client';
+import { useDebounced } from '@/lib/use-debounced';
+import { CartBar, CartRail } from './cart-rail';
+import { ItemDialog } from './item-dialog';
+
+/** "10:00" → "10.00" in Danish, unchanged in English. */
+function clock(value: string, locale: Locale) {
+  return locale === 'da' ? value.replace(':', '.') : value;
+}
+
+function weekdayName(weekday: number, locale: Locale) {
+  // 1 Jan 2024 was a Monday, so ISO weekday n is 2024-01-0n.
+  return new Intl.DateTimeFormat(locale === 'da' ? 'da-DK' : 'en-GB', { weekday: 'long', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(2024, 0, weekday)),
+  );
+}
+
+function normalise(text: string) {
+  return text.toLocaleLowerCase('da').normalize('NFD').replace(/\p{Diacritic}/gu, '');
+}
+
+/** C04 — restaurant header, menu with category navigation and search, reviews, cart rail. */
+export function RestaurantView() {
+  const t = useT();
+  const { slug } = useParams<{ slug: string }>();
+  const location = useLocationState();
+  const at = location?.address ?? null;
+  const restaurant = useRestaurant(slug, location === undefined ? undefined : at);
+  const menu = useMenu(slug);
+
+  if (restaurant.isPending || location === undefined) return <RestaurantSkeleton />;
+  if (restaurant.isError) {
+    return isApiError(restaurant.error) && restaurant.error.status === 404 ? (
+      <EmptyState
+        variant="page"
+        icon={<Store />}
+        title={t('customer.restaurant.notFoundTitle')}
+        body={t('customer.restaurant.notFoundBody')}
+        action={<BrowseLink />}
+      />
+    ) : (
+      <ErrorState variant="page" error={restaurant.error} onRetry={() => restaurant.refetch()} />
+    );
+  }
+
+  const r = restaurant.data;
+  return (
+    <div className="flex flex-col gap-6 pb-20 xl:pb-0">
+      <RestaurantHeader restaurant={r} />
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-10">
+          {menu.isPending ? (
+            <MenuSkeleton />
+          ) : menu.isError ? (
+            <ErrorState error={menu.error} onRetry={() => menu.refetch()} />
+          ) : (
+            <Menu categories={menu.data.categories} hasCombos={!!menu.data.combos?.length} />
+          )}
+          <Reviews slug={slug} />
+        </div>
+        <div className="hidden xl:block">
+          <CartRail restaurantId={r.id} />
+        </div>
+      </div>
+      <CartBar className="xl:hidden" />
+    </div>
+  );
+}
+
+function BrowseLink() {
+  const t = useT();
+  const href = useHref();
+  return (
+    <Button asChild variant="outline">
+      <Link href={href('/restaurants')}>{t('customer.cart.browse')}</Link>
+    </Button>
+  );
+}
+
+function RestaurantHeader({ restaurant: r }: { restaurant: PublicRestaurant }) {
+  const t = useT();
+  const locale = useLocale();
+  const location = useLocationState();
+  const mode = location?.mode ?? 'delivery';
+  const [infoOpen, setInfoOpen] = useState(false);
+  // Null when the restaurant does not offer this service at all.
+  const service = r.status[mode] ?? { open: false, acceptingOrders: false, closesAt: null, lastOrderAt: null, nextOpenAt: null };
+  const delivery = r.eligibility?.delivery;
+  const pickup = r.eligibility?.pickup;
+  const eta = mode === 'delivery' ? delivery : pickup;
+
+  let notice: { tone: 'warning' | 'info' | 'danger'; text: string; action?: 'pickup' | 'delivery' } | null = null;
+  if (r.status.state === 'paused') {
+    notice = {
+      tone: 'warning',
+      text: r.status.pausedUntil
+        ? t('customer.restaurant.pausedUntil', { time: formatTime(r.status.pausedUntil, locale) })
+        : t('customer.restaurant.paused'),
+    };
+  } else if (!service.open) {
+    const next = service.nextOpenAt ?? r.status.nextOpenAt;
+    notice = {
+      tone: 'info',
+      text: next
+        ? `${t('customer.restaurant.closedNow')} · ${t('customer.restaurant.opensNext', { when: `${formatDate(next, locale)} ${formatTime(next, locale)}` })}`
+        : t('customer.restaurant.closedNow'),
+    };
+  }
+  if (mode === 'delivery' && delivery && !delivery.ok) {
+    notice = {
+      tone: 'warning',
+      text: delivery.reason === 'DELIVERY_DISABLED' ? t('customer.restaurant.deliveryDisabled') : t('customer.restaurant.outOfArea'),
+      action: r.pickupEnabled ? 'pickup' : undefined,
+    };
+  } else if (mode === 'pickup' && pickup && !pickup.ok) {
+    notice = { tone: 'warning', text: t('customer.restaurant.pickupDisabled'), action: r.deliveryEnabled ? 'delivery' : undefined };
+  }
+
+  return (
+    <header className="flex flex-col gap-4">
+      <div
+        className={cn(
+          'relative -mx-4 overflow-hidden bg-brand-100 md:mx-0 md:rounded-xl',
+          r.cover ? 'h-40 md:h-56' : 'h-24 md:h-32',
+        )}
+      >
+        <ApiImage image={r.cover} size="full" alt="" loading="eager" className="size-full" />
+      </div>
+      <div className="flex flex-wrap items-end gap-4">
+        <span className="-mt-14 size-20 shrink-0 overflow-hidden rounded-xl border-4 border-surface bg-surface shadow-e2 md:size-24">
+          <ApiImage image={r.logo} size="card" alt="" loading="eager" className="size-full" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-h1 font-bold text-ink-900">{r.name}</h1>
+          <p className="text-body text-ink-600">{r.cuisines.map((c) => nameOf(locale, c)).join(' · ')}</p>
+        </div>
+        <Button variant="outline" onClick={() => setInfoOpen(true)}>
+          <Info aria-hidden />
+          {t('customer.restaurant.info')}
+        </Button>
+      </div>
+
+      <ul className="tnum flex flex-wrap items-center gap-x-5 gap-y-2 text-body text-ink-800">
+        {r.rating ? (
+          <li className="inline-flex items-center gap-1.5">
+            <Star aria-hidden className="size-5 fill-rating text-rating" />
+            <span className="font-semibold">{formatRating(r.rating.average, locale)}</span>
+            <a href="#reviews" className="text-ink-600 underline-offset-4 hover:underline">
+              {t('customer.restaurant.ratingCount', { count: r.rating.count })}
+            </a>
+          </li>
+        ) : null}
+        <li>
+          <Badge tone={r.status.state === 'open' && service.open ? 'success' : r.status.state === 'paused' ? 'warning' : 'neutral'}>
+            {r.status.state === 'open' && service.open ? t('customer.card.open') : t('customer.card.closed')}
+          </Badge>
+        </li>
+        {service.open && service.lastOrderAt ? (
+          <li className="text-caption text-ink-600">{t('customer.restaurant.lastOrder', { time: formatTime(service.lastOrderAt, locale) })}</li>
+        ) : null}
+        {eta?.ok && eta.etaMin !== null && eta.etaMax !== null ? (
+          <li className="inline-flex items-center gap-1.5">
+            <Clock aria-hidden className="size-5 text-ink-500" />
+            {formatEtaRange(eta.etaMin, eta.etaMax)}
+          </li>
+        ) : null}
+        {mode === 'delivery' && delivery?.ok && delivery.deliveryFeeOre !== null ? (
+          <li className="inline-flex items-center gap-1.5">
+            <Bike aria-hidden className="size-5 text-ink-500" />
+            {delivery.deliveryFeeOre === 0
+              ? t('customer.card.freeDelivery')
+              : t('customer.card.deliveryFee', { fee: formatMoney(delivery.deliveryFeeOre, locale) })}
+          </li>
+        ) : null}
+        {mode === 'delivery' && delivery?.ok && delivery.minOrderOre ? (
+          <li>{t('customer.card.minOrder', { amount: formatMoney(delivery.minOrderOre, locale) })}</li>
+        ) : null}
+        {mode === 'pickup' && pickup?.distanceM !== null && pickup?.distanceM !== undefined ? (
+          <li className="inline-flex items-center gap-1.5">
+            <Store aria-hidden className="size-5 text-ink-500" />
+            {t('customer.restaurant.pickupDistance', { km: formatNumber(Math.round(pickup.distanceM / 100) / 10, locale) })}
+          </li>
+        ) : null}
+      </ul>
+
+      {!location?.address ? (
+        <Alert tone="info">{t('customer.restaurant.chooseAddressFirst')}</Alert>
+      ) : notice ? (
+        <Alert
+          tone={notice.tone}
+          action={
+            notice.action ? (
+              <Button size="sm" variant="outline" onClick={() => locationActions.setMode(notice.action!)}>
+                {notice.action === 'pickup' ? t('customer.restaurant.usePickup') : t('customer.restaurant.useDelivery')}
+              </Button>
+            ) : undefined
+          }
+        >
+          {notice.text}
+        </Alert>
+      ) : null}
+
+      <InfoSheet restaurant={r} open={infoOpen} onOpenChange={setInfoOpen} />
+    </header>
+  );
+}
+
+function InfoSheet({
+  restaurant: r,
+  open,
+  onOpenChange,
+}: {
+  restaurant: PublicRestaurant;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const t = useT();
+  const locale = useLocale();
+  const description = descriptionOf(locale, r);
+  const days = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
+    weekday,
+    intervals: r.openingHours.filter((h) => h.weekday === weekday),
+  }));
+  const serviceLabel = (s: string) => (s === 'all' ? '' : ` (${t(`customer.mode.${s as 'delivery' | 'pickup'}`)})`);
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent title={r.name}>
+        <div className="flex flex-col gap-6 text-body text-ink-800">
+          {description ? <p>{description}</p> : null}
+          {r.address ? (
+            <section>
+              <h3 className="mb-1 font-semibold text-ink-900">{t('customer.restaurant.address')}</h3>
+              <p className="flex items-start gap-2">
+                <MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-ink-500" />
+                <a
+                  className="underline-offset-4 hover:underline"
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.address.street}, ${r.address.postcode} ${r.address.city}`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {r.address.street}, {r.address.postcode} {r.address.city}
+                </a>
+              </p>
+            </section>
+          ) : null}
+          {r.phone ? (
+            <section>
+              <h3 className="mb-1 font-semibold text-ink-900">{t('customer.restaurant.phone')}</h3>
+              <p className="flex items-center gap-2">
+                <Phone aria-hidden className="size-5 text-ink-500" />
+                <a className="tnum underline-offset-4 hover:underline" href={`tel:${r.phone}`}>
+                  {formatPhone(r.phone)}
+                </a>
+              </p>
+            </section>
+          ) : null}
+          <section>
+            <h3 className="mb-2 font-semibold text-ink-900">{t('customer.restaurant.openingHours')}</h3>
+            <table className="tnum w-full text-left">
+              <tbody>
+                {days.map(({ weekday, intervals }) => (
+                  <tr key={weekday} className="border-b border-border-subtle last:border-0">
+                    <th scope="row" className="py-1.5 pr-4 font-normal capitalize">
+                      {weekdayName(weekday, locale)}
+                    </th>
+                    <td className="py-1.5 text-right">
+                      {intervals.length
+                        ? intervals.map((h) => `${clock(h.opensAt, locale)}–${clock(h.closesAt, locale)}${serviceLabel(h.service)}`).join(', ')
+                        : t('customer.restaurant.closedDay')}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+          {r.specialHours.length ? (
+            <section>
+              <h3 className="mb-2 font-semibold text-ink-900">{t('customer.restaurant.specialHours')}</h3>
+              <ul className="tnum flex flex-col gap-1">
+                {r.specialHours.map((s) => (
+                  <li key={s.id} className="flex justify-between gap-4">
+                    <span>
+                      {formatDate(`${s.date}T12:00:00Z`, locale)}
+                      {s.note ? <span className="text-ink-600"> · {s.note}</span> : null}
+                    </span>
+                    <span>
+                      {s.closed || !s.opensAt || !s.closesAt
+                        ? t('customer.restaurant.closedDay')
+                        : `${clock(s.opensAt, locale)}–${clock(s.closesAt, locale)}`}
+                      {serviceLabel(s.service)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function Menu({ categories, hasCombos }: { categories: MenuCategory[]; hasCombos: boolean }) {
+  const t = useT();
+  const locale = useLocale();
+  const [query, setQuery] = useState('');
+  const debounced = useDebounced(query, 150);
+  const [openItem, setOpenItem] = useState<MenuItem | null>(null);
+  const [active, setActive] = useState<string | null>(null);
+
+  const visible = useMemo(() => {
+    const q = normalise(debounced.trim());
+    if (!q) return categories.filter((c) => c.items.length);
+    return categories
+      .map((c) => ({
+        ...c,
+        items: c.items.filter((i) =>
+          normalise([i.nameDa, i.nameEn, i.descriptionDa, i.descriptionEn].filter(Boolean).join(' ')).includes(q),
+        ),
+      }))
+      .filter((c) => c.items.length);
+  }, [categories, debounced]);
+
+  // Highlight the category whose heading most recently scrolled past the sticky nav.
+  useEffect(() => {
+    const sections = visible.map((c) => document.getElementById(`cat-${c.id}`)).filter((el): el is HTMLElement => !!el);
+    if (!sections.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (top) setActive(top.target.id.slice(4));
+      },
+      { rootMargin: '-140px 0px -60% 0px' },
+    );
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, [visible]);
+
+  if (!categories.some((c) => c.items.length)) {
+    return <EmptyState icon={<UtensilsCrossed />} title={t('customer.restaurant.emptyMenu')} />;
+  }
+
+  return (
+    <section aria-label={t('customer.restaurant.categories')} className="flex flex-col gap-6">
+      <div className="sticky top-16 z-10 -mx-4 flex flex-col gap-3 border-b border-border-subtle bg-canvas/95 px-4 py-3 backdrop-blur md:mx-0 md:px-0">
+        <label className="relative block max-w-md">
+          <span className="sr-only">{t('customer.restaurant.searchMenu')}</span>
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-ink-500" />
+          <Input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('customer.restaurant.searchMenu')}
+            className="pl-10"
+          />
+        </label>
+        {visible.length > 1 ? (
+          <nav aria-label={t('customer.restaurant.categories')} className="-mx-1 overflow-x-auto">
+            <ul className="flex gap-1 px-1 whitespace-nowrap">
+              {visible.map((c) => (
+                <li key={c.id}>
+                  <a
+                    href={`#cat-${c.id}`}
+                    aria-current={active === c.id ? 'true' : undefined}
+                    className={cn(
+                      'inline-flex h-9 items-center rounded-full px-3 text-caption font-semibold focus-visible:outline-2 focus-visible:outline-brand-600',
+                      active === c.id ? 'bg-ink-900 text-white' : 'text-ink-800 hover:bg-surface-sunken',
+                    )}
+                  >
+                    {nameOf(locale, c)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
+      </div>
+
+      {hasCombos ? <Alert tone="info">{t('customer.restaurant.comboSoon')}</Alert> : null}
+
+      {visible.length === 0 ? (
+        <p role="status" className="py-10 text-center text-body text-ink-600">
+          {t('customer.restaurant.noMatches')}
+        </p>
+      ) : (
+        visible.map((c) => {
+          const description = descriptionOf(locale, c);
+          return (
+            <section key={c.id} id={`cat-${c.id}`} aria-labelledby={`cat-${c.id}-title`} className="scroll-mt-40">
+              <h2 id={`cat-${c.id}-title`} className="text-h2 font-bold text-ink-900">
+                {nameOf(locale, c)}
+              </h2>
+              {description ? <p className="text-body text-ink-600">{description}</p> : null}
+              {c.availableWindow ? (
+                <p className="text-caption text-ink-600">
+                  {t('customer.restaurant.availableWindow', {
+                    from: clock(c.availableWindow.from.slice(0, 5), locale),
+                    until: clock(c.availableWindow.until.slice(0, 5), locale),
+                  })}
+                </p>
+              ) : null}
+              <ul className="mt-3 grid gap-3 md:grid-cols-2">
+                {c.items.map((item) => (
+                  <li key={item.id}>
+                    <MenuItemRow item={item} onOpen={() => setOpenItem(item)} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })
+      )}
+
+      {openItem ? <ItemDialog item={openItem} open onOpenChange={(open) => !open && setOpenItem(null)} /> : null}
+    </section>
+  );
+}
+
+function MenuItemRow({ item, onOpen }: { item: MenuItem; onOpen: () => void }) {
+  const t = useT();
+  const locale = useLocale();
+  const mode = useLocationState()?.mode ?? 'delivery';
+  const price = displayPrice(item);
+  const description = descriptionOf(locale, item);
+  const notInMode = mode === 'delivery' ? !item.deliveryAllowed : !item.pickupAllowed;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-haspopup="dialog"
+      className="flex h-full w-full gap-3 rounded-lg border border-border-subtle bg-surface p-4 text-left shadow-e1 transition-shadow hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+    >
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="text-body-lg font-semibold text-ink-900">{nameOf(locale, item)}</span>
+        {description ? <span className="line-clamp-2 text-caption text-ink-600">{description}</span> : null}
+        <span className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+          <span className="tnum text-body font-semibold text-ink-900">
+            {price.from ? t('customer.restaurant.from', { price: formatMoney(price.ore, locale) }) : formatMoney(price.ore, locale)}
+          </span>
+          {notInMode ? (
+            <Badge tone="neutral" size="sm">
+              {item.deliveryAllowed ? t('customer.restaurant.deliveryOnly') : t('customer.restaurant.pickupOnlyItem')}
+            </Badge>
+          ) : null}
+        </span>
+      </span>
+      {item.image ? (
+        <ApiImage image={item.image} size="thumb" alt="" className="size-24 shrink-0 rounded-md" />
+      ) : null}
+    </button>
+  );
+}
+
+function Reviews({ slug }: { slug: string }) {
+  const t = useT();
+  const locale = useLocale();
+  const reviews = useReviews(slug);
+  const items = reviews.data?.pages.flatMap((p) => p.items) ?? [];
+  const rating = reviews.data?.pages[0]?.rating;
+
+  return (
+    <section id="reviews" aria-labelledby="reviews-title" className="flex scroll-mt-40 flex-col gap-4">
+      <h2 id="reviews-title" className="flex items-center gap-3 text-h2 font-bold text-ink-900">
+        {t('customer.restaurant.reviews')}
+        {rating && rating.count ? (
+          <span className="tnum inline-flex items-center gap-1 text-body font-semibold text-ink-800">
+            <Star aria-hidden className="size-5 fill-rating text-rating" />
+            {formatRating(rating.average, locale)}
+            <span className="font-normal text-ink-600">({rating.count})</span>
+          </span>
+        ) : null}
+      </h2>
+      {reviews.isPending ? (
+        <Skeleton className="h-24" />
+      ) : reviews.isError ? (
+        <ErrorState error={reviews.error} onRetry={() => reviews.refetch()} />
+      ) : items.length === 0 ? (
+        <p className="text-body text-ink-600">{t('customer.restaurant.noReviews')}</p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {items.map((review) => (
+            <li key={review.id} className="rounded-lg border border-border-subtle bg-surface p-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-semibold text-ink-900">{review.author}</p>
+                <p className="text-caption text-ink-600">{formatDate(review.createdAt, locale)}</p>
+              </div>
+              <p className="mt-1 flex gap-0.5" aria-label={t('customer.card.ratingLabel', { rating: review.rating, count: 1 })}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Star key={n} aria-hidden className={cn('size-4', n <= review.rating ? 'fill-rating text-rating' : 'text-ink-300')} />
+                ))}
+              </p>
+              {review.comment ? <p className="mt-2 text-body text-ink-800">{review.comment}</p> : null}
+              {review.reply ? (
+                <div className="mt-3 rounded-md bg-surface-sunken p-3 text-caption text-ink-800">
+                  <p className="font-semibold text-ink-900">{t('customer.restaurant.reply')}</p>
+                  <p>{(review.reply as { text: string }).text}</p>
+                </div>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+      {reviews.hasNextPage ? (
+        <Button variant="outline" className="self-start" loading={reviews.isFetchingNextPage} onClick={() => reviews.fetchNextPage()}>
+          {t('customer.restaurant.moreReviews')}
+        </Button>
+      ) : null}
+    </section>
+  );
+}
+
+function RestaurantSkeleton() {
+  return (
+    <div aria-busy className="flex flex-col gap-6">
+      <Skeleton className="h-40 rounded-xl md:h-56" />
+      <Skeleton className="h-10 w-1/2" />
+      <Skeleton className="h-6 w-2/3" />
+      <MenuSkeleton />
+    </div>
+  );
+}
+
+function MenuSkeleton() {
+  return (
+    <div aria-hidden className="grid gap-3 md:grid-cols-2">
+      {Array.from({ length: 6 }, (_, i) => (
+        <Skeleton key={i} className="h-28 rounded-lg" />
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,49 @@
+'use client';
+
+import { useState } from 'react';
+import { MapPin } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useSession } from '@/lib/auth/session';
+import { locationActions, useLocationState } from '@/lib/customer/location';
+import type { ListFilters } from '@/lib/customer/restaurants';
+import { useT } from '@/i18n/client';
+import { AddressSearch } from './address-search';
+import { ModeToggle } from './address-pill';
+import { RestaurantBrowser } from './restaurant-browser';
+
+/** C01 — hero with the address search until an address is chosen, then nearby restaurants. */
+export function HomeView() {
+  const t = useT();
+  const location = useLocationState();
+  const session = useSession();
+  const [filters, setFilters] = useState<ListFilters>({});
+  const firstName = session.data?.user.firstName;
+
+  return (
+    <div className="flex flex-col gap-10">
+      {location === undefined ? (
+        <Skeleton className="h-48 rounded-xl" />
+      ) : !location.address ? (
+        <section className="rounded-xl bg-brand-50 px-6 py-10 md:px-10 md:py-14">
+          <h1 className="max-w-2xl text-display font-bold text-ink-900">{t('customer.home.heroTitle')}</h1>
+          <p className="mt-2 max-w-xl text-body-lg text-ink-600">{t('customer.home.heroBody')}</p>
+          <AddressSearch className="mt-6 max-w-xl" onSelect={locationActions.setAddress} />
+        </section>
+      ) : (
+        <section className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            {firstName ? <p className="text-body text-ink-600">{t('customer.home.greeting', { name: firstName })}</p> : null}
+            <h1 className="flex items-center gap-2 text-h1 font-bold text-ink-900">
+              <MapPin aria-hidden className="size-6 shrink-0 text-brand-700" />
+              {location.mode === 'delivery'
+                ? t('customer.home.deliveringTo', { address: location.address.text.split(',')[0]! })
+                : t('customer.home.pickupNear', { address: location.address.text.split(',')[0]! })}
+            </h1>
+          </div>
+          <ModeToggle />
+        </section>
+      )}
+      <RestaurantBrowser title={t('customer.home.nearby')} filters={filters} onFiltersChange={setFilters} limit={9} />
+    </div>
+  );
+}
