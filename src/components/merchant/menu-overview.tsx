@@ -48,6 +48,9 @@ export function MenuOverview() {
           canWrite ? (
             <div className="flex flex-wrap gap-2">
               <Button asChild variant="outline">
+                <Link href={href(`/merchant/${rid}/menu/combos`)}>{t('merchant.combos.title')}</Link>
+              </Button>
+              <Button asChild variant="outline">
                 <Link href={href(`/merchant/${rid}/menu/import`)}>{t('merchant.menu.import')}</Link>
               </Button>
               <Button asChild>
