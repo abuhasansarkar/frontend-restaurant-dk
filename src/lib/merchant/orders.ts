@@ -296,3 +296,11 @@ export function businessDay(offset = 0, now = new Date()): string {
   const d = new Date(now.getTime() + offset * 86_400_000);
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Copenhagen' }).format(d);
 }
+
+/** Report days end at 04:00 Copenhagen time (backend `DAY_CUTOFF_MINUTES`), so a late shift stays in one day. */
+export const REPORT_DAY_CUTOFF_HOURS = 4;
+
+/** The report (business) day, `offset` days from the current one: before 04:00 it is still yesterday. */
+export function reportDay(offset = 0, now = new Date()): string {
+  return businessDay(offset, new Date(now.getTime() - REPORT_DAY_CUTOFF_HOURS * 3_600_000));
+}

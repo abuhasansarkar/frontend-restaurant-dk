@@ -33,7 +33,7 @@ export function SettingsTabs() {
   const { rid, can } = useMerchant();
   const pages = SETTINGS_PAGES.filter((p) => can(p.permission));
   return (
-    <nav aria-label={t('nav.settings')} className="-mx-1 overflow-x-auto border-b border-border-subtle">
+    <nav aria-label={t('nav.settings')} className="-mx-1 overflow-x-auto border-b border-border-subtle [scrollbar-width:none]">
       <ul className="flex min-w-max gap-1 px-1">
         {pages.map((p) => {
           const target = href(`/merchant/${rid}/settings/${p.slug}`);

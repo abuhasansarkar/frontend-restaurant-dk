@@ -16,7 +16,7 @@ import { useMerchant } from '@/components/shell/merchant-area';
 import { api } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { formatDate, formatMoney, formatNumber, formatPercent, formatTime } from '@/lib/format';
-import { businessDay, shortName, useActiveOrders, useMerchantRestaurant, useRestaurantRoom } from '@/lib/merchant/orders';
+import { reportDay, shortName, useActiveOrders, useMerchantRestaurant, useRestaurantRoom } from '@/lib/merchant/orders';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { FulfilmentTag } from './order-ticket';
 
@@ -84,10 +84,10 @@ export function MerchantDashboard() {
   const { rid, restaurantName, can } = useMerchant();
   const [period, setPeriod] = usePeriod();
   const n = DAYS[period];
-  const from = businessDay(-(n - 1));
-  const to = businessDay(0);
+  const from = reportDay(-(n - 1));
+  const to = reportDay(0);
   const summary = useSummary(rid, from, to);
-  const previous = useSummary(rid, businessDay(-(2 * n - 1)), businessDay(-n));
+  const previous = useSummary(rid, reportDay(-(2 * n - 1)), reportDay(-n));
   const items = useQuery({
     queryKey: ['merchant', rid, 'items', from, to],
     queryFn: async () =>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 import { CalendarPlus, Copy, Plus, Trash2, X } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button, IconButton } from '@/components/ui/button';
@@ -46,6 +46,29 @@ const minutes = (value: string) => {
   const [h, m] = value.split(':').map(Number);
   return h! * 60 + m!;
 };
+
+/** 24-hour time on the 15-minute grid (native time inputs follow the browser's 12/24 h setting). */
+const QUARTERS = Array.from({ length: 96 }, (_, i) => `${String(Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`);
+function TimeSelect({
+  value,
+  onChange,
+  closing,
+  className,
+  ...props
+}: { value: string; onChange: (v: string) => void; closing?: boolean; className?: string } & Omit<ComponentProps<typeof NativeSelect>, 'value' | 'onChange'>) {
+  const locale = useLocale();
+  const options = closing ? [...QUARTERS.slice(1), '24:00'] : QUARTERS;
+  const all = options.includes(value) ? options : [value, ...options];
+  return (
+    <NativeSelect value={value} onChange={(e) => onChange(e.target.value)} className={cn('tnum w-28', className)} {...props}>
+      {all.map((v) => (
+        <option key={v} value={v}>
+          {hm(v, locale)}
+        </option>
+      ))}
+    </NativeSelect>
+  );
+}
 
 interface Row extends HoursInterval {
   key: string;
@@ -99,7 +122,7 @@ export function OpeningHours() {
       ) : (
         <>
           <StatusNow restaurant={restaurant.data} />
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <div className="grid gap-6 2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <WeeklyHours key={hours.dataUpdatedAt} restaurant={restaurant.data} intervals={hours.data} />
             <SpecialDays />
           </div>
@@ -277,31 +300,26 @@ function WeeklyHours({ restaurant, intervals }: { restaurant: MerchantRestaurant
                   const overnight = minutes(r.closesAt) <= minutes(r.opensAt) && r.closesAt !== r.opensAt;
                   return (
                     <div key={r.key} className="flex flex-wrap items-center gap-2">
-                      <Input
-                        type="time"
-                        step={900}
-                        className="w-32"
+                      <TimeSelect
                         value={r.opensAt}
                         disabled={!editable}
                         aria-invalid={invalid || undefined}
                         aria-label={t('merchant.hours.opensLabel', { day: dayName })}
-                        onChange={(e) => e.target.value && patch(r.key, { opensAt: e.target.value })}
+                        onChange={(v) => patch(r.key, { opensAt: v })}
                       />
                       <span aria-hidden className="text-ink-600">
                         –
                       </span>
-                      <Input
-                        type="time"
-                        step={900}
-                        className="w-32"
-                        value={r.closesAt === '24:00' ? '00:00' : r.closesAt}
+                      <TimeSelect
+                        closing
+                        value={r.closesAt}
                         disabled={!editable}
                         aria-invalid={invalid || undefined}
                         aria-label={t('merchant.hours.closesLabel', { day: dayName })}
-                        onChange={(e) => e.target.value && patch(r.key, { closesAt: e.target.value })}
+                        onChange={(v) => patch(r.key, { closesAt: v })}
                       />
                       <NativeSelect
-                        className="w-40"
+                        className="w-44"
                         value={r.service}
                         disabled={!editable}
                         aria-label={t('merchant.hours.serviceLabel', { day: dayName })}
@@ -496,10 +514,10 @@ function SpecialDays() {
           {!closed ? (
             <div className="flex flex-wrap items-end gap-2">
               <Field label={t('merchant.hours.opens')} className="w-32">
-                <Input type="time" step={900} value={opensAt} onChange={(e) => e.target.value && setOpensAt(e.target.value)} />
+                <TimeSelect value={opensAt} onChange={setOpensAt} className="w-full" />
               </Field>
               <Field label={t('merchant.hours.closes')} className="w-32">
-                <Input type="time" step={900} value={closesAt} onChange={(e) => e.target.value && setClosesAt(e.target.value)} />
+                <TimeSelect closing value={closesAt} onChange={setClosesAt} className="w-full" />
               </Field>
             </div>
           ) : null}
