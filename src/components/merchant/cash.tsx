@@ -234,7 +234,7 @@ function ShiftTime({ shift: s }: { shift: ShiftCash }) {
     <span className="inline-flex flex-wrap items-center gap-x-2">
       <span>
         {formatDate(s.startedAt, locale)} {formatTime(s.startedAt, locale)}–
-        {s.endedAt ? (sameDay ? formatTime(s.endedAt, locale) : formatDateTime(s.endedAt, locale)) : ''}
+        {s.endedAt ? (sameDay ? formatTime(s.endedAt, locale).replace(/^kl\.\s*/, '') : formatDateTime(s.endedAt, locale)) : ''}
       </span>
       {s.endedBy === 'auto' || s.startedBy === 'auto' ? (
         <Badge tone="neutral" size="sm">

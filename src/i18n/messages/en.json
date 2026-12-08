@@ -2411,7 +2411,12 @@
         "date": "Date",
         "opensAt": "Opens",
         "closesAt": "Closes",
-        "closed": "Closed"
+        "closed": "Closed",
+        "hours": "Opening hours",
+        "cuisines": "Cuisines",
+        "descriptionDa": "Description (Danish)",
+        "dietaryFlags": "Dietary labels",
+        "allergens": "Allergens"
       },
       "actions": {
         "menu": {

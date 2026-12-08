@@ -2244,8 +2244,8 @@
       "time": "Tid",
       "address": "Adresse",
       "payment": "Betaling",
-      "readySince": "Klar siden kl. {time}",
-      "eta": "Forventet levering kl. {time}",
+      "readySince": "Klar siden {time}",
+      "eta": "Forventet levering {time}",
       "collect": "{amount} opkræves ved døren",
       "left": "Chaufføren er kørt — kan ikke skiftes.",
       "failedBy": "{name}: {reason}",
@@ -2411,7 +2411,12 @@
         "date": "Dato",
         "opensAt": "Åbner",
         "closesAt": "Lukker",
-        "closed": "Lukket"
+        "closed": "Lukket",
+        "hours": "Åbningstider",
+        "cuisines": "Køkkener",
+        "descriptionDa": "Beskrivelse (dansk)",
+        "dietaryFlags": "Kostmærker",
+        "allergens": "Allergener"
       },
       "actions": {
         "menu": {

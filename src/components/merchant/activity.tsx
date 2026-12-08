@@ -86,7 +86,7 @@ function entityHref(e: Entry, rid: string): string | null {
       return `/merchant/${rid}/marketing/coupons`;
     case 'delivery_zone':
       return `/merchant/${rid}/settings/delivery-zones`;
-    case 'shift':
+    case 'driver_shift':
       return `/merchant/${rid}/deliveries/cash?shift=${e.entityId}`;
     default:
       return null;
@@ -217,7 +217,7 @@ export function ActivityPage() {
                   const name = e.actor.name ?? roleText(t, e.actor.role);
                   return (
                     <li key={e.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-start sm:gap-4">
-                      <time dateTime={e.createdAt} className="tnum w-12 shrink-0 pt-1 text-caption text-ink-600">
+                      <time dateTime={e.createdAt} className="tnum w-16 shrink-0 pt-1 text-caption whitespace-nowrap text-ink-600">
                         {formatTime(e.createdAt, locale)}
                       </time>
                       <div className="flex min-w-0 flex-1 items-start gap-3">
