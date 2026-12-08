@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { CircleCheck, Download, FileUp, RotateCcw, TriangleAlert } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
@@ -99,6 +99,31 @@ export function MenuImport() {
   const t = useT();
   const href = useHref();
   const { rid } = useMerchant();
+  const menuHref = href(`/merchant/${rid}/menu`);
+  return (
+    <MenuImportFlow
+      rid={rid}
+      menuHref={menuHref}
+      header={
+        <PageHeader
+          className="mb-0"
+          title={t('merchant.import.title')}
+          description={t('merchant.import.intro')}
+          breadcrumb={[{ label: t('nav.menu'), href: menuHref }, { label: t('merchant.import.title') }]}
+          backHref={menuHref}
+          backLabel={t('nav.menu')}
+        />
+      }
+    />
+  );
+}
+
+/**
+ * The upload → check → import flow for one restaurant. `admin` sends it through the admin API
+ * (AD13, onboarding team); `menuHref` is where "to the menu" leads (null: no link).
+ */
+export function MenuImportFlow({ rid, header, menuHref, admin = false }: { rid: string; header: ReactNode; menuHref: string | null; admin?: boolean }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<Loaded | null>(null);
@@ -110,7 +135,6 @@ export function MenuImport() {
   const [dragging, setDragging] = useState(false);
   const [confirmReplace, setConfirmReplace] = useState(false);
   const step = done ? 3 : check ? 2 : 1;
-  const menuHref = href(`/merchant/${rid}/menu`);
 
   async function load(f: File | undefined) {
     setError(null);
@@ -138,12 +162,15 @@ export function MenuImport() {
   }
 
   async function send(dryRun: boolean): Promise<Result> {
-    const { data } = await api.POST('/api/v1/merchant/restaurants/{restaurantId}/menu/import', {
-      params: { path: { restaurantId: rid }, query: { dryRun: String(dryRun) as never, mode } },
+    const init = {
       body: (file!.format === 'json' ? JSON.parse(file!.text) : file!.text) as never,
       headers: { 'content-type': file!.format === 'json' ? 'application/json' : 'text/csv' },
       bodySerializer: (body: unknown) => (typeof body === 'string' ? body : JSON.stringify(body)),
-    });
+    };
+    const query = { dryRun: String(dryRun) as never, mode };
+    const { data } = admin
+      ? await api.POST('/api/v1/admin/restaurants/{id}/menu/import', { ...init, params: { path: { id: rid }, query } })
+      : await api.POST('/api/v1/merchant/restaurants/{restaurantId}/menu/import', { ...init, params: { path: { restaurantId: rid }, query } });
     return data as Result;
   }
 
@@ -193,14 +220,7 @@ export function MenuImport() {
 
   return (
     <div className="mx-auto flex w-full max-w-[60rem] flex-col gap-6">
-      <PageHeader
-        className="mb-0"
-        title={t('merchant.import.title')}
-        description={t('merchant.import.intro')}
-        breadcrumb={[{ label: t('nav.menu'), href: menuHref }, { label: t('merchant.import.title') }]}
-        backHref={menuHref}
-        backLabel={t('nav.menu')}
-      />
+      {header}
 
       <ol aria-label={t('merchant.import.progress', { step, total: 3 })} className="flex flex-wrap items-center gap-2">
         {steps.map((label, i) => {
@@ -370,9 +390,11 @@ export function MenuImport() {
             <Button variant="outline" onClick={restart}>
               {t('merchant.import.another')}
             </Button>
-            <Button asChild>
-              <Link href={menuHref}>{t('merchant.import.toMenu')}</Link>
-            </Button>
+            {menuHref ? (
+              <Button asChild>
+                <Link href={menuHref}>{t('merchant.import.toMenu')}</Link>
+              </Button>
+            ) : null}
           </div>
         </section>
       ) : null}

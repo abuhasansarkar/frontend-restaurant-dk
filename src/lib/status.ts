@@ -1,4 +1,5 @@
 import {
+  Ban,
   BadgeCheck,
   Bell,
   BellRing,
@@ -148,6 +149,25 @@ export const STATUS_MAP = {
     sold_out: s('warning', Clock),
     unavailable: s('neutral', EyeOff),
     draft: s('warning', Pencil),
+  },
+  /** A user account (admin customers, AD07). */
+  account: {
+    active: s('success', CircleCheck),
+    blocked: s('danger', Ban),
+    deleted: s('neutral', X),
+  },
+  /** Outbox events (SA07). */
+  outbox: {
+    pending: s('progress', Loader),
+    published: s('success', CircleCheck),
+    dead: s('danger', TriangleAlert),
+  },
+  /** POS terminal vs our sales records (AD03/AD12). */
+  posMatch: {
+    match: s('success', CircleCheck),
+    cvr_mismatch: s('warning', TriangleAlert),
+    invoice_mismatch: s('warning', TriangleAlert),
+    not_found: s('danger', CircleX),
   },
   dataExport: {
     pending: s('progress', Loader),
