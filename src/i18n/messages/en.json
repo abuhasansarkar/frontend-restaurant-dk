@@ -1392,7 +1392,8 @@
         "SMS_UNAVAILABLE": "We can't send texts right now. Try again shortly.",
         "OTP_RATE_LIMITED": "You've asked for too many codes. Wait a little and try again."
       },
-      "guestExpired": "Confirm your mobile number again to order."
+      "guestExpired": "Confirm your mobile number again to order.",
+      "providerDown": "The payment provider isn't responding right now. Try again shortly, or choose to pay on delivery or at pickup."
     },
     "order": {
       "thanks": "Thanks, {name}! Your order is in",
@@ -1676,7 +1677,9 @@
       "failedClosed": "You haven't been charged. Order again to try another payment.",
       "retry": "Try again",
       "expiredTitle": "The time to pay has run out",
-      "expiredBody": "The order wasn't paid in time, so it was cancelled. You haven't been charged — order again below."
+      "expiredBody": "The order wasn't paid in time, so it was cancelled. You haven't been charged — order again below.",
+      "unpaidTitle": "The order isn't paid yet",
+      "unpaidBody": "The restaurant only gets the order once it's paid. Unpaid orders are cancelled after 30 minutes."
     }
   },
   "merchant": {
@@ -2140,7 +2143,7 @@
       "UPLOAD_FAILED": "The photo could not be uploaded. Try again.",
       "UNSUPPORTED_FORMAT": "File type not supported. Use JPEG, PNG, WebP or HEIC.",
       "FILE_TOO_LARGE": "The file is too large (at most 10 MB).",
-      "IMAGE_TOO_SMALL": "The photo is too small. Use at least 800 × 600 pixels.",
+      "IMAGE_TOO_SMALL": "The image is too small. Use one of at least 64 × 64 pixels.",
       "IMAGE_TOO_LARGE": "The photo has too many pixels.",
       "CORRUPT_IMAGE": "The file cannot be read as an image.",
       "PROCESSING_TIMEOUT": "Processing took too long. Try again.",

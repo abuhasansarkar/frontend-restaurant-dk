@@ -16,6 +16,7 @@ import { isApiError } from '@/lib/api/errors';
 import { useSession, useSetSession } from '@/lib/auth/session';
 import { CART_KEY, sameAddress, useCart, useSetCartAddress, useSetPrefs, useSyncCartAddress, type CartGroup } from '@/lib/customer/cart';
 import { guestPhone, placeCheckout, useQuote, useSlots, type PaymentMethod, type PlaceBody, type QuoteBody, type QuoteGroup } from '@/lib/customer/checkout';
+import { alignOnlineMethod, effectiveMethod } from '@/lib/customer/payment';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { useLocationState } from '@/lib/customer/location';
 import { cn } from '@/lib/cn';
@@ -54,6 +55,7 @@ const PLACE_ERRORS: Partial<Record<string, MessageKey>> = {
   CHECKOUT_INVALID: 'customer.checkout.invalid',
   CART_EMPTY: 'customer.checkout.emptyTitle',
   ONLINE_PAYMENT_UNAVAILABLE: 'customer.checkout.onlineUnavailable',
+  PAYMENT_PROVIDER_ERROR: 'customer.checkout.providerDown',
 };
 
 /** Keep the idempotency key for these: the same attempt may still go through. */
@@ -142,12 +144,21 @@ export function CheckoutView() {
   const verifiedPhone = user ? (user.phoneVerified && !userPhoneEditing ? user.phone : null) : guestVerified;
   const quoteGroups = quote.data?.groups ?? [];
   const quoteFor = (id: string) => quoteGroups.find((q) => q.restaurant.id === id);
-  const methodFor = (id: string): PaymentMethod | undefined => {
-    const allowed = quoteFor(id)?.paymentMethods ?? [];
-    const chosen = choices[id]?.paymentMethod;
-    return chosen && allowed.includes(chosen) ? chosen : allowed[0];
-  };
-  const update = (id: string, patch: GroupChoice) => setChoices((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
+  const methodFor = (id: string): PaymentMethod | undefined => effectiveMethod(choices[id]?.paymentMethod, quoteFor(id)?.paymentMethods ?? []);
+  const update = (id: string, patch: GroupChoice) =>
+    setChoices((prev) => {
+      const next = { ...prev, [id]: { ...prev[id], ...patch } };
+      if (!patch.paymentMethod) return next;
+      // One online method per checkout: other online groups follow (lib/customer/payment.ts).
+      const methods = alignOnlineMethod(
+        Object.fromEntries(quoteGroups.map((q) => [q.restaurant.id, prev[q.restaurant.id]?.paymentMethod])),
+        Object.fromEntries(quoteGroups.map((q) => [q.restaurant.id, q.paymentMethods])),
+        id,
+        patch.paymentMethod,
+      );
+      for (const [other, method] of Object.entries(methods)) if (other !== id && method) next[other] = { ...next[other], paymentMethod: method };
+      return next;
+    });
   const hasDelivery = groups.some((g) => g.fulfilment === 'delivery');
   const ready = !!quote.data?.orderable && !quote.isFetching && !!contactName && !!verifiedPhone;
 

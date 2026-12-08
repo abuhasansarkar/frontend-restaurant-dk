@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { paymentOutcome, type PaymentStatus } from './payment';
+import { alignOnlineMethod, effectiveMethod, paymentOutcome, type PaymentStatus } from './payment';
 
 type Row = PaymentStatus['orders'][number];
 const row = (over: Partial<Row>): Row => ({
@@ -51,5 +51,36 @@ describe('payment outcome (C09)', () => {
   it('is expired once every online order ran out of time', () => {
     const s = status('failed', [row({ orderStatus: 'payment_expired', paymentStatus: 'cancelled' })], session('expired', null));
     expect(paymentOutcome(s)).toEqual({ kind: 'expired' });
+  });
+});
+
+describe('one online method per checkout', () => {
+  type M = 'pay_on_delivery' | 'pay_at_pickup' | 'online_card' | 'online_mobilepay';
+  const allowed: Record<string, readonly M[]> = {
+    a: ['pay_on_delivery', 'online_card', 'online_mobilepay'],
+    b: ['pay_on_delivery', 'online_card', 'online_mobilepay'],
+    c: ['pay_at_pickup', 'online_card'],
+  };
+
+  it('moves other online groups to the new online method where offered', () => {
+    const next = alignOnlineMethod<M>({ a: 'online_card', b: 'online_card', c: 'online_card' }, allowed, 'a', 'online_mobilepay');
+    // c doesn't take MobilePay: it keeps the card, and the API's answer explains the rest.
+    expect(next).toEqual({ a: 'online_mobilepay', b: 'online_mobilepay', c: 'online_card' });
+  });
+
+  it('leaves groups paying on delivery or at pickup alone', () => {
+    const next = alignOnlineMethod<M>({ a: undefined, b: 'pay_on_delivery' }, allowed, 'a', 'online_card');
+    expect(next).toEqual({ a: 'online_card', b: 'pay_on_delivery' });
+  });
+
+  it('changes only the chosen group for a non-online method', () => {
+    const next = alignOnlineMethod<M>({ a: 'online_card', b: 'online_card' }, allowed, 'a', 'pay_on_delivery');
+    expect(next).toEqual({ a: 'pay_on_delivery', b: 'online_card' });
+  });
+
+  it('uses the default method when nothing valid is chosen', () => {
+    expect(effectiveMethod<M>(undefined, allowed.c!)).toBe('pay_at_pickup');
+    expect(effectiveMethod<M>('pay_on_delivery', allowed.c!)).toBe('pay_at_pickup');
+    expect(effectiveMethod<M>('online_card', allowed.c!)).toBe('online_card');
   });
 });

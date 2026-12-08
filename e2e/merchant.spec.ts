@@ -80,6 +80,39 @@ test.describe('menu', () => {
     expect((await items()).some((i) => i.id === id)).toBe(false);
   });
 
+  test('a photo is uploaded to a dish, and one too small is refused (M08, F07)', async ({ page }) => {
+    for (const item of (await items()).filter((i) => i.nameDa === 'E2E Fototest')) await api('DELETE', `${R}/menu/items/${item.id}`);
+
+    await page.goto(`/merchant/${RID}/menu/items/new`);
+    await page.locator('#basics input').first().fill('E2E Fototest');
+    await page.locator('#price input').first().fill('49');
+    const file = page.locator('input#item-image');
+
+    // Presign, upload to storage, processing by the worker: too small is refused with the server's reason.
+    await file.setInputFiles(fixture('tiny.png'));
+    await expect(page.getByText('Billedet er for lille')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('button', { hasText: 'Tilføj billede' })).toBeVisible();
+
+    await file.setInputFiles(fixture('dish.png'));
+    await expect(page.getByRole('button', { name: 'Skift billede' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('#basics img')).toHaveAttribute('src', /.+/);
+    await page.getByRole('button', { name: 'Gem', exact: true }).click();
+    await expect(page).toHaveURL(/\/menu\/items\/[0-9a-f-]{36}$/);
+    const id = page.url().split('/').pop()!;
+    const saved = (await items()).find((i) => i.id === id) as unknown as { image: { thumb?: string } | null };
+    expect(saved.image).toBeTruthy();
+
+    // The processed thumbnail loads from storage.
+    await page.reload();
+    const img = page.locator('#basics img');
+    await expect(img).toBeVisible();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
+
+    await page.getByRole('button', { name: 'Slet vare' }).click();
+    await topDialog(page).getByRole('button', { name: 'Slet vare' }).click();
+    await expect(page).toHaveURL(/\/menu$/);
+  });
+
   test('a CSV import is checked first, then written (M11)', async ({ page }) => {
     const cleanup = async () => {
       for (const item of (await items()).filter((i) => i.sku?.startsWith('E2EIMP'))) await api('DELETE', `${R}/menu/items/${item.id}`);
@@ -205,6 +238,98 @@ test.describe('settings', () => {
     await topDialog(page).getByRole('button', { name: 'Slet zone' }).click();
     await expect(page.getByText('Zonen er slettet')).toBeVisible();
     expect((await zones()).some((z) => z.name === 'E2E Radius')).toBe(false);
+  });
+
+  test('a polygon zone is checked, created, moved to the top and found by an address test (M05)', async ({ page }) => {
+    type Placed = Zone & { priority: number; vertices: number | null };
+    const all = async () => (await api<{ items: Placed[] }>('GET', `${R}/delivery-zones`)).items;
+    for (const z of (await all()).filter((z) => z.name.startsWith('E2E'))) await api('DELETE', `${R}/delivery-zones/${z.id}`);
+    const original = await all();
+    try {
+      await page.goto(`/merchant/${RID}/settings/delivery-zones`);
+      await expect(page.getByText('Zoner i prioriteret rækkefølge')).toBeVisible({ timeout: 20_000 });
+      const dialog = page.getByRole('dialog');
+
+      await page.getByRole('button', { name: 'Ny zone' }).click();
+      await dialog.getByText('Område af punkter').click();
+      await dialog.getByLabel('Navn').fill('E2E Område');
+      // The form checks each line and the fee range before anything is sent.
+      await dialog.getByLabel('Hjørnepunkter').fill('55.66, 12.55\nhello');
+      await dialog.getByLabel('Leveringsgebyr').fill('300');
+      await dialog.getByRole('button', { name: 'Opret zone' }).click();
+      await expect(dialog.getByText('Linje 2 er ikke et punkt')).toBeVisible();
+      await expect(dialog.getByText('Gebyret skal være 0–200 kr.')).toBeVisible();
+      await dialog.getByLabel('Hjørnepunkter').fill('55.665, 12.550\n55.665, 12.580\n55.682, 12.580\n55.682, 12.550');
+      await dialog.getByLabel('Leveringsgebyr').fill('19,50');
+      await dialog.getByRole('button', { name: 'Opret zone' }).click();
+      await expect(page.getByText('Zonen er oprettet')).toBeVisible();
+      await expect.poll(async () => (await all()).find((z) => z.name === 'E2E Område')).toMatchObject({ kind: 'polygon', deliveryFeeOre: 1950 });
+
+      // A shape that crosses itself is refused by the server.
+      await page.getByRole('button', { name: 'Ny zone' }).click();
+      await dialog.getByText('Område af punkter').click();
+      await dialog.getByLabel('Navn').fill('E2E Sløjfe');
+      await dialog.getByLabel('Hjørnepunkter').fill('55.665, 12.550\n55.682, 12.580\n55.665, 12.580\n55.682, 12.550');
+      await dialog.getByRole('button', { name: 'Opret zone' }).click();
+      await expect(dialog.getByText(/ikke en gyldig form/)).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+
+      // To the top of the list, one step at a time.
+      const up = page.getByRole('button', { name: 'Flyt E2E Område op' });
+      while (await up.isEnabled()) {
+        await up.click();
+        await expect(page.getByText('Rækkefølgen er gemt').first()).toBeVisible();
+        await expect.poll(async () => (await all()).find((z) => z.name === 'E2E Område')?.priority).toBeLessThan(99);
+        if ((await all())[0]?.name === 'E2E Område') break;
+      }
+      await expect.poll(async () => (await all())[0]?.name).toBe('E2E Område');
+      await expect(page.getByRole('main').locator('ol li').first()).toContainText('E2E Område');
+
+      // The restaurant's own street is inside the new zone and the inner radius zone.
+      await page.getByRole('combobox', { name: 'Adresse' }).fill('Vesterbrogade 10');
+      await page.getByRole('option', { name: /^Vesterbrogade 10,/ }).click();
+      await expect(page.getByText('E2E Område leverer hertil')).toBeVisible();
+      await expect(page.getByText(/Overlapper Indre by/)).toBeVisible();
+    } finally {
+      for (const z of (await all()).filter((z) => z.name.startsWith('E2E'))) await api('DELETE', `${R}/delivery-zones/${z.id}`);
+      for (const z of original) await api('PATCH', `${R}/delivery-zones/${z.id}`, { priority: z.priority }).catch(() => undefined);
+    }
+  });
+
+  test('pickup and delivery are switched, and the last service stays on (M06)', async ({ page }) => {
+    type Services = { deliveryEnabled: boolean; pickupEnabled: boolean };
+    const original = await api<Services>('GET', R);
+    const services = page.getByRole('main');
+    // Each switch is named by its service and its summary, e.g. "Levering 2 aktive zoner · …".
+    const toggle = (name: string) => services.getByRole('switch', { name: new RegExp(`^${name} `) });
+    try {
+      await page.goto(`/merchant/${RID}/settings/pickup`);
+      await expect(page.getByText('Betaling ved afhentning')).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByRole('main').getByRole('navigation').getByRole('link', { name: 'Levering & afhentning' })).toHaveAttribute('aria-current', 'page');
+
+      // Pickup off: delivery is now the only service and can't be switched off.
+      await toggle('Afhentning').click();
+      await expect(page.getByText('Afhentning er slået fra')).toBeVisible();
+      await expect.poll(async () => (await api<Services>('GET', R)).pickupEnabled).toBe(false);
+      await expect(toggle('Levering')).toBeDisabled();
+      await expect(page.getByText('Mindst én tjeneste skal være slået til')).toBeVisible();
+
+      // Pickup on again, then delivery off after a confirmation.
+      await toggle('Afhentning').click();
+      await expect.poll(async () => (await api<Services>('GET', R)).pickupEnabled).toBe(true);
+      await expect(toggle('Levering')).toBeEnabled();
+      await toggle('Levering').click();
+      await expect(page.getByRole('dialog')).toContainText('Aktive ordrer påvirkes ikke');
+      await page.getByRole('dialog').getByRole('button', { name: 'Slå levering fra' }).click();
+      await expect.poll(async () => (await api<Services>('GET', R)).deliveryEnabled).toBe(false);
+      await expect(toggle('Afhentning')).toBeDisabled();
+      await toggle('Levering').click();
+      await expect.poll(async () => (await api<Services>('GET', R)).deliveryEnabled).toBe(true);
+    } finally {
+      await api('PATCH', R, { deliveryEnabled: true, pickupEnabled: true }).catch(() => undefined);
+      await api('PATCH', R, original).catch(() => undefined);
+    }
   });
 
   test('a special day is added and removed, and orders are paused and resumed (M04)', async ({ page }) => {

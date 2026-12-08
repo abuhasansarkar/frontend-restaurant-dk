@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
-import { API_URL, apiOf, AUTH, DEMO, setDemoAddress, type Call } from './helpers';
+import { API_URL, apiOf, AUTH, cancelLeftoverOrders, DEMO, placePickupOrder, setDemoAddress, type Call } from './helpers';
 
 /**
  * Full flows across roles, against the live dev backend (no stubs):
@@ -15,18 +15,6 @@ const RID = DEMO.restaurantId;
 /** "227,00 kr." as the app writes it (no-break spaces normalised). */
 const kr = (ore: number) => `${(ore / 100).toFixed(2).replace('.', ',')} kr.`;
 const amount = (ore: number) => (ore / 100).toFixed(2).replace('.', ',');
-
-/**
- * Orders an interrupted run left `placed` at the demo restaurant count against the customer's limit
- * of 2 unpaid open orders (COD_LIMIT_REACHED): the customer cancels them, as they may while `placed`.
- */
-async function cancelLeftoverOrders(customer: Call) {
-  type Mine = { items: { orders: { id: string; status: string; restaurant: { id: string } }[] }[] };
-  const mine = await customer<Mine>('GET', '/me/orders?status=active');
-  for (const o of mine.items.flatMap((c) => c.orders)) {
-    if (o.restaurant.id === RID && o.status === 'placed') await customer('POST', `/orders/${o.id}/cancel`, {});
-  }
-}
 
 interface Order {
   id: string;
@@ -251,52 +239,6 @@ test.describe.serial('pickup order paid at the counter, and a rejected order', (
   let rejected: Order;
   let rejectedCheckout: string;
 
-  /** A pickup order for two Margherita, placed through the API like the checkout does. */
-  async function placePickup(): Promise<{ order: Order; checkoutId: string }> {
-    type Menu = {
-      categories: {
-        items: {
-          id: string;
-          nameDa: string;
-          variants: { id: string; isDefault: boolean }[];
-          modifierGroups: { minSelect: number; options: { id: string }[] }[];
-        }[];
-      }[];
-    };
-    const menu = await customer.api<Menu>('GET', `/restaurants/${DEMO.restaurantSlug}/menu`);
-    const pizza = menu.categories.flatMap((c) => c.items).find((i) => i.nameDa === 'Margherita')!;
-    const required = pizza.modifierGroups.filter((g) => g.minSelect > 0).map((g) => g.options[0]!.id);
-    const cart = await customer.api<{ groups: { restaurant: { id: string }; lines: { id: string }[] }[] }>('POST', '/cart/items', {
-      itemId: pizza.id,
-      variantId: (pizza.variants.find((v) => v.isDefault) ?? pizza.variants[0])?.id,
-      optionIds: required,
-      qty: 2,
-    });
-    await customer.api('PUT', `/cart/restaurants/${RID}/prefs`, { fulfilment: 'pickup', scheduledFor: null, note: null });
-    const quote = await customer.api<{ groups: { restaurant: { id: string }; totalOre: number }[] }>('POST', '/checkouts/quote', {
-      groups: cart.groups.map((g) => ({ restaurantId: g.restaurant.id, fulfilment: 'pickup' })),
-    });
-    const placed = await customer.context.request.post(`${API_URL}/api/v1/checkouts`, {
-      headers: {
-        origin: String(test.info().project.use.baseURL),
-        'x-csrf-token': (await customer.context.cookies(API_URL)).find((c) => c.name === 'rdk_csrf')?.value ?? '',
-        'idempotency-key': crypto.randomUUID(),
-      },
-      data: {
-        locale: 'da',
-        groups: quote.groups.map((g) => ({
-          restaurantId: g.restaurant.id,
-          fulfilment: 'pickup',
-          paymentMethod: 'pay_at_pickup',
-          expectedTotalOre: g.totalOre,
-        })),
-      },
-    });
-    expect(placed.status(), await placed.text()).toBe(201);
-    const body = (await placed.json()) as { id: string; orders: Order[] };
-    return { order: body.orders[0]!, checkoutId: body.id };
-  }
-
   test.beforeAll(async ({ browser, request }, info) => {
     const r = await (await request.get(`${API_URL}/api/v1/restaurants/${DEMO.restaurantSlug}`)).json();
     test.skip(!r.status?.pickup?.acceptingOrders && !r.status?.delivery?.acceptingOrders, 'the demo restaurant is closed right now');
@@ -320,7 +262,7 @@ test.describe.serial('pickup order paid at the counter, and a rejected order', (
   test('a new order appears on the live board without a reload', async () => {
     await owner.page.goto(`/merchant/${RID}/orders`);
     await expect(owner.page.locator('#col-new')).toBeVisible();
-    ({ order: paid } = await placePickup());
+    ({ order: paid } = await placePickupOrder(customer.context, customer.api));
     await expect(owner.page.locator('#col-new').getByText(paid.orderNumber)).toBeVisible({ timeout: 15_000 });
   });
 
@@ -343,7 +285,7 @@ test.describe.serial('pickup order paid at the counter, and a rejected order', (
   });
 
   test('a rejection needs a reason, and the customer is told', async () => {
-    ({ order: rejected, checkoutId: rejectedCheckout } = await placePickup());
+    ({ order: rejected, checkoutId: rejectedCheckout } = await placePickupOrder(customer.context, customer.api));
     const { page, api } = owner;
     const ticket = page.locator('article', { hasText: rejected.orderNumber });
     await expect(ticket).toBeVisible({ timeout: 15_000 });

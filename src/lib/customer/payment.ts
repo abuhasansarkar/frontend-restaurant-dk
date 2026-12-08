@@ -35,3 +35,32 @@ export function paymentOutcome(status: PaymentStatus | undefined): PaymentOutcom
       return { kind: 'waiting', retryUrl: openUrl };
   }
 }
+
+/**
+ * The method a group pays with: the customer's choice while the quote still allows it, else the
+ * quote's first method (the checkout's default).
+ */
+export function effectiveMethod<M extends string>(chosen: M | undefined, allowed: readonly M[]): M | undefined {
+  return chosen && allowed.includes(chosen) ? chosen : allowed[0];
+}
+
+/**
+ * Choosing an online method for one restaurant: one hosted payment page pays every online order of a
+ * checkout, so the API takes one online method per checkout. Other groups paying online with a
+ * different method follow the new choice where their restaurant offers it.
+ */
+export function alignOnlineMethod<M extends string>(
+  chosen: Record<string, M | undefined>,
+  allowed: Record<string, readonly M[]>,
+  id: string,
+  method: M,
+): Record<string, M | undefined> {
+  const next = { ...chosen, [id]: method };
+  if (!ONLINE_METHODS.has(method)) return next;
+  for (const [other, methods] of Object.entries(allowed)) {
+    if (other === id) continue;
+    const current = effectiveMethod(chosen[other], methods);
+    if (current && ONLINE_METHODS.has(current) && current !== method && methods.includes(method)) next[other] = method;
+  }
+  return next;
+}

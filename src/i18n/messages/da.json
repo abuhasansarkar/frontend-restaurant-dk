@@ -1392,7 +1392,8 @@
         "SMS_UNAVAILABLE": "Vi kan ikke sende SMS lige nu. Prøv igen om lidt.",
         "OTP_RATE_LIMITED": "Du har bedt om for mange koder. Vent lidt og prøv igen."
       },
-      "guestExpired": "Bekræft dit mobilnummer igen for at bestille."
+      "guestExpired": "Bekræft dit mobilnummer igen for at bestille.",
+      "providerDown": "Betalingsudbyderen svarer ikke lige nu. Prøv igen om lidt, eller vælg at betale ved levering eller afhentning."
     },
     "order": {
       "thanks": "Tak, {name}! Din bestilling er modtaget",
@@ -1676,7 +1677,9 @@
       "failedClosed": "Der er ikke trukket penge. Bestil igen for at prøve en anden betaling.",
       "retry": "Prøv igen",
       "expiredTitle": "Tiden til betaling er udløbet",
-      "expiredBody": "Bestillingen blev ikke betalt i tide, så den er annulleret. Der er ikke trukket penge — bestil igen nedenfor."
+      "expiredBody": "Bestillingen blev ikke betalt i tide, så den er annulleret. Der er ikke trukket penge — bestil igen nedenfor.",
+      "unpaidTitle": "Bestillingen er ikke betalt endnu",
+      "unpaidBody": "Restauranten får først bestillingen, når den er betalt. Ubetalte bestillinger annulleres efter 30 minutter."
     }
   },
   "merchant": {
@@ -2140,7 +2143,7 @@
       "UPLOAD_FAILED": "Billedet kunne ikke uploades. Prøv igen.",
       "UNSUPPORTED_FORMAT": "Filtypen understøttes ikke. Brug JPEG, PNG, WebP eller HEIC.",
       "FILE_TOO_LARGE": "Filen er for stor (højst 10 MB).",
-      "IMAGE_TOO_SMALL": "Billedet er for lille. Brug mindst 800 × 600 pixels.",
+      "IMAGE_TOO_SMALL": "Billedet er for lille. Brug et billede på mindst 64 × 64 pixels.",
       "IMAGE_TOO_LARGE": "Billedet har for mange pixels.",
       "CORRUPT_IMAGE": "Filen kan ikke læses som et billede.",
       "PROCESSING_TIMEOUT": "Behandlingen tog for lang tid. Prøv igen.",

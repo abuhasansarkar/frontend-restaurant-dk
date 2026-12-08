@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 
 /** Dev seed (backend/src/scripts/demo-data.ts). */
 export const DEMO = {
@@ -102,4 +102,64 @@ export async function hideDevOverlay(page: Page) {
     if (document.head) style();
     else document.addEventListener('DOMContentLoaded', style);
   });
+}
+
+export interface PlacedOrder {
+  id: string;
+  orderNumber: string;
+  totalOre: number;
+}
+
+/**
+ * Orders an interrupted run left `placed` at the demo restaurant count against the customer's limit
+ * of 2 unpaid open orders (COD_LIMIT_REACHED): the customer cancels them, as they may while `placed`.
+ */
+export async function cancelLeftoverOrders(customer: Call) {
+  type Mine = { items: { orders: { id: string; status: string; restaurant: { id: string } }[] }[] };
+  const mine = await customer<Mine>('GET', '/me/orders?status=active');
+  for (const o of mine.items.flatMap((c) => c.orders)) {
+    if (o.restaurant.id === DEMO.restaurantId && o.status === 'placed') await customer('POST', `/orders/${o.id}/cancel`, {});
+  }
+}
+
+/** A pickup order for two Margherita at the demo restaurant, placed through the API like the checkout does. */
+export async function placePickupOrder(context: BrowserContext, customer: Call): Promise<{ order: PlacedOrder; checkoutId: string }> {
+  const RID = DEMO.restaurantId;
+  type Menu = {
+    categories: {
+      items: {
+        id: string;
+        nameDa: string;
+        variants: { id: string; isDefault: boolean }[];
+        modifierGroups: { minSelect: number; options: { id: string }[] }[];
+      }[];
+    }[];
+  };
+  const menu = await customer<Menu>('GET', `/restaurants/${DEMO.restaurantSlug}/menu`);
+  const pizza = menu.categories.flatMap((c) => c.items).find((i) => i.nameDa === 'Margherita')!;
+  const required = pizza.modifierGroups.filter((g) => g.minSelect > 0).map((g) => g.options[0]!.id);
+  const cart = await customer<{ groups: { restaurant: { id: string }; lines: { id: string }[] }[] }>('POST', '/cart/items', {
+    itemId: pizza.id,
+    variantId: (pizza.variants.find((v) => v.isDefault) ?? pizza.variants[0])?.id,
+    optionIds: required,
+    qty: 2,
+  });
+  await customer('PUT', `/cart/restaurants/${RID}/prefs`, { fulfilment: 'pickup', scheduledFor: null, note: null });
+  const quote = await customer<{ groups: { restaurant: { id: string }; totalOre: number }[] }>('POST', '/checkouts/quote', {
+    groups: cart.groups.map((g) => ({ restaurantId: g.restaurant.id, fulfilment: 'pickup' })),
+  });
+  const placed = await context.request.post(`${API_URL}/api/v1/checkouts`, {
+    headers: {
+      origin: String(test.info().project.use.baseURL),
+      'x-csrf-token': (await context.cookies(API_URL)).find((c) => c.name === 'rdk_csrf')?.value ?? '',
+      'idempotency-key': crypto.randomUUID(),
+    },
+    data: {
+      locale: 'da',
+      groups: quote.groups.map((g) => ({ restaurantId: g.restaurant.id, fulfilment: 'pickup', paymentMethod: 'pay_at_pickup', expectedTotalOre: g.totalOre })),
+    },
+  });
+  expect(placed.status(), await placed.text()).toBe(201);
+  const body = (await placed.json()) as { id: string; orders: PlacedOrder[] };
+  return { order: body.orders[0]!, checkoutId: body.id };
 }

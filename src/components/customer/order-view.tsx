@@ -106,7 +106,7 @@ export function OrderView() {
         ) : null}
       </header>
       {returned || c.orders.some((o) => o.payment && ONLINE_METHODS.has(o.payment.method)) ? (
-        <PaymentResult checkoutId={c.id} onSettled={() => void refetch()} />
+        <PaymentResult checkoutId={c.id} returned={returned} onSettled={() => void refetch()} />
       ) : null}
       {c.orders.map((order) => (
         <OrderCard key={order.id} order={order} checkoutId={c.id} onChanged={() => void checkout.refetch()} signedIn={!!session.data} />
@@ -128,7 +128,7 @@ export function OrderView() {
 }
 
 /** C09: the outcome of an online payment, after the provider sends the customer back. */
-function PaymentResult({ checkoutId, onSettled }: { checkoutId: string; onSettled: () => void }) {
+function PaymentResult({ checkoutId, returned, onSettled }: { checkoutId: string; returned: boolean; onSettled: () => void }) {
   const t = useT();
   const [startedAt] = useState(() => Date.now());
   const [slow, setSlow] = useState(false);
@@ -189,6 +189,13 @@ function PaymentResult({ checkoutId, onSettled }: { checkoutId: string; onSettle
         </Alert>
       );
     case 'waiting':
+      // Placed but not paid yet (the provider was not reachable at checkout, or the page was left): pay now.
+      if (!returned && outcome.retryUrl)
+        return (
+          <Alert tone="warning" title={t('customer.payment.unpaidTitle')} action={retry(outcome.retryUrl, t('customer.payment.open'))}>
+            {t('customer.payment.unpaidBody')}
+          </Alert>
+        );
       return slow ? (
         <Alert tone="info" title={t('customer.payment.slowTitle')} action={retry(outcome.retryUrl, t('customer.payment.open'))}>
           {t('customer.payment.slowBody')}
