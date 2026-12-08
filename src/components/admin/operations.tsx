@@ -18,6 +18,8 @@ import { toast } from '@/components/ui/toast';
 import { FormError } from '@/components/auth/form-error';
 import { PageHeader } from '@/components/shell/page-header';
 import { api } from '@/lib/api/client';
+import { endSupportMode, readSupportMode, startSupportMode } from '@/lib/api/support-session';
+import { useSession } from '@/lib/auth/session';
 import { cn } from '@/lib/cn';
 import { nameOf } from '@/lib/customer/localized';
 import { formatDate, formatDateTime, formatMoney, formatPhone } from '@/lib/format';
@@ -1031,11 +1033,13 @@ function ReviewCard({ review: r, onAction }: { review: AdminReview; onAction: (t
 
 // ---- AD14 support sessions ---------------------------------------------------------------------------
 
-/** `/admin/support-sessions` (AD14): your running sessions (super: everyone's); end one. */
+/** `/admin/support-sessions` (AD14): your running sessions (super: everyone's); open your own, end one. */
 export function SupportSessionsPage() {
   const t = useT();
   const locale = useLocale();
   const href = useHref();
+  const router = useRouter();
+  const me = useSession().data?.user.id;
   const { isSuper } = useAdmin();
   const queryClient = useQueryClient();
   const [all, setAll] = useState(false);
@@ -1048,6 +1052,7 @@ export function SupportSessionsPage() {
     setEnding(id);
     try {
       await api.DELETE('/api/v1/admin/support-sessions/{id}', { params: { path: { id } } });
+      if (readSupportMode()?.id === id) endSupportMode();
       toast.success({ title: t('admin.support.ended') });
       void queryClient.invalidateQueries({ queryKey: adminKeys.supportSessions });
     } catch (e) {
@@ -1093,9 +1098,22 @@ export function SupportSessionsPage() {
                 </td>
                 <td className={`${td} text-right`}>
                   {s.active ? (
-                    <Button size="sm" variant="outline" loading={ending === s.id} onClick={() => void end(s.id)}>
-                      {t('admin.support.end')}
-                    </Button>
+                    <span className="inline-flex flex-wrap justify-end gap-2">
+                      {s.adminUserId === me ? (
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            startSupportMode({ id: s.id, restaurantId: s.restaurantId, restaurantName: s.restaurantName ?? '', expiresAt: s.expiresAt });
+                            router.push(href(`/merchant/${s.restaurantId}`));
+                          }}
+                        >
+                          {t('admin.support.open')}
+                        </Button>
+                      ) : null}
+                      <Button size="sm" variant="outline" loading={ending === s.id} onClick={() => void end(s.id)}>
+                        {t('admin.support.end')}
+                      </Button>
+                    </span>
                   ) : (
                     <Badge tone="neutral">{t('admin.support.closed')}</Badge>
                   )}

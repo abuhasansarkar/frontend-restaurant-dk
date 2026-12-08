@@ -9,6 +9,8 @@ import { isApiError } from '@/lib/api/errors';
 import { canUseMerchant, displayName, primaryRole, staffRestaurants, type Session } from '@/lib/auth/session';
 import { AppShell } from './app-shell';
 import { RestaurantSwitcher } from './restaurant-switcher';
+import { SupportBar, useSupportMode } from './support-bar';
+import { SUPPORT_PERMISSIONS } from '@/lib/api/support-session';
 
 export const MERCHANT_ME_KEY = ['merchant', 'me'] as const;
 
@@ -35,9 +37,47 @@ const allowMerchant = (session: Session) => staffRestaurants(session).some((r) =
  * Merchant back office: signed in, and owner/manager/cashier of the restaurant in the URL.
  * Per-restaurant permissions come from `GET /merchant/me` (the backend's own permission table).
  * Pages wrap their content in `AreaGate`.
+ *
+ * An admin with a running support session for this restaurant (F21) gets the screens its limited
+ * permissions allow, under a banner; the API client adds the session header.
  */
 export function MerchantArea({ children }: { children: ReactNode }) {
   const { rid } = useParams<{ rid: string }>();
+  const support = useSupportMode();
+  const inSupport = !!support && support.restaurantId === rid;
+  return inSupport ? <SupportArea mode={support}>{children}</SupportArea> : <StaffArea rid={rid}>{children}</StaffArea>;
+}
+
+/** An admin working in the restaurant as support: no `/merchant/me`, the session's fixed permission set. */
+function SupportArea({ mode, children }: { mode: NonNullable<ReturnType<typeof useSupportMode>>; children: ReactNode }) {
+  const { state, session } = useSessionArea((s) => !!s.admin?.mfa);
+  const permissions = new Set<string>(SUPPORT_PERMISSIONS);
+  const context: MerchantContextValue = { rid: mode.restaurantId, restaurantName: mode.restaurantName, permissions, can: (p) => permissions.has(p) };
+  return (
+    <MerchantContext.Provider value={context}>
+      <AreaFrame
+        state={state}
+        loginPath="/admin/login"
+        shell={(page) => (
+          <AppShell
+            area="merchant"
+            brandKey="brand.business"
+            permissions={SUPPORT_PERMISSIONS}
+            user={{ name: displayName(session!), roleKey: 'role.support' }}
+            sidebarFooter={<RestaurantSwitcher restaurants={[{ id: mode.restaurantId, name: mode.restaurantName }]} currentId={mode.restaurantId} />}
+          >
+            <SupportBar mode={mode} />
+            {page}
+          </AppShell>
+        )}
+      >
+        {children}
+      </AreaFrame>
+    </MerchantContext.Provider>
+  );
+}
+
+function StaffArea({ rid, children }: { rid: string; children: ReactNode }) {
   const { state: sessionState, session } = useSessionArea(allowMerchant);
   const me = useQuery({
     queryKey: MERCHANT_ME_KEY,

@@ -632,13 +632,17 @@
       "until": "Aktiv til {time}",
       "activeOnly": "Kun aktive",
       "everyone": "Alle admins",
-      "howTo": "Start en session fra restaurantens side. Selve visningen af restaurantens skærme som support kommer i en senere version.",
+      "howTo": "Start en session fra restaurantens side. Du kommer direkte ind på restaurantens skærme med begrænsede rettigheder: profil, åbningstider, pause, billeder, leveringszoner, menu og priser samt læsning af ordrer, rapporter og anmeldelser.",
       "empty": "Ingen supportsessioner",
       "emptyBody": "Start en fra en restaurants side.",
       "admin": "Admin",
       "expires": "Udløber",
       "endedAt": "Afsluttet {time}",
-      "closed": "Lukket"
+      "closed": "Lukket",
+      "open": "Åbn restauranten",
+      "banner": "Supportsession hos {name}.",
+      "bannerUntil": "Du kan ændre profil, åbningstider, zoner og menu indtil kl. {time}. Alt logges, og ejeren får besked.",
+      "backToAdmin": "Tilbage til admin"
     },
     "terminals": {
       "intro": "Listen over terminaler, vi har solgt. Ansøgninger matches mod den.",
@@ -1229,7 +1233,6 @@
       "allergenNotice": "Har du en allergi? Kontakt restauranten, før du bestiller.",
       "categories": "Kategorier",
       "combos": "Menuer",
-      "comboSoon": "Menuer kan endnu ikke bestilles her.",
       "deliveryOnly": "Kun levering",
       "pickupOnlyItem": "Kun afhentning",
       "usePickup": "Skift til afhentning",
@@ -1442,7 +1445,9 @@
       "SLOT_UNAVAILABLE": "Tidspunktet kan ikke længere vælges.",
       "NOT_FOUND": "Det findes ikke længere.",
       "CART_EXPIRED": "Kurven er udløbet. Tilføj varerne igen.",
-      "serviceDown": "Tjenesten svarer ikke lige nu. Prøv igen om lidt."
+      "serviceDown": "Tjenesten svarer ikke lige nu. Prøv igen om lidt.",
+      "COMBO_NOT_FOUND": "Menuen kan ikke bestilles længere.",
+      "COMBO_CHOICE_INVALID": "Valgene passer ikke til menuen. Prøv igen."
     },
     "account": {
       "title": "Konto",
@@ -1641,6 +1646,12 @@
       "otherCities": "Andre byer",
       "home": "Forside",
       "noRestaurants": "Ingen restauranter her endnu."
+    },
+    "combo": {
+      "badge": "Menu",
+      "price": "Menupris {price}",
+      "picked": "{n} af {max} valgt",
+      "allergensDepend": "Allergenerne afhænger af, hvad du vælger. Listen viser alt, menuen kan indeholde."
     }
   },
   "merchant": {
@@ -3470,9 +3481,6 @@
       "autoPrint": "Print køkkenseddel ved accept",
       "autoPrintBody": "Åbner køkkensedlen i et lille vindue, når en ordre accepteres. Tillad pop-ups for siden.",
       "push": "Browser-notifikationer",
-      "pushOff": "Browser-notifikationer er ikke slået til for platformen endnu.",
-      "pushBlocked": "Blokeret i browseren. Tillad notifikationer for siden i browserens indstillinger.",
-      "pushSoon": "Kommer med app-versionen. Indtil da ringer lyden ved nye ordrer.",
       "language": "Sprog",
       "languageBody": "Sproget på skærmen. E-mails følger sproget på din konto.",
       "smsTitle": "SMS ved ventende ordrer",
@@ -3488,6 +3496,7 @@
     "denied": "Du har blokeret beskeder for siden. Slå dem til i browserens indstillinger.",
     "on": "Push-beskeder er slået til.",
     "off": "Push-beskeder er slået fra.",
-    "failed": "Push-beskeder kunne ikke slås til. Prøv igen."
+    "failed": "Push-beskeder kunne ikke slås til. Prøv igen.",
+    "merchantBody": "Få besked om nye ordrer på denne enhed, også når fanen er lukket. Ledere får også besked om mislykkede leveringer."
   }
 }

@@ -12,6 +12,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { usePrintOrder } from './print';
 import { useMerchant } from '@/components/shell/merchant-area';
 import { isApiError } from '@/lib/api/errors';
+import { choiceLabel } from '@/lib/customer/combo';
 import { nameOf } from '@/lib/customer/localized';
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatMoney, formatPhone, formatTime, maskPhone } from '@/lib/format';
@@ -158,6 +159,13 @@ function Items({ order: o }: { order: MerchantOrderDetail }) {
               </span>
               {item.variant ? <span className="text-ink-800"> ({nameOf(locale, item.variant)})</span> : null}
               {item.options.length ? <span className="block text-caption text-ink-600">{item.options.map((op) => nameOf(locale, op)).join(', ')}</span> : null}
+              {item.combo?.components?.length ? (
+                <ul className="mt-0.5 text-caption text-ink-700">
+                  {item.combo.components.map((c, i) => (
+                    <li key={`${c.choiceId}-${i}`}>· {choiceLabel(locale, c, c.qty)}</li>
+                  ))}
+                </ul>
+              ) : null}
               {item.note ? <span className="mt-1 block rounded bg-warning-tint px-2 py-1 text-caption text-warning-ink">“{item.note}”</span> : null}
             </span>
             <span className="shrink-0 text-ink-900">{formatMoney(item.lineTotalOre, locale)}</span>

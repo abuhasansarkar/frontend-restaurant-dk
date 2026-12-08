@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { cartItemCount, useCart, useRemoveLine, useUpdateLine, type CartGroup } from '@/lib/customer/cart';
 import { customerErrorMessage } from '@/lib/customer/errors';
+import { comboPartsText } from '@/lib/customer/combo';
 import { nameOf } from '@/lib/customer/localized';
 import { formatMoney } from '@/lib/format';
 import { useHref, useLocale, useT } from '@/i18n/client';
@@ -24,7 +25,11 @@ export function CartLines({ group, compact }: { group: CartGroup; compact?: bool
     <ul className="flex flex-col divide-y divide-border-subtle">
       {group.lines.map((line) => {
         const name = nameOf(locale, line);
-        const details = [line.variant ? nameOf(locale, line.variant) : null, ...line.options.map((o) => nameOf(locale, o))].filter(Boolean);
+        const details = [
+          line.variant ? nameOf(locale, line.variant) : null,
+          ...line.options.map((o) => nameOf(locale, o)),
+          comboPartsText(locale, line.combo),
+        ].filter(Boolean);
         return (
           <li key={line.id} className="flex gap-3 py-3">
             <div className="min-w-0 flex-1">

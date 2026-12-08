@@ -32,8 +32,15 @@ npm run dev                  # http://localhost:3000
 **End to end (Playwright).** Run it against a backend with the dev seed loaded (`cd ../backend && npm run db:seed:dev -- --reset`, then the API and the worker).
 
 - `e2e/auth.setup.ts` signs each demo account in once (customer, owner, driver, super and support admin) and saves the sessions in `e2e/.auth/`. Logins are rate limited: 10 per 15 min per account, and admin TOTP 10 per 15 min per IP.
-- The specs check that every public, customer, merchant, kitchen, driver and admin page passes axe (WCAG 2.2 AA plus best practice). They also cover the guest cart flow, admin role limits, the sitemap, robots, the manifest and JSON-LD.
-- The cart test is skipped while the demo restaurant is closed (normal hours are 10–23).
+- The specs check that every public, customer, merchant, kitchen, driver and admin page passes axe (WCAG 2.2 AA plus best practice). They also cover the guest cart and combo flows, admin role limits, support sessions, the driver offline queue, the sitemap, robots, the manifest and JSON-LD.
+- `e2e/flows.spec.ts` runs whole flows across roles against the real backend:
+  - a delivery order goes from the customer through the kitchen, dispatch and the driver (cash at the door) to cash reconciliation, then a support complaint;
+  - a pickup order is paid at the counter, and another order is rejected with a reason.
+- `e2e/merchant.spec.ts` works through the back office as the owner: item editor, CSV menu import (`e2e/fixtures/`), coupons, delivery zones, special days and pause, and team invites and deactivation. Each test makes its own `E2E` records and removes them.
+- Both files tidy up what an earlier, interrupted run left behind (cart, open shifts and tasks, shifts waiting for reconciliation, `E2E` records).
+- The order and cart tests are skipped while the demo restaurant is closed (normal hours are 10–23).
+- In `next dev` the tests hide the dev-tools badge (`hideDevOverlay`), because it can cover sticky save buttons.
+- After many runs in a row the admin TOTP limit can stop the setup step. The sessions it saved are still good for a while, so add `--no-deps` to skip it.
 
 ```bash
 npm run test:e2e                      # uses Playwright's Chromium (npx playwright install chromium)

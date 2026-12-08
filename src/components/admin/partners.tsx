@@ -18,6 +18,7 @@ import { toast } from '@/components/ui/toast';
 import { FormError } from '@/components/auth/form-error';
 import { PageHeader } from '@/components/shell/page-header';
 import { MenuImportFlow } from '@/components/merchant/menu-import';
+import { startSupportMode } from '@/lib/api/support-session';
 import { api } from '@/lib/api/client';
 import { isApiError } from '@/lib/api/errors';
 import {
@@ -665,11 +666,14 @@ export function RestaurantDetailPage() {
   const back = href('/admin/restaurants');
 
   async function start(reason: string) {
-    await api.POST('/api/v1/admin/support-sessions', { body: { restaurantId: id, reason } });
+    const res = await api.POST('/api/v1/admin/support-sessions', { body: { restaurantId: id, reason } });
+    const session = res.data as unknown as { id: string; expiresAt: string };
     toast.success({ title: t('admin.support.started') });
     void queryClient.invalidateQueries({ queryKey: adminKeys.restaurant(id) });
     void queryClient.invalidateQueries({ queryKey: adminKeys.supportSessions });
-    router.push(href('/admin/support-sessions'));
+    // F21: open the restaurant's screens in this tab, with the session's header on its routes.
+    startSupportMode({ id: session.id, restaurantId: id, restaurantName: r.data?.restaurant.name ?? '', expiresAt: session.expiresAt });
+    router.push(href(`/merchant/${id}`));
   }
 
   return (

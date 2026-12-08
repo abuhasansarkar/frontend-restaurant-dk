@@ -16,6 +16,7 @@ import { ApiImage } from '@/lib/customer/api-image';
 import { locationActions, useLocationState } from '@/lib/customer/location';
 import { descriptionOf, nameOf } from '@/lib/customer/localized';
 import { displayPrice, useMenu, useRestaurant, useReviews, type MenuCategory, type MenuItem, type PublicRestaurant } from '@/lib/customer/menu';
+import { comboHasSupplements, type PublicCombo } from '@/lib/customer/combo';
 import { cn } from '@/lib/cn';
 import { formatDate, formatEtaRange, formatMoney, formatNumber, formatPhone, formatRating, formatTime } from '@/lib/format';
 import type { Locale } from '@/i18n/config';
@@ -23,6 +24,7 @@ import { useHref, useLocale, useT } from '@/i18n/client';
 import { useDebounced } from '@/lib/use-debounced';
 import { CartBar, CartRail } from './cart-rail';
 import { FavouriteButton } from './favourite-button';
+import { ComboDialog } from './combo-dialog';
 import { ItemDialog } from './item-dialog';
 
 /** "10:00" → "10.00" in Danish, unchanged in English. */
@@ -77,7 +79,7 @@ export function RestaurantView() {
           ) : menu.isError ? (
             <ErrorState error={menu.error} onRetry={() => menu.refetch()} />
           ) : (
-            <Menu categories={menu.data.categories} hasCombos={!!menu.data.combos?.length} />
+            <Menu categories={menu.data.categories} combos={menu.data.combos ?? []} />
           )}
           <Reviews slug={slug} />
         </div>
@@ -310,7 +312,19 @@ function InfoSheet({ restaurant: r, open, onOpenChange }: { restaurant: PublicRe
   );
 }
 
-function Menu({ categories, hasCombos }: { categories: MenuCategory[]; hasCombos: boolean }) {
+/** A menu section: a category with its dishes and combos, or the "Menus" group for combos without a category. */
+interface MenuSection {
+  id: string;
+  name: string;
+  description: string | null;
+  availableWindow: MenuCategory['availableWindow'] | null;
+  items: MenuItem[];
+  combos: PublicCombo[];
+}
+
+const COMBO_SECTION = 'combos';
+
+function Menu({ categories, combos }: { categories: MenuCategory[]; combos: PublicCombo[] }) {
   const t = useT();
   const locale = useLocale();
   const [query, setQuery] = useState('');
@@ -318,18 +332,35 @@ function Menu({ categories, hasCombos }: { categories: MenuCategory[]; hasCombos
   // `?item=<id>` (from search results) opens that dish straight away.
   const linkedItem = useSearchParams().get('item');
   const [openItem, setOpenItem] = useState<MenuItem | null>(() => (linkedItem && categories.flatMap((c) => c.items).find((i) => i.id === linkedItem)) || null);
+  const [openCombo, setOpenCombo] = useState<PublicCombo | null>(null);
   const [active, setActive] = useState<string | null>(null);
+
+  const sections = useMemo<MenuSection[]>(() => {
+    const known = new Set(categories.map((c) => c.id));
+    const loose = combos.filter((c) => !c.categoryId || !known.has(c.categoryId));
+    const all: MenuSection[] = [
+      ...(loose.length
+        ? [{ id: COMBO_SECTION, name: t('customer.restaurant.combos'), description: null, availableWindow: null, items: [], combos: loose }]
+        : []),
+      ...categories.map((c) => ({
+        id: c.id,
+        name: nameOf(locale, c),
+        description: descriptionOf(locale, c),
+        availableWindow: c.availableWindow,
+        items: c.items,
+        combos: combos.filter((combo) => combo.categoryId === c.id),
+      })),
+    ];
+    return all.filter((s) => s.items.length || s.combos.length);
+  }, [categories, combos, locale, t]);
 
   const visible = useMemo(() => {
     const q = normalise(debounced.trim());
-    if (!q) return categories.filter((c) => c.items.length);
-    return categories
-      .map((c) => ({
-        ...c,
-        items: c.items.filter((i) => normalise([i.nameDa, i.nameEn, i.descriptionDa, i.descriptionEn].filter(Boolean).join(' ')).includes(q)),
-      }))
-      .filter((c) => c.items.length);
-  }, [categories, debounced]);
+    if (!q) return sections;
+    const matches = (v: { nameDa: string; nameEn?: string | null; descriptionDa?: string | null; descriptionEn?: string | null }) =>
+      normalise([v.nameDa, v.nameEn, v.descriptionDa, v.descriptionEn].filter(Boolean).join(' ')).includes(q);
+    return sections.map((s) => ({ ...s, items: s.items.filter(matches), combos: s.combos.filter(matches) })).filter((s) => s.items.length || s.combos.length);
+  }, [sections, debounced]);
 
   // Highlight the category whose heading most recently scrolled past the sticky nav.
   useEffect(() => {
@@ -346,7 +377,7 @@ function Menu({ categories, hasCombos }: { categories: MenuCategory[]; hasCombos
     return () => observer.disconnect();
   }, [visible]);
 
-  if (!categories.some((c) => c.items.length)) {
+  if (!sections.length) {
     return <EmptyState icon={<UtensilsCrossed />} title={t('customer.restaurant.emptyMenu')} />;
   }
 
@@ -371,7 +402,7 @@ function Menu({ categories, hasCombos }: { categories: MenuCategory[]; hasCombos
                       active === c.id ? 'bg-ink-900 text-white' : 'text-ink-800 hover:bg-surface-sunken',
                     )}
                   >
-                    {nameOf(locale, c)}
+                    {c.name}
                   </a>
                 </li>
               ))}
@@ -380,19 +411,17 @@ function Menu({ categories, hasCombos }: { categories: MenuCategory[]; hasCombos
         ) : null}
       </div>
 
-      {hasCombos ? <Alert tone="info">{t('customer.restaurant.comboSoon')}</Alert> : null}
-
       {visible.length === 0 ? (
         <p role="status" className="py-10 text-center text-body text-ink-600">
           {t('customer.restaurant.noMatches')}
         </p>
       ) : (
         visible.map((c) => {
-          const description = descriptionOf(locale, c);
+          const description = c.description;
           return (
             <section key={c.id} id={`cat-${c.id}`} aria-labelledby={`cat-${c.id}-title`} className="scroll-mt-40">
               <h2 id={`cat-${c.id}-title`} className="text-h2 font-bold text-ink-900">
-                {nameOf(locale, c)}
+                {c.name}
               </h2>
               {description ? <p className="text-body text-ink-600">{description}</p> : null}
               {c.availableWindow ? (
@@ -404,6 +433,11 @@ function Menu({ categories, hasCombos }: { categories: MenuCategory[]; hasCombos
                 </p>
               ) : null}
               <ul className="mt-3 grid gap-3 md:grid-cols-2">
+                {c.combos.map((combo) => (
+                  <li key={combo.id}>
+                    <ComboRow combo={combo} onOpen={() => setOpenCombo(combo)} />
+                  </li>
+                ))}
                 {c.items.map((item) => (
                   <li key={item.id}>
                     <MenuItemRow item={item} onOpen={() => setOpenItem(item)} />
@@ -416,6 +450,7 @@ function Menu({ categories, hasCombos }: { categories: MenuCategory[]; hasCombos
       )}
 
       {openItem ? <ItemDialog item={openItem} open onOpenChange={(open) => !open && setOpenItem(null)} /> : null}
+      {openCombo ? <ComboDialog combo={openCombo} open onOpenChange={(open) => !open && setOpenCombo(null)} /> : null}
     </section>
   );
 }
@@ -449,6 +484,34 @@ function MenuItemRow({ item, onOpen }: { item: MenuItem; onOpen: () => void }) {
         </span>
       </span>
       {item.image ? <ApiImage image={item.image} size="thumb" alt="" className="size-24 shrink-0 rounded-md" /> : null}
+    </button>
+  );
+}
+
+function ComboRow({ combo, onOpen }: { combo: PublicCombo; onOpen: () => void }) {
+  const t = useT();
+  const locale = useLocale();
+  const description = descriptionOf(locale, combo);
+  const parts = combo.slots.map((s) => nameOf(locale, s)).join(' · ');
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-haspopup="dialog"
+      className="flex h-full w-full gap-3 rounded-lg border border-border-subtle bg-surface p-4 text-left shadow-e1 transition-shadow hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+    >
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="text-body-lg font-semibold text-ink-900">{nameOf(locale, combo)}</span>
+          <Badge tone="action" size="sm">
+            {t('customer.combo.badge')}
+          </Badge>
+        </span>
+        <span className="line-clamp-2 text-caption text-ink-600">{description ?? parts}</span>
+        <span className="tnum mt-auto pt-1 text-body font-semibold text-ink-900">
+          {comboHasSupplements(combo) ? t('customer.restaurant.from', { price: formatMoney(combo.fromPriceOre, locale) }) : formatMoney(combo.priceOre, locale)}
+        </span>
+      </span>
     </button>
   );
 }

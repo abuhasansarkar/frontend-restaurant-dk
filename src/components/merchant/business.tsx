@@ -2,8 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Bell, BellOff, Building2, Play, Printer, Volume2 } from 'lucide-react';
+import { Bell, Building2, Play, Printer, Volume2 } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/checkbox';
@@ -14,12 +13,12 @@ import { toast } from '@/components/ui/toast';
 import { PageHeader } from '@/components/shell/page-header';
 import { useMerchant } from '@/components/shell/merchant-area';
 import { LanguageSwitch } from '@/components/shell/language-switch';
-import { api } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { testChime, useSoundSetting } from '@/lib/merchant/alarm';
 import { useAutoPrint, useVolume } from '@/lib/merchant/device-settings';
 import { useMyApplication } from '@/lib/merchant/onboarding';
 import { useMerchantMe } from '@/lib/merchant/staff';
+import { PushToggle } from '@/components/shell/push-toggle';
 import { useHref, useT } from '@/i18n/client';
 import { CreateRestaurant } from './apply';
 import { SettingsTabs } from './settings-nav';
@@ -199,29 +198,16 @@ export function NotificationsPage() {
   );
 }
 
+/** Web Push for this browser (F18 §8): new orders, and failed deliveries for managers, even with the tab closed. */
 function PushSection() {
   const t = useT();
-  const key = useQuery({
-    queryKey: ['push', 'public-key'],
-    queryFn: async () => (await api.GET('/api/v1/push/public-key')).data!.publicKey,
-    staleTime: Infinity,
-  });
-  const permission = typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
   return (
     <section aria-labelledby="push" className={cn(card, 'flex flex-col gap-3')}>
       <h2 id="push" className="flex items-center gap-2 text-h3 font-bold text-ink-900">
-        {permission === 'denied' ? <BellOff aria-hidden className="size-5 text-ink-600" /> : <Bell aria-hidden className="size-5 text-ink-600" />}
+        <Bell aria-hidden className="size-5 text-ink-600" />
         {t('merchant.notify.push')}
       </h2>
-      {key.isPending ? (
-        <Skeleton className="h-6 w-64" />
-      ) : !key.data ? (
-        <p className="text-body text-ink-700">{t('merchant.notify.pushOff')}</p>
-      ) : (
-        <p className="text-body text-ink-700" suppressHydrationWarning>
-          {permission === 'denied' ? t('merchant.notify.pushBlocked') : t('merchant.notify.pushSoon')}
-        </p>
-      )}
+      <PushToggle description="push.merchantBody" />
     </section>
   );
 }

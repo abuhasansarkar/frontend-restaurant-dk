@@ -17,6 +17,7 @@ import { useSession } from '@/lib/auth/session';
 import { CART_KEY } from '@/lib/customer/cart';
 import { cancelOrder, FINAL_STATUSES, reorder, useCheckout, type CheckoutOrder } from '@/lib/customer/checkout';
 import { customerErrorMessage } from '@/lib/customer/errors';
+import { comboPartsText } from '@/lib/customer/combo';
 import { nameOf } from '@/lib/customer/localized';
 import { getSocket, joinRoom } from '@/lib/realtime';
 import { cn } from '@/lib/cn';
@@ -254,9 +255,11 @@ export function OrderCard({
             <li key={item.id} className="tnum flex justify-between gap-3 py-2 text-body">
               <span>
                 {item.qty} × {nameOf(locale, item)}
-                {item.variant || item.options.length ? (
+                {item.variant || item.options.length || item.combo ? (
                   <span className="block text-caption text-ink-600">
-                    {[item.variant ? nameOf(locale, item.variant) : null, ...item.options.map((op) => nameOf(locale, op))].filter(Boolean).join(', ')}
+                    {[item.variant ? nameOf(locale, item.variant) : null, ...item.options.map((op) => nameOf(locale, op)), comboPartsText(locale, item.combo)]
+                      .filter(Boolean)
+                      .join(', ')}
                   </span>
                 ) : null}
               </span>

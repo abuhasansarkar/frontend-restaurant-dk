@@ -3,6 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api/client';
+import { endSupportMode } from '@/lib/api/support-session';
 import { useHref } from '@/i18n/client';
 import { clearDeviceOnLogout } from '@/lib/pwa';
 import { SESSION_KEY } from './session';
@@ -20,6 +21,7 @@ export function useLogout(loginPath = '/login') {
     } catch {
       // The session may already be gone; logging out locally is still right.
     }
+    endSupportMode();
     queryClient.setQueryData(SESSION_KEY, null);
     queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== SESSION_KEY[0] });
     router.replace(href(loginPath));

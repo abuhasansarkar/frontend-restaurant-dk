@@ -632,13 +632,17 @@
       "until": "Active until {time}",
       "activeOnly": "Active only",
       "everyone": "All admins",
-      "howTo": "Start a session from the restaurant's page. Viewing the restaurant's own screens as support comes in a later version.",
+      "howTo": "Start a session from the restaurant's page. You go straight into the restaurant's screens with limited rights: profile, hours, pause, pictures, delivery zones, menu and prices, and reading orders, reports and reviews.",
       "empty": "No support sessions",
       "emptyBody": "Start one from a restaurant's page.",
       "admin": "Admin",
       "expires": "Expires",
       "endedAt": "Ended {time}",
-      "closed": "Closed"
+      "closed": "Closed",
+      "open": "Open restaurant",
+      "banner": "Support session at {name}.",
+      "bannerUntil": "You can change the profile, hours, zones and menu until {time}. Everything is logged and the owner is told.",
+      "backToAdmin": "Back to admin"
     },
     "terminals": {
       "intro": "The list of terminals we have sold. Applications are matched against it.",
@@ -1229,7 +1233,6 @@
       "allergenNotice": "Have an allergy? Contact the restaurant before you order.",
       "categories": "Categories",
       "combos": "Meal deals",
-      "comboSoon": "Meal deals can't be ordered here yet.",
       "deliveryOnly": "Delivery only",
       "pickupOnlyItem": "Pickup only",
       "usePickup": "Switch to pickup",
@@ -1442,7 +1445,9 @@
       "SLOT_UNAVAILABLE": "That time can no longer be chosen.",
       "NOT_FOUND": "It no longer exists.",
       "CART_EXPIRED": "Your cart expired. Add the items again.",
-      "serviceDown": "The service isn't responding right now. Try again shortly."
+      "serviceDown": "The service isn't responding right now. Try again shortly.",
+      "COMBO_NOT_FOUND": "This meal deal can no longer be ordered.",
+      "COMBO_CHOICE_INVALID": "The choices don't fit the meal deal. Please try again."
     },
     "account": {
       "title": "Account",
@@ -1641,6 +1646,12 @@
       "otherCities": "Other cities",
       "home": "Home",
       "noRestaurants": "No restaurants here yet."
+    },
+    "combo": {
+      "badge": "Meal deal",
+      "price": "Deal price {price}",
+      "picked": "{n} of {max} chosen",
+      "allergensDepend": "Allergens depend on what you choose. The list shows everything the deal can contain."
     }
   },
   "merchant": {
@@ -3470,9 +3481,6 @@
       "autoPrint": "Print kitchen ticket on accept",
       "autoPrintBody": "Opens the kitchen ticket in a small window when an order is accepted. Allow pop-ups for the site.",
       "push": "Browser notifications",
-      "pushOff": "Browser notifications aren't turned on for the platform yet.",
-      "pushBlocked": "Blocked in the browser. Allow notifications for the site in the browser settings.",
-      "pushSoon": "Coming with the app version. Until then the sound rings for new orders.",
       "language": "Language",
       "languageBody": "The language on screen. Emails follow your account's language.",
       "smsTitle": "SMS for waiting orders",
@@ -3488,6 +3496,7 @@
     "denied": "You blocked notifications for this site. Allow them in your browser settings.",
     "on": "Push notifications are on.",
     "off": "Push notifications are off.",
-    "failed": "Push notifications couldn't be switched on. Try again."
+    "failed": "Push notifications couldn't be switched on. Try again.",
+    "merchantBody": "Get told about new orders on this device, even with the tab closed. Managers also hear about failed deliveries."
   }
 }

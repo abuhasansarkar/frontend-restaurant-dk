@@ -1,6 +1,7 @@
 import createClient, { type Middleware } from 'openapi-fetch';
 import type { components, paths } from './schema';
 import { toApiError } from './errors';
+import { endSupportMode, SUPPORT_SESSION_HEADER, supportHeaderFor } from './support-session';
 
 /**
  * Typed API client generated from the backend OpenAPI document (`npm run api:sync`).
@@ -56,9 +57,15 @@ export function refreshSession(): Promise<boolean> {
  * - adds the CSRF header;
  * - on `CSRF_INVALID` (first request before the cookie existed) retries once — the failed
  *   response has just set the cookie;
- * - on 401 from a non-auth endpoint, refreshes the session once (15 min access tokens) and retries.
+ * - on 401 from a non-auth endpoint, refreshes the session once (15 min access tokens) and retries;
+ * - during an admin support session, sends its header on that restaurant's routes and forgets the
+ *   session once the API says it has ended.
  */
 async function apiFetch(input: Request): Promise<Response> {
+  const path = new URL(input.url).pathname;
+  // F21: an admin's support session applies to that one restaurant's merchant routes.
+  const support = supportHeaderFor(path);
+  if (support) input.headers.set(SUPPORT_SESSION_HEADER, support);
   const retryCopy = input.clone();
   let response = await fetch(withCsrf(input));
 
@@ -66,10 +73,10 @@ async function apiFetch(input: Request): Promise<Response> {
     response = await fetch(withCsrf(retryCopy.clone()));
   }
 
-  const path = new URL(input.url).pathname;
   if (response.status === 401 && !path.startsWith('/api/v1/auth/')) {
     if (await refreshSession()) response = await fetch(withCsrf(retryCopy));
   }
+  if (support && response.status === 403 && (await problemCode(response)) === 'SUPPORT_SESSION_EXPIRED') endSupportMode();
   return response;
 }
 

@@ -62,6 +62,33 @@ test.describe('restaurant page (C04)', () => {
     await expect(page.getByText('Margherita').first()).toBeVisible();
     await expect(page.getByText('I alt')).toBeVisible();
   });
+
+  test('guest orders a combo with a paid upgrade (F28)', async ({ page, request }) => {
+    const r = await (await request.get(`${process.env.E2E_API_URL ?? 'http://localhost:4000'}/api/v1/restaurants/${DEMO.restaurantSlug}`)).json();
+    test.skip(!r.status?.delivery?.acceptingOrders, 'the demo restaurant is closed right now');
+    await setDemoAddress(page);
+    await page.goto(`/r/${DEMO.restaurantSlug}`);
+    await expect(page.getByRole('heading', { level: 2, name: 'Menuer' })).toBeVisible();
+    await page.locator('button[aria-haspopup=dialog]', { hasText: 'Pizzamenu' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Pizzamenu' });
+    await expect(dialog.getByRole('button', { name: 'Læg i kurv · 119,00 kr.' })).toBeVisible();
+
+    // Both steps are required.
+    await dialog.getByRole('button', { name: /^Læg i kurv/ }).click();
+    await expect(dialog.locator('fieldset[aria-invalid=true]')).toHaveCount(2);
+
+    await dialog.getByRole('radio', { name: /Pepperoni/ }).check();
+    await dialog.getByRole('radio', { name: /Danskvand/ }).check();
+    await expect(dialog.locator('fieldset[aria-invalid=true]')).toHaveCount(0);
+    await expectAccessible(page);
+    await dialog.getByRole('button', { name: 'Læg i kurv · 129,00 kr.' }).click();
+    await expect(dialog).toBeHidden();
+
+    await page.goto('/cart');
+    await expect(page.getByText('Pizzamenu').first()).toBeVisible();
+    await expect(page.getByText('Pepperoni (Stor), Danskvand 0,5 l').first()).toBeVisible();
+    await expect(page.getByText('129,00 kr.').first()).toBeVisible();
+  });
 });
 
 test.describe('SEO and install metadata', () => {

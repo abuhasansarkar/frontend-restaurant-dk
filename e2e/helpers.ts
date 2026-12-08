@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page } from '@playwright/test';
+import { expect, type BrowserContext, type Page } from '@playwright/test';
 
 /** Dev seed (backend/src/scripts/demo-data.ts). */
 export const DEMO = {
@@ -54,4 +54,49 @@ export async function expectAccessible(page: Page) {
   await expect(page.locator('[aria-busy=true], .animate-pulse')).toHaveCount(0, { timeout: 10_000 });
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
   expect(violations.map((v) => `${v.impact}: ${v.id} — ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+}
+
+export const API_URL = process.env.E2E_API_URL ?? 'http://localhost:4000';
+
+export type Call = <T = unknown>(method: string, path: string, body?: unknown) => Promise<T>;
+
+/** API calls with a context's cookies, sent the way the app sends them (CSRF header, origin). */
+export function apiOf(context: BrowserContext, origin: string): Call {
+  return async (method, path, body) => {
+    let csrf = (await context.cookies(API_URL)).find((c) => c.name === 'rdk_csrf')?.value;
+    if (!csrf && method !== 'GET') {
+      await context.request.get(`${API_URL}/api/v1/cart`);
+      csrf = (await context.cookies(API_URL)).find((c) => c.name === 'rdk_csrf')?.value;
+    }
+    const send = () =>
+      context.request.fetch(`${API_URL}/api/v1${path}`, {
+        method,
+        headers: { origin, 'x-csrf-token': csrf ?? '', ...(body ? { 'content-type': 'application/json' } : {}) },
+        data: body,
+      });
+    let res = await send();
+    // Access tokens last 15 minutes: refresh once, like the app's client does.
+    if (res.status() === 401) {
+      const refreshed = await context.request.post(`${API_URL}/api/v1/auth/refresh`, { headers: { origin, 'x-csrf-token': csrf ?? '' } });
+      if (refreshed.ok()) res = await send();
+    }
+    if (!res.ok()) throw new Error(`${method} ${path} → ${res.status()} ${await res.text()}`);
+    return (res.status() === 204 ? null : await res.json()) as never;
+  };
+}
+
+/**
+ * `next dev` floats its dev-tools badge in the bottom corner, where it can cover sticky save bars.
+ * It never exists in production; hide it so clicks reach the page.
+ */
+export async function hideDevOverlay(page: Page) {
+  await page.addInitScript(() => {
+    const style = () => {
+      const el = document.createElement('style');
+      el.textContent = 'nextjs-portal { display: none !important; }';
+      document.head.appendChild(el);
+    };
+    if (document.head) style();
+    else document.addEventListener('DOMContentLoaded', style);
+  });
 }

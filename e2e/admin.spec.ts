@@ -57,6 +57,29 @@ test.describe('support admin', () => {
     await expect(page.getByText('Ansøgninger')).toHaveCount(0);
   });
 
+  test('works in a restaurant as support, then ends the session (F21)', async ({ page }) => {
+    await page.goto(`/admin/restaurants/${DEMO.restaurantId}`);
+    await page.getByRole('button', { name: 'Start supportsession' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('textbox').fill('E2E: hjælp med menuen efter aftale med ejeren');
+    await dialog.getByRole('button', { name: 'Start supportsession' }).click();
+
+    await expect(page).toHaveURL(new RegExp(`/merchant/${DEMO.restaurantId}$`));
+    const banner = page.getByRole('status').filter({ hasText: 'Supportsession hos' });
+    await expect(banner).toBeVisible();
+    // Only the screens the session allows: menu yes, staff and payments no.
+    const nav = page.getByRole('navigation', { name: 'Menu' }).first();
+    await expect(nav.getByRole('link', { name: 'Personale' })).toHaveCount(0);
+    await nav.getByRole('link', { name: 'Menu', exact: true }).click();
+    await expect(page.getByText('Margherita').first()).toBeVisible();
+    await expect(banner).toBeVisible();
+
+    await banner.getByRole('button', { name: 'Afslut' }).click();
+    await expect(page).toHaveURL(/\/admin\/support-sessions$/);
+    await page.goto(`/merchant/${DEMO.restaurantId}`);
+    await expect(page.getByText('Ingen adgang')).toBeVisible();
+  });
+
   for (const path of ['/admin/settings', '/admin/applications', '/admin/admins']) {
     test(`is refused ${path}`, async ({ page }) => {
       await page.goto(path);
