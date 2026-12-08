@@ -319,7 +319,7 @@ function WeeklyHours({ restaurant, intervals }: { restaurant: MerchantRestaurant
                         onChange={(v) => patch(r.key, { closesAt: v })}
                       />
                       <NativeSelect
-                        className="w-44"
+                        className="w-52"
                         value={r.service}
                         disabled={!editable}
                         aria-label={t('merchant.hours.serviceLabel', { day: dayName })}

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import { Clock, MapPinned, ShoppingBag, Store, type LucideIcon } from 'lucide-react';
 import { PageHeader } from '@/components/shell/page-header';
 import { useMerchant } from '@/components/shell/merchant-area';
@@ -21,8 +22,8 @@ interface SettingsPage {
 export const SETTINGS_PAGES: SettingsPage[] = [
   { slug: 'profile', label: 'merchant.settings.profile', body: 'merchant.settings.profileBody', icon: Store, permission: 'restaurant.write' },
   { slug: 'hours', label: 'merchant.settings.hours', body: 'merchant.settings.hoursBody', icon: Clock, permission: 'restaurant.read' },
-  { slug: 'zones', label: 'merchant.settings.zones', body: 'merchant.settings.zonesBody', icon: MapPinned, permission: 'restaurant.read' },
-  { slug: 'pickup', label: 'merchant.settings.pickup', body: 'merchant.settings.pickupBody', icon: ShoppingBag, permission: 'restaurant.write' },
+  { slug: 'delivery-zones', label: 'merchant.settings.zones', body: 'merchant.settings.zonesBody', icon: MapPinned, permission: 'restaurant.read' },
+  { slug: 'pickup', label: 'merchant.settings.pickup', body: 'merchant.settings.pickupBody', icon: ShoppingBag, permission: 'restaurant.read' },
 ];
 
 /** Tabs between the settings pages, under the page header. */
@@ -32,9 +33,18 @@ export function SettingsTabs() {
   const pathname = usePathname();
   const { rid, can } = useMerchant();
   const pages = SETTINGS_PAGES.filter((p) => can(p.permission));
+  const list = useRef<HTMLUListElement>(null);
+  // On narrow screens the strip scrolls: keep the current tab in view.
+  useEffect(() => {
+    const current = list.current?.querySelector<HTMLElement>('[aria-current=page]');
+    const strip = list.current?.parentElement;
+    if (!current || !strip) return;
+    const [c, n] = [current.getBoundingClientRect(), strip.getBoundingClientRect()];
+    strip.scrollLeft += c.left - n.left - (n.width - c.width) / 2;
+  }, [pathname]);
   return (
     <nav aria-label={t('nav.settings')} className="-mx-1 overflow-x-auto border-b border-border-subtle [scrollbar-width:none]">
-      <ul className="flex min-w-max gap-1 px-1">
+      <ul ref={list} className="flex min-w-max gap-1 px-1">
         {pages.map((p) => {
           const target = href(`/merchant/${rid}/settings/${p.slug}`);
           const current = pathname.endsWith(`/settings/${p.slug}`);
