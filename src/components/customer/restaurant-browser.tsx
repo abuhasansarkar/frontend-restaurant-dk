@@ -22,6 +22,17 @@ function Grid({ children }: { children: ReactNode }) {
   return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">{children}</div>;
 }
 
+/** The list while the address (or the URL's filters) are not known yet. */
+export function RestaurantGridSkeleton({ count = 6 }: { count?: number }) {
+  return (
+    <Grid>
+      {Array.from({ length: count }, (_, i) => (
+        <RestaurantCardSkeleton key={i} />
+      ))}
+    </Grid>
+  );
+}
+
 function Toggle({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
@@ -60,15 +71,7 @@ export function RestaurantBrowser({
   const list = useRestaurantList(location?.address, location?.mode ?? 'delivery', filters);
   const set = (patch: Partial<ListFilters>) => onFiltersChange({ ...filters, ...patch });
 
-  if (location === undefined) {
-    return (
-      <Grid>
-        {Array.from({ length: 6 }, (_, i) => (
-          <RestaurantCardSkeleton key={i} />
-        ))}
-      </Grid>
-    );
-  }
+  if (location === undefined) return <RestaurantGridSkeleton />;
 
   if (!location.address) {
     return (

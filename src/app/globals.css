@@ -136,3 +136,9 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Home before hydration (C01): hero for new visitors, skeleton when an address is saved (location-key.ts). */
+html:not([data-has-address]) [data-home-known],
+html[data-has-address] [data-home-new] {
+  display: none;
+}

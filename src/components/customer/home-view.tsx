@@ -21,14 +21,21 @@ export function HomeView() {
 
   return (
     <div className="flex flex-col gap-10">
-      {location === undefined ? (
-        <Skeleton className="h-48 rounded-xl" />
-      ) : !location.address ? (
-        <section className="rounded-xl bg-brand-50 px-6 py-10 md:px-10 md:py-14">
-          <h1 className="max-w-2xl text-display font-bold text-ink-900">{t('customer.home.heroTitle')}</h1>
-          <p className="mt-2 max-w-xl text-body-lg text-ink-600">{t('customer.home.heroBody')}</p>
-          <AddressSearch className="mt-6 max-w-xl" onSelect={locationActions.setAddress} />
-        </section>
+      {location === undefined || !location.address ? (
+        <>
+          {/* Before hydration the address is unknown: the server sends the hero (most first visits have no
+              address), and a head script hides it in favour of a skeleton when one is saved (see HAS_ADDRESS_SCRIPT in location-key.ts). */}
+          {location === undefined ? (
+            <div data-home-known="">
+              <Skeleton className="h-48 rounded-xl" />
+            </div>
+          ) : null}
+          <section data-home-new={location === undefined ? '' : undefined} className="rounded-xl bg-brand-50 px-6 py-10 md:px-10 md:py-14">
+            <h1 className="max-w-2xl text-display font-bold text-ink-900">{t('customer.home.heroTitle')}</h1>
+            <p className="mt-2 max-w-xl text-body-lg text-ink-600">{t('customer.home.heroBody')}</p>
+            <AddressSearch className="mt-6 max-w-xl" onSelect={locationActions.setAddress} />
+          </section>
+        </>
       ) : (
         <section className="flex flex-wrap items-center justify-between gap-4">
           <div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { LOCATION_KEY } from './location-key';
 
 /** The address the customer browses for, and delivery vs pickup (C01 header). Kept in localStorage. */
 export interface SelectedAddress {
@@ -19,7 +20,7 @@ export interface LocationState {
   mode: Mode;
 }
 
-const KEY = 'rdk.location.v1';
+const KEY = LOCATION_KEY;
 const DEFAULT: LocationState = { address: null, mode: 'delivery' };
 const listeners = new Set<() => void>();
 
