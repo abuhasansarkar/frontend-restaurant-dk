@@ -42,15 +42,7 @@ function Tabs({ items, active }: { items: NavItem[]; active?: string }) {
  * Mobile bottom navigation, 64 px plus the safe area (02 §3.4). Hidden on paths starting with
  * one of `hideOn` (checkout has its own sticky action bar).
  */
-export function BottomTabBar({
-  set,
-  className,
-  hideOn = [],
-}: {
-  set: keyof typeof TAB_SETS;
-  className?: string;
-  hideOn?: string[];
-}) {
+export function BottomTabBar({ set, className, hideOn = [] }: { set: keyof typeof TAB_SETS; className?: string; hideOn?: string[] }) {
   const items = TAB_SETS[set];
   return (
     <Suspense fallback={<TabNav items={[...items]} className={className} />}>
@@ -64,10 +56,7 @@ function TabNav({ items, active, className }: { items: NavItem[]; active?: strin
   return (
     <nav
       aria-label={t('common.menu')}
-      className={cn(
-        'fixed inset-x-0 bottom-0 z-30 border-t border-border-subtle bg-surface pb-[env(safe-area-inset-bottom)]',
-        className,
-      )}
+      className={cn('fixed inset-x-0 bottom-0 z-30 border-t border-border-subtle bg-surface pb-[env(safe-area-inset-bottom)]', className)}
     >
       <Tabs items={items} active={active} />
     </nav>
@@ -78,5 +67,14 @@ function TabNav({ items, active, className }: { items: NavItem[]; active?: strin
 function ActiveTabs({ items, className, hideOn }: { items: NavItem[]; className?: string; hideOn: string[] }) {
   const path = usePublicPath();
   if (hideOn.some((p) => path === p || path.startsWith(`${p}/`))) return null;
-  return <TabNav items={items} className={className} active={findActiveHref(items.map((i) => i.href), path)} />;
+  return (
+    <TabNav
+      items={items}
+      className={className}
+      active={findActiveHref(
+        items.map((i) => i.href),
+        path,
+      )}
+    />
+  );
 }

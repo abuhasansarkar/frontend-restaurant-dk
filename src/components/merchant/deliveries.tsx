@@ -137,9 +137,11 @@ export function DispatchPage() {
         <div className="flex flex-col gap-4">
           <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
             <TabsList aria-label={t('merchant.delivery.filter')}>
-              <TabsTrigger value="all">{t('merchant.delivery.groups.all')}</TabsTrigger>
+              <TabsTrigger noPanel value="all">
+                {t('merchant.delivery.groups.all')}
+              </TabsTrigger>
               {DISPATCH_GROUPS.map((g) => (
-                <TabsTrigger key={g} value={g}>
+                <TabsTrigger noPanel key={g} value={g}>
                   {t(`merchant.delivery.groups.${g}`)} ({groups[g].length})
                 </TabsTrigger>
               ))}

@@ -92,12 +92,16 @@ export function TerminalPage() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
             <TabsList aria-label={t('merchant.terminal.title')}>
-              <TabsTrigger value="open">
+              <TabsTrigger noPanel value="open">
                 {t('merchant.terminal.open')}
                 {openCount ? ` (${openCount}${openMore ? '+' : ''})` : ''}
               </TabsTrigger>
-              <TabsTrigger value="matched">{t('merchant.terminal.matched')}</TabsTrigger>
-              <TabsTrigger value="all">{t('merchant.terminal.all')}</TabsTrigger>
+              <TabsTrigger noPanel value="matched">
+                {t('merchant.terminal.matched')}
+              </TabsTrigger>
+              <TabsTrigger noPanel value="all">
+                {t('merchant.terminal.all')}
+              </TabsTrigger>
             </TabsList>
           </Tabs>
           {terminals.length > 1 ? (

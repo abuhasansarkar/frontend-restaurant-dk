@@ -6,13 +6,7 @@ import { NativeSelect } from '@/components/ui/field';
 import { useHref, useT } from '@/i18n/client';
 
 /** Switch between the merchant's restaurants (02 §3.5). Hidden when there is only one. */
-export function RestaurantSwitcher({
-  restaurants,
-  currentId,
-}: {
-  restaurants: Array<{ id: string; name: string }>;
-  currentId: string;
-}) {
+export function RestaurantSwitcher({ restaurants, currentId }: { restaurants: Array<{ id: string; name: string }>; currentId: string }) {
   const t = useT();
   const router = useRouter();
   const href = useHref();

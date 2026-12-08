@@ -43,22 +43,16 @@ export function ProfileMenu({
 
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger
-        className="flex h-11 items-center gap-2.5 rounded-md px-1.5 text-left hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-brand-600"
-        aria-label={`${t('common.profile')}: ${user.name}`}
-      >
+      <DropdownMenu.Trigger className="flex h-11 items-center gap-2.5 rounded-md px-1.5 text-left hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-brand-600">
         <Avatar name={user.name} src={user.avatarUrl} size="sm" />
-        <span className="hidden min-w-0 xl:block">
+        <span className="sr-only min-w-0 xl:not-sr-only xl:block">
           <span className="block truncate text-caption font-semibold text-ink-900">{user.name}</span>
           {user.roleKey ? <span className="block text-[0.75rem] text-ink-500">{t(user.roleKey)}</span> : null}
         </span>
+        <span className="sr-only"> ({t('common.profile')})</span>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          align="end"
-          sideOffset={8}
-          className="z-50 min-w-56 rounded-lg border border-border-subtle bg-surface p-1.5 shadow-e2"
-        >
+        <DropdownMenu.Content align="end" sideOffset={8} className="z-50 min-w-56 rounded-lg border border-border-subtle bg-surface p-1.5 shadow-e2">
           <div className="px-2.5 py-2 xl:hidden">
             <p className="text-caption font-semibold text-ink-900">{user.name}</p>
             {user.roleKey ? <p className="text-[0.75rem] text-ink-500">{t(user.roleKey)}</p> : null}

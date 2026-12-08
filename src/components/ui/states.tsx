@@ -22,28 +22,21 @@ interface StateLayoutProps {
 
 function StateLayout({ icon, title, body, action, className, variant = 'section', role }: StateLayoutProps) {
   return (
-    <div
-      role={role}
-      className={cn(
-        'mx-auto flex max-w-md flex-col items-center text-center',
-        variant === 'page' ? 'py-20' : 'py-10',
-        className,
+    <div role={role} className={cn('mx-auto flex max-w-md flex-col items-center text-center', variant === 'page' ? 'py-20' : 'py-10', className)}>
+      <span className="flex size-14 items-center justify-center rounded-full bg-brand-50 text-brand-800 [&_svg]:size-7">{icon}</span>
+      {/* A page-level state replaces the page, so its title is the page's h1. */}
+      {variant === 'page' ? (
+        <h1 className="mt-4 text-h3 font-semibold text-ink-900">{title}</h1>
+      ) : (
+        <h2 className="mt-4 text-h3 font-semibold text-ink-900">{title}</h2>
       )}
-    >
-      <span className="flex size-14 items-center justify-center rounded-full bg-brand-50 text-brand-800 [&_svg]:size-7">
-        {icon}
-      </span>
-      <h2 className="mt-4 text-h3 font-semibold text-ink-900">{title}</h2>
       {body ? <p className="mt-1 text-body text-ink-600">{body}</p> : null}
       {action ? <div className="mt-5 flex flex-wrap justify-center gap-2">{action}</div> : null}
     </div>
   );
 }
 
-export function EmptyState({
-  icon = <Inbox />,
-  ...props
-}: Omit<StateLayoutProps, 'icon' | 'role'> & { icon?: ReactNode }) {
+export function EmptyState({ icon = <Inbox />, ...props }: Omit<StateLayoutProps, 'icon' | 'role'> & { icon?: ReactNode }) {
   return <StateLayout icon={icon} {...props} />;
 }
 
@@ -77,11 +70,7 @@ export function ErrorState({
       body={
         <>
           {body ?? t('system.errorBody')}
-          {ref ? (
-            <span className="mt-2 block font-mono text-caption text-ink-500">
-              {t('system.errorRef', { ref })}
-            </span>
-          ) : null}
+          {ref ? <span className="mt-2 block font-mono text-caption text-ink-500">{t('system.errorRef', { ref })}</span> : null}
         </>
       }
       action={onRetry ? <Button onClick={onRetry}>{t('common.retry')}</Button> : undefined}
@@ -93,15 +82,7 @@ export function ErrorState({
 
 export function PermissionState({ variant = 'page', className }: { variant?: 'page' | 'section'; className?: string }) {
   const t = useT();
-  return (
-    <StateLayout
-      icon={<Lock />}
-      title={t('system.noPermissionTitle')}
-      body={t('system.noPermissionBody')}
-      variant={variant}
-      className={className}
-    />
-  );
+  return <StateLayout icon={<Lock />} title={t('system.noPermissionTitle')} body={t('system.noPermissionBody')} variant={variant} className={className} />;
 }
 
 /** Tracks navigator.onLine. Starts as online so server and client render the same. */
@@ -115,7 +96,11 @@ const subscribeOnline = (onChange: () => void) => {
 };
 
 export function useOnline(): boolean {
-  return useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
+  return useSyncExternalStore(
+    subscribeOnline,
+    () => navigator.onLine,
+    () => true,
+  );
 }
 
 /** Sticky banner shown while the browser is offline (11 §1). */
@@ -124,13 +109,7 @@ export function OfflineBanner({ className }: { className?: string }) {
   const online = useOnline();
   if (online) return null;
   return (
-    <div
-      role="status"
-      className={cn(
-        'flex items-center justify-center gap-2 bg-ink-800 px-4 py-2 text-caption font-semibold text-white',
-        className,
-      )}
-    >
+    <div role="status" className={cn('flex items-center justify-center gap-2 bg-ink-800 px-4 py-2 text-caption font-semibold text-white', className)}>
       <WifiOff aria-hidden className="size-4" />
       {t('system.offlineTitle')} — {t('common.reconnecting')}
     </div>

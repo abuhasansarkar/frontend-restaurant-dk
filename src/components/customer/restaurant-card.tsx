@@ -11,16 +11,20 @@ import { cn } from '@/lib/cn';
 import { useHref, useLocale, useT } from '@/i18n/client';
 
 /** Restaurant card (02 RestaurantCard): cover, logo, cuisines, rating, ETA, fee, open state. */
-/** `hideFees`: on pages without the visitor's address (C03), fees and times would be guesses. */
+/** `hideFees`: on pages without the visitor's address (C03), fees and times would be guesses.
+ *  `headingLevel`: 2 when the list sits directly under the page h1, else 3 (under a section h2). */
 export function RestaurantCard({
   restaurant: r,
   className,
   hideFees,
+  headingLevel = 3,
 }: {
   restaurant: RestaurantCardData;
   className?: string;
   hideFees?: boolean;
+  headingLevel?: 2 | 3;
 }) {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const t = useT();
   const locale = useLocale();
   const href = useHref();
@@ -52,9 +56,10 @@ export function RestaurantCard({
       </div>
       <div className="flex flex-1 flex-col gap-1 px-4 pt-8 pb-4">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-body-lg font-semibold text-ink-900 group-hover:text-brand-800">{r.name}</h3>
+          <Heading className="text-body-lg font-semibold text-ink-900 group-hover:text-brand-800">{r.name}</Heading>
           {r.rating ? (
             <span
+              role="img"
               className="tnum inline-flex shrink-0 items-center gap-1 text-caption font-semibold text-ink-900"
               aria-label={t('customer.card.ratingLabel', { rating: formatRating(r.rating.average, locale), count: r.rating.count })}
             >

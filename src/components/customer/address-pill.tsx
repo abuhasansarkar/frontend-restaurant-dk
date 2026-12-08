@@ -21,7 +21,7 @@ export function AddressPill({ className }: { className?: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`${t('customer.address.change')}: ${location.address?.text ?? ''}`}
+        aria-label={location.address ? `${t('customer.address.change')}: ${location.address.text}` : undefined}
         className={cn(
           'inline-flex h-10 max-w-56 items-center gap-1.5 rounded-full border border-border-subtle bg-surface px-3 text-caption font-semibold text-ink-900 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-brand-600',
           className,

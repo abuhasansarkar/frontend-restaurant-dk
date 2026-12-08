@@ -197,8 +197,9 @@ function Customer({ order: o }: { order: MerchantOrderDetail }) {
       <p className="font-semibold text-ink-900">{o.contact.name}</p>
       {o.contact.phone ? (
         masked ? (
-          <p className="text-body text-ink-800" aria-label={t('merchant.order.phoneHidden')}>
-            {maskPhone(o.contact.phone)}
+          <p className="text-body text-ink-800">
+            <span aria-hidden>{maskPhone(o.contact.phone)}</span>
+            <span className="sr-only">{t('merchant.order.phoneHidden')}</span>
           </p>
         ) : shown ? (
           <a href={`tel:${o.contact.phone}`} className="inline-flex items-center gap-2 font-semibold text-brand-800 underline-offset-4 hover:underline">

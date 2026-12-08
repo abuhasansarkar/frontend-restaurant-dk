@@ -129,7 +129,7 @@ export function CashPage() {
         <Tabs value={filter} onValueChange={(v) => setFilter(v as ShiftFilter)}>
           <TabsList aria-label={t('merchant.cash.filter')}>
             {SHIFT_FILTERS.map((f) => (
-              <TabsTrigger key={f} value={f}>
+              <TabsTrigger noPanel key={f} value={f}>
                 {t(`merchant.cash.filters.${f}`)}
                 {f === 'to_reconcile' && pending.data ? ` (${pending.data.length})` : ''}
               </TabsTrigger>

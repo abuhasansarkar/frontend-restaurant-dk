@@ -22,9 +22,7 @@ import { ProfileMenu, type ShellUser } from './profile-menu';
  * sidebar 264 px (xl+) → icon rail 80 px (md–lg) → drawer (base–sm).
  */
 
-type AreaProps =
-  | { area: 'merchant'; permissions: readonly string[] }
-  | { area: 'admin'; role: AdminRole };
+type AreaProps = { area: 'merchant'; permissions: readonly string[] } | { area: 'admin'; role: AdminRole };
 
 export type AppShellProps = AreaProps & {
   user: ShellUser;
@@ -60,12 +58,7 @@ function NavList({ area, variant, onNavigate }: { area: AreaProps; variant: Vari
       {groups.map((group, gi) => (
         <div key={group.label ?? gi} className={cn(gi > 0 && 'mt-4')}>
           {group.label ? (
-            <p
-              className={cn(
-                'mb-1 px-3 text-[0.75rem] font-semibold tracking-wide text-ink-500 uppercase',
-                compact && 'sr-only xl:not-sr-only',
-              )}
-            >
+            <p className={cn('mb-1 px-3 text-[0.75rem] font-semibold tracking-wide text-ink-500 uppercase', compact && 'sr-only xl:not-sr-only')}>
               {t(group.label)}
             </p>
           ) : null}
@@ -119,15 +112,10 @@ function Wordmark({ brandKey, compact }: { brandKey: MessageKey; compact?: boole
   const name = t('brand.name');
   return (
     <span className="flex items-center gap-2.5">
-      <span
-        aria-hidden
-        className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-500 text-body-lg font-bold text-white"
-      >
+      <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-500 text-body-lg font-bold text-white">
         {name.charAt(0)}
       </span>
-      <span className={cn('truncate text-body-lg font-bold text-ink-900', compact && 'sr-only xl:not-sr-only')}>
-        {t(brandKey)}
-      </span>
+      <span className={cn('truncate text-body-lg font-bold text-ink-900', compact && 'sr-only xl:not-sr-only')}>{t(brandKey)}</span>
     </span>
   );
 }
@@ -154,7 +142,10 @@ export function AppShell(props: AppShellProps) {
     <div className="min-h-dvh bg-canvas">
       <SkipLink />
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-20 flex-col border-r border-border-subtle bg-surface md:flex xl:w-[264px]">
+      <aside
+        aria-label={t('common.menu')}
+        className="fixed inset-y-0 left-0 z-30 hidden w-20 flex-col border-r border-border-subtle bg-surface md:flex xl:w-[264px]"
+      >
         <div className="flex h-16 items-center justify-center px-5 xl:h-[72px] xl:justify-start">
           <Wordmark brandKey={brandKey} compact />
         </div>
@@ -180,11 +171,7 @@ export function AppShell(props: AppShellProps) {
 
       <div className="md:pl-20 xl:pl-[264px]">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border-subtle bg-surface/95 px-3 backdrop-blur md:h-16 md:px-6 xl:h-[72px] xl:px-8">
-          <IconButton
-            label={t('common.openMenu')}
-            className="md:hidden"
-            onClick={() => setDrawerOpen(true)}
-          >
+          <IconButton label={t('common.openMenu')} className="md:hidden" onClick={() => setDrawerOpen(true)}>
             <Menu />
           </IconButton>
           <span className="md:hidden">

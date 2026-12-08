@@ -430,6 +430,8 @@ function ItemForm({ menu, item }: { menu: MerchantMenu; item: MenuItem | null })
                   accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
                   className="sr-only"
                   id="item-image"
+                  tabIndex={-1}
+                  aria-label={t('merchant.item.addImage')}
                   onChange={(e) => pickImage(e.target.files?.[0])}
                 />
                 <Button type="button" variant="outline" loading={upload !== null} onClick={() => fileRef.current?.click()}>

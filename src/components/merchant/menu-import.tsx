@@ -282,6 +282,8 @@ export function MenuImportFlow({ rid, header, menuHref, admin = false }: { rid: 
             ref={inputRef}
             id="import-file"
             type="file"
+            tabIndex={-1}
+            aria-label={t('merchant.import.title')}
             accept=".csv,.json,.txt,text/csv,application/json"
             className="sr-only"
             onChange={(e) => void load(e.target.files?.[0])}

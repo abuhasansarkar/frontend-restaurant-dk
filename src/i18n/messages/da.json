@@ -40,7 +40,8 @@
     "comingSoon": "Denne side bygges i en senere fase.",
     "specLink": "Se specifikationen",
     "edit": "Redigér",
-    "opensInNewTab": "(åbner i en ny fane)"
+    "opensInNewTab": "(åbner i en ny fane)",
+    "actions": "Handlinger"
   },
   "nav": {
     "home": "Hjem",
@@ -1233,7 +1234,8 @@
       "noReviews": "Ingen anmeldelser endnu.",
       "from": "fra {price}",
       "pickupDistance": "{km} km væk",
-      "ratingCount": "{count, plural, one {# anmeldelse} other {# anmeldelser}}"
+      "ratingCount": "{count, plural, one {# anmeldelse} other {# anmeldelser}}",
+      "metaDescription": "Bestil mad fra {name} i {city}: {cuisines}. Levering eller afhentning, betal ved levering."
     },
     "item": {
       "add": "Læg i kurv · {price}",

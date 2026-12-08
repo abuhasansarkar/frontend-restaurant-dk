@@ -91,7 +91,7 @@ export function ReviewsPage() {
             <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
               <TabsList aria-label={t('merchant.reviews.filter')}>
                 {FILTERS.map((f) => (
-                  <TabsTrigger key={f} value={f}>
+                  <TabsTrigger noPanel key={f} value={f}>
                     {t(`merchant.reviews.filters.${f}`)} ({all.filter((r) => matches(r, f)).length})
                   </TabsTrigger>
                 ))}

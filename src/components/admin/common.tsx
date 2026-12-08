@@ -85,6 +85,7 @@ export function ListState({
 
 /** A plain data table: header row from `columns`, rows as children. Scrolls sideways on small screens. */
 export function DataTable({ caption, columns, children, numeric = [] }: { caption: string; columns: string[]; children: ReactNode; numeric?: number[] }) {
+  const t = useT();
   return (
     <div className="overflow-x-auto rounded-lg border border-border-subtle bg-surface shadow-e1">
       <table className="w-full text-left text-body">
@@ -92,8 +93,9 @@ export function DataTable({ caption, columns, children, numeric = [] }: { captio
         <thead className="border-b border-border-subtle bg-surface-sunken text-caption text-ink-600">
           <tr>
             {columns.map((c, i) => (
-              <th key={c} scope="col" className={cn('px-4 py-3 font-semibold whitespace-nowrap', numeric.includes(i) && 'text-right')}>
-                {c}
+              <th key={c || `col-${i}`} scope="col" className={cn('px-4 py-3 font-semibold whitespace-nowrap', numeric.includes(i) && 'text-right')}>
+                {/* A blank column (row buttons) still needs a header name for screen readers. */}
+                {c || <span className="sr-only">{t('common.actions')}</span>}
               </th>
             ))}
           </tr>

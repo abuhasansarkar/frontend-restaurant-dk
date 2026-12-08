@@ -40,7 +40,8 @@
     "comingSoon": "This page is built in a later phase.",
     "specLink": "See the specification",
     "edit": "Edit",
-    "opensInNewTab": "(opens in a new tab)"
+    "opensInNewTab": "(opens in a new tab)",
+    "actions": "Actions"
   },
   "nav": {
     "home": "Home",
@@ -1233,7 +1234,8 @@
       "noReviews": "No reviews yet.",
       "from": "from {price}",
       "pickupDistance": "{km} km away",
-      "ratingCount": "{count, plural, one {# review} other {# reviews}}"
+      "ratingCount": "{count, plural, one {# review} other {# reviews}}",
+      "metaDescription": "Order food from {name} in {city}: {cuisines}. Delivery or pickup, pay on delivery."
     },
     "item": {
       "add": "Add to cart · {price}",

@@ -40,6 +40,8 @@ npm run dev                  # http://localhost:3000
 | `src/lib/merchant/` | Merchant data: orders (queries, actions, `restaurant:{rid}` room), kitchen queue (`kitchen:{rid}` room, wake lock), menu (optimistic availability and ordering), image upload (presign → storage → poll), restaurant settings and delivery zones, staff and devices, coupons, reports and file downloads, delivery (shifts, dispatch groups, cash tolerance), alarm and per-second clock, device settings (volume, auto-print), onboarding (CVR check, application, go-live checklist), error copy. |
 | `src/lib/admin/` | Admin data: role → permission map (as the backend), response shapes the OpenAPI document leaves untyped, query keys and hooks for every admin list and detail, error copy. |
 | `src/lib/driver/` | Driver data: active tasks, history pages, task, current shifts, `user:{id}` room, step/complete/fail/shift actions with idempotency keys, amount due and shift totals, error copy. |
+| `src/lib/site.ts` | Public origin (`NEXT_PUBLIC_SITE_URL`), absolute URLs and hreflang alternates for metadata, the sitemap and JSON-LD. |
+| `src/app/sitemap.ts`, `robots.ts`, `manifest.ts`, `icons/[file]` | Metadata routes: sitemap (hourly), robots (closed outside production), web manifest and generated app icons. `src/lib/customer/seo.ts` holds the cached server reads and the schema.org `Restaurant` builder. |
 | `src/lib/realtime.ts` | One Socket.IO connection to `/rt`; `joinRoom()` re-joins after reconnects. |
 
 ## Conventions

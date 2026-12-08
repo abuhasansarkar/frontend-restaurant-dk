@@ -830,7 +830,16 @@ export function TerminalsPage() {
           <p className="text-body text-ink-700">{t('admin.terminals.format')}</p>
           <code className="rounded-md bg-surface-sunken p-3 text-caption text-ink-800">serial_no,invoice_no,sold_to_cvr,sold_at,provider</code>
           <div className="flex flex-wrap items-center gap-3">
-            <input ref={inputRef} type="file" accept=".csv,text/csv" className="sr-only" id="terminals-file" onChange={(e) => void load(e.target.files?.[0])} />
+            <input
+              ref={inputRef}
+              type="file"
+              accept=".csv,text/csv"
+              className="sr-only"
+              tabIndex={-1}
+              aria-label={t('admin.terminals.choose')}
+              id="terminals-file"
+              onChange={(e) => void load(e.target.files?.[0])}
+            />
             <Button variant="outline" onClick={() => inputRef.current?.click()}>
               <FileUp aria-hidden />
               {t('admin.terminals.choose')}

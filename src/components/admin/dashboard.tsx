@@ -128,8 +128,9 @@ function Queue({ href: to, icon, label, count }: { href: string; icon: ReactNode
         {icon}
         {label}
       </span>
-      <span className="tnum text-h2 font-bold text-ink-900" aria-label={t('admin.dashboard.count', { n: count })}>
-        {count}
+      <span className="tnum text-h2 font-bold text-ink-900">
+        <span aria-hidden>{count}</span>
+        <span className="sr-only">{t('admin.dashboard.count', { n: count })}</span>
       </span>
     </Link>
   );

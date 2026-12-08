@@ -61,9 +61,9 @@ export function KdsShell({ restaurantName, queueCount, children }: { restaurantN
   return (
     <div className="flex min-h-dvh flex-col bg-kds-bg text-kds-text">
       <header className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/10 px-4 py-2 md:px-6">
-        <p className="text-body-lg font-bold">
+        <h1 className="text-body-lg font-bold">
           {restaurantName ?? t('brand.kitchen')} <span className="font-normal text-kds-muted">· {t('nav.kitchenDisplay')}</span>
-        </p>
+        </h1>
         <span
           role="status"
           className={cn(

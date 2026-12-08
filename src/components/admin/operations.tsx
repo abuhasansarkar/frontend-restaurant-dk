@@ -212,7 +212,7 @@ function OrderCard({ order: o, checkoutId }: { order: AdminOrder; checkoutId: st
         <span className="flex flex-wrap items-center gap-3">
           <span className="tnum">{o.orderNumber}</span>
           <Link href={href(`/admin/restaurants/${o.restaurantId}`)} className="text-body font-semibold text-brand-800 underline-offset-4 hover:underline">
-            {t('admin.orders.restaurant')}
+            {o.restaurant?.name ?? t('admin.orders.restaurant')}
           </Link>
           <StatusChip domain="order" value={o.status} size="sm" />
         </span>

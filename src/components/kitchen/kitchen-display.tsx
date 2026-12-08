@@ -37,9 +37,9 @@ const LABEL_TONE: Record<Lateness, string> = {
   new: 'bg-kds-accent text-kds-bg',
   ok: 'bg-white/10 text-kds-text',
   warn: 'bg-kds-warn text-kds-bg',
-  late: 'bg-kds-danger text-white',
+  late: 'bg-kds-danger text-kds-bg',
   ready: 'bg-kds-ok text-kds-bg',
-  cancelled: 'bg-kds-danger text-white',
+  cancelled: 'bg-kds-danger text-kds-bg',
 };
 const PREP_CHOICES = [10, 15, 20, 30, 45];
 

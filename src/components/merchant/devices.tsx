@@ -289,11 +289,10 @@ function PairingCode({ pairing, paired, onRenew }: { pairing: Pairing; paired: b
       ) : (
         <div className="flex flex-col items-center gap-4 text-center">
           <p className="text-body text-ink-800">{t('merchant.devices.pairHelp', { url })}</p>
-          <p
-            className="tnum rounded-lg bg-surface-sunken px-6 py-4 font-mono text-[2.5rem] font-bold tracking-widest text-ink-900"
-            aria-label={pairing.code.split('').join(' ')}
-          >
-            {code}
+          <p className="tnum rounded-lg bg-surface-sunken px-6 py-4 font-mono text-[2.5rem] font-bold tracking-widest text-ink-900">
+            {/* Screen readers get the code one character at a time. */}
+            <span className="sr-only">{pairing.code.split('').join(' ')}</span>
+            <span aria-hidden>{code}</span>
           </p>
           {seconds > 0 ? (
             <p className="text-caption text-ink-600" aria-live={seconds <= 60 ? 'polite' : 'off'}>

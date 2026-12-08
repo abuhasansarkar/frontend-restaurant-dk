@@ -87,7 +87,7 @@ export function CouponsPage() {
             <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
               <TabsList aria-label={t('merchant.coupons.filter')}>
                 {FILTERS.map((f) => (
-                  <TabsTrigger key={f} value={f}>
+                  <TabsTrigger noPanel key={f} value={f}>
                     {t(`merchant.coupons.filters.${f}`)} ({coupons.data.filter((c) => inFilter(c, f)).length})
                   </TabsTrigger>
                 ))}

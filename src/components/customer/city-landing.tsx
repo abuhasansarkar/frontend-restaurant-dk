@@ -55,10 +55,7 @@ export async function CityLanding({ params }: { params: Promise<{ city: string; 
   const [t, locale, resolved] = await Promise.all([getT(), getLocale(), resolveCity(params)]);
   const { city, cuisine } = resolved;
   const name = cityName(city, locale);
-  const [list, all] = await Promise.all([
-    cityRestaurants(city, cuisine?.code).catch(() => null),
-    cuisines().catch(() => [] as Cuisine[]),
-  ]);
+  const [list, all] = await Promise.all([cityRestaurants(city, cuisine?.code).catch(() => null), cuisines().catch(() => [] as Cuisine[])]);
   const title = cuisine ? t('customer.city.title', { cuisine: nameOf(locale, cuisine), city: name }) : t('customer.city.titleAll', { city: name });
   const base = `/${city.slug}`;
   const jsonLd = list
@@ -101,7 +98,7 @@ export async function CityLanding({ params }: { params: Promise<{ city: string; 
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {list.items.map((r) => (
-            <RestaurantCard key={r.id} restaurant={r} hideFees />
+            <RestaurantCard key={r.id} restaurant={r} hideFees headingLevel={2} />
           ))}
         </div>
       )}
@@ -141,9 +138,7 @@ export async function CityLanding({ params }: { params: Promise<{ city: string; 
           ))}
         </ul>
       </section>
-      {jsonLd ? (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      ) : null}
+      {jsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} /> : null}
     </div>
   );
 }

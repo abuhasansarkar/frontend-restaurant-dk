@@ -196,9 +196,7 @@ export const DRIVER_TABS: NavItem[] = [
 ];
 
 function filterGroups(groups: NavGroup[], keep: (item: NavItem) => boolean): NavGroup[] {
-  return groups
-    .map((group) => ({ ...group, items: group.items.filter(keep) }))
-    .filter((group) => group.items.length > 0);
+  return groups.map((group) => ({ ...group, items: group.items.filter(keep) })).filter((group) => group.items.length > 0);
 }
 
 export function merchantNav(permissions: readonly string[]): NavGroup[] {

@@ -15,15 +15,7 @@ import { isApiError } from '@/lib/api/errors';
 import { ApiImage } from '@/lib/customer/api-image';
 import { locationActions, useLocationState } from '@/lib/customer/location';
 import { descriptionOf, nameOf } from '@/lib/customer/localized';
-import {
-  displayPrice,
-  useMenu,
-  useRestaurant,
-  useReviews,
-  type MenuCategory,
-  type MenuItem,
-  type PublicRestaurant,
-} from '@/lib/customer/menu';
+import { displayPrice, useMenu, useRestaurant, useReviews, type MenuCategory, type MenuItem, type PublicRestaurant } from '@/lib/customer/menu';
 import { cn } from '@/lib/cn';
 import { formatDate, formatEtaRange, formatMoney, formatNumber, formatPhone, formatRating, formatTime } from '@/lib/format';
 import type { Locale } from '@/i18n/config';
@@ -40,13 +32,14 @@ function clock(value: string, locale: Locale) {
 
 function weekdayName(weekday: number, locale: Locale) {
   // 1 Jan 2024 was a Monday, so ISO weekday n is 2024-01-0n.
-  return new Intl.DateTimeFormat(locale === 'da' ? 'da-DK' : 'en-GB', { weekday: 'long', timeZone: 'UTC' }).format(
-    new Date(Date.UTC(2024, 0, weekday)),
-  );
+  return new Intl.DateTimeFormat(locale === 'da' ? 'da-DK' : 'en-GB', { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, weekday)));
 }
 
 function normalise(text: string) {
-  return text.toLocaleLowerCase('da').normalize('NFD').replace(/\p{Diacritic}/gu, '');
+  return text
+    .toLocaleLowerCase('da')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '');
 }
 
 /** C04 — restaurant header, menu with category navigation and search, reviews, cart rail. */
@@ -123,9 +116,7 @@ function RestaurantHeader({ restaurant: r }: { restaurant: PublicRestaurant }) {
   if (r.status.state === 'paused') {
     notice = {
       tone: 'warning',
-      text: r.status.pausedUntil
-        ? t('customer.restaurant.pausedUntil', { time: formatTime(r.status.pausedUntil, locale) })
-        : t('customer.restaurant.paused'),
+      text: r.status.pausedUntil ? t('customer.restaurant.pausedUntil', { time: formatTime(r.status.pausedUntil, locale) }) : t('customer.restaurant.paused'),
     };
   } else if (!service.open) {
     const next = service.nextOpenAt ?? r.status.nextOpenAt;
@@ -148,12 +139,7 @@ function RestaurantHeader({ restaurant: r }: { restaurant: PublicRestaurant }) {
 
   return (
     <header className="flex flex-col gap-4">
-      <div
-        className={cn(
-          'relative -mx-4 overflow-hidden bg-brand-100 md:mx-0 md:rounded-xl',
-          r.cover ? 'h-40 md:h-56' : 'h-24 md:h-32',
-        )}
-      >
+      <div className={cn('relative -mx-4 overflow-hidden bg-brand-100 md:mx-0 md:rounded-xl', r.cover ? 'h-40 md:h-56' : 'h-24 md:h-32')}>
         <ApiImage image={r.cover} size="full" alt="" loading="eager" className="size-full" />
       </div>
       <div className="flex flex-wrap items-end gap-4">
@@ -238,15 +224,7 @@ function RestaurantHeader({ restaurant: r }: { restaurant: PublicRestaurant }) {
   );
 }
 
-function InfoSheet({
-  restaurant: r,
-  open,
-  onOpenChange,
-}: {
-  restaurant: PublicRestaurant;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+function InfoSheet({ restaurant: r, open, onOpenChange }: { restaurant: PublicRestaurant; open: boolean; onOpenChange: (open: boolean) => void }) {
   const t = useT();
   const locale = useLocale();
   const description = descriptionOf(locale, r);
@@ -318,9 +296,7 @@ function InfoSheet({
                       {s.note ? <span className="text-ink-600"> · {s.note}</span> : null}
                     </span>
                     <span>
-                      {s.closed || !s.opensAt || !s.closesAt
-                        ? t('customer.restaurant.closedDay')
-                        : `${clock(s.opensAt, locale)}–${clock(s.closesAt, locale)}`}
+                      {s.closed || !s.opensAt || !s.closesAt ? t('customer.restaurant.closedDay') : `${clock(s.opensAt, locale)}–${clock(s.closesAt, locale)}`}
                       {serviceLabel(s.service)}
                     </span>
                   </li>
@@ -341,9 +317,7 @@ function Menu({ categories, hasCombos }: { categories: MenuCategory[]; hasCombos
   const debounced = useDebounced(query, 150);
   // `?item=<id>` (from search results) opens that dish straight away.
   const linkedItem = useSearchParams().get('item');
-  const [openItem, setOpenItem] = useState<MenuItem | null>(
-    () => (linkedItem && categories.flatMap((c) => c.items).find((i) => i.id === linkedItem)) || null,
-  );
+  const [openItem, setOpenItem] = useState<MenuItem | null>(() => (linkedItem && categories.flatMap((c) => c.items).find((i) => i.id === linkedItem)) || null);
   const [active, setActive] = useState<string | null>(null);
 
   const visible = useMemo(() => {
@@ -352,9 +326,7 @@ function Menu({ categories, hasCombos }: { categories: MenuCategory[]; hasCombos
     return categories
       .map((c) => ({
         ...c,
-        items: c.items.filter((i) =>
-          normalise([i.nameDa, i.nameEn, i.descriptionDa, i.descriptionEn].filter(Boolean).join(' ')).includes(q),
-        ),
+        items: c.items.filter((i) => normalise([i.nameDa, i.nameEn, i.descriptionDa, i.descriptionEn].filter(Boolean).join(' ')).includes(q)),
       }))
       .filter((c) => c.items.length);
   }, [categories, debounced]);
@@ -384,13 +356,7 @@ function Menu({ categories, hasCombos }: { categories: MenuCategory[]; hasCombos
         <label className="relative block max-w-md">
           <span className="sr-only">{t('customer.restaurant.searchMenu')}</span>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-ink-500" />
-          <Input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('customer.restaurant.searchMenu')}
-            className="pl-10"
-          />
+          <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('customer.restaurant.searchMenu')} className="pl-10" />
         </label>
         {visible.length > 1 ? (
           <nav aria-label={t('customer.restaurant.categories')} className="-mx-1 overflow-x-auto">
@@ -482,9 +448,7 @@ function MenuItemRow({ item, onOpen }: { item: MenuItem; onOpen: () => void }) {
           ) : null}
         </span>
       </span>
-      {item.image ? (
-        <ApiImage image={item.image} size="thumb" alt="" className="size-24 shrink-0 rounded-md" />
-      ) : null}
+      {item.image ? <ApiImage image={item.image} size="thumb" alt="" className="size-24 shrink-0 rounded-md" /> : null}
     </button>
   );
 }
@@ -522,7 +486,7 @@ function Reviews({ slug }: { slug: string }) {
                 <p className="font-semibold text-ink-900">{review.author}</p>
                 <p className="text-caption text-ink-600">{formatDate(review.createdAt, locale)}</p>
               </div>
-              <p className="mt-1 flex gap-0.5" aria-label={t('customer.card.ratingLabel', { rating: review.rating, count: 1 })}>
+              <p className="mt-1 flex gap-0.5" role="img" aria-label={t('customer.card.ratingLabel', { rating: review.rating, count: 1 })}>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <Star key={n} aria-hidden className={cn('size-4', n <= review.rating ? 'fill-rating text-rating' : 'text-ink-300')} />
                 ))}

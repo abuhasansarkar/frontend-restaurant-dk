@@ -172,6 +172,8 @@ export interface CheckoutRow {
 
 export type AdminOrder = MerchantOrder & {
   restaurantId: string;
+  /** Not in the OpenAPI type, but sent by the admin checkout view. */
+  restaurant?: { id: string; name: string; slug: string };
   assignments: { id: string; driverUserId: string | null; status: string; assignedAt: string | null; failReason: string | null }[];
   transactions: { id: string; type: string; amountOre: number; terminalRef: string | null; createdAt: string }[];
   refunds: { id: string; amountOre: number; reason: string; recordedBy: string | null; createdAt: string }[];

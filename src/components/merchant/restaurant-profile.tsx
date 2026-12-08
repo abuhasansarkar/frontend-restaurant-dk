@@ -431,6 +431,8 @@ function ImageSlot({
         ref={ref}
         id={id}
         type="file"
+        tabIndex={-1}
+        aria-label={label}
         accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
         className="sr-only"
         onChange={(e) => void pick(e.target.files?.[0])}

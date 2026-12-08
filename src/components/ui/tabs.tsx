@@ -16,9 +16,11 @@ export function TabsList({ className, ...props }: ComponentPropsWithoutRef<typeo
   );
 }
 
-export function TabsTrigger({ className, ...props }: ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>) {
+/** `noPanel`: the tabs filter content below instead of switching `TabsContent` panels, so there is nothing to control. */
+export function TabsTrigger({ className, noPanel, ...props }: ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> & { noPanel?: boolean }) {
   return (
     <TabsPrimitive.Trigger
+      {...(noPanel ? { 'aria-controls': undefined } : {})}
       className={cn(
         '-mb-px inline-flex h-11 items-center gap-2 border-b-2 border-transparent px-3 text-body font-medium whitespace-nowrap text-ink-600 hover:text-ink-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600 data-[state=active]:border-brand-700 data-[state=active]:font-semibold data-[state=active]:text-ink-900',
         className,
