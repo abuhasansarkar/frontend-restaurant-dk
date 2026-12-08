@@ -1,11 +1,11 @@
 import { AreaGate } from '@/components/auth/area-gate';
-import { ComingSoon } from '@/components/shell/coming-soon';
+import { AreaNotFound } from '@/components/shell/area-not-found';
 
-/** Driver pages not built yet (routes: docs/frontend-ui-design/03 §2.5). */
-export default function DriverPlaceholderPage() {
+/** Any driver path without a page: a not-found state inside the driver app. */
+export default function DriverUnknownPage() {
   return (
     <AreaGate>
-      <ComingSoon title="Driver" spec="docs/frontend-ui-design/03-navigation-and-user-flows.md §2.5" />
+      <AreaNotFound home="/delivery" />
     </AreaGate>
   );
 }

@@ -10,6 +10,8 @@ import { isKnownPath } from '@/lib/routes';
  * - A path whose first segment is neither a page nor a city is rewritten to `/{locale}/404`, so it
  *   gets a real 404 status. Pages that 404 after streaming starts keep a 200 with a noindex tag.
  */
+const PSP_ONBOARDING_RETURN = /^\/merchant\/restaurants\/([0-9a-f-]{36})\/payments\/?$/i;
+
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
@@ -24,6 +26,16 @@ export function proxy(request: NextRequest) {
 
   const locale = prefixed ?? DEFAULT_LOCALE;
   const rest = prefixed ? pathname.slice(prefixed.length + 1) || '/' : pathname;
+
+  // The payment provider sends an owner back to the API's own path for the restaurant
+  // (`/merchant/restaurants/{id}/payments?onboarding=return`, F25): open the M18 page.
+  const onboarding = PSP_ONBOARDING_RETURN.exec(rest);
+  if (onboarding) {
+    const url = request.nextUrl.clone();
+    url.pathname = `${prefixed ? `/${prefixed}` : ''}/merchant/${onboarding[1]}/payments/account`;
+    url.search = '?onboarding=return';
+    return NextResponse.redirect(url, 307);
+  }
   if (!isKnownPath(rest)) {
     const url = request.nextUrl.clone();
     url.pathname = `/${locale}/404`;

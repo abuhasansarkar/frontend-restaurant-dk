@@ -37,8 +37,6 @@
     "offline": "Offline",
     "connected": "Connected",
     "reconnecting": "Connection lost — retrying",
-    "comingSoon": "This page is built in a later phase.",
-    "specLink": "See the specification",
     "edit": "Edit",
     "opensInNewTab": "(opens in a new tab)",
     "actions": "Actions"
@@ -131,7 +129,9 @@
     "offlineTitle": "You're offline",
     "offlineBody": "Check your internet connection. The page updates when you're back online.",
     "noPermissionTitle": "No access",
-    "noPermissionBody": "Your role doesn't have access to this page. Contact your owner or administrator."
+    "noPermissionBody": "Your role doesn't have access to this page. Contact your owner or administrator.",
+    "areaNotFoundBody": "This page doesn't exist here. Use the menu, or go to this area's start page.",
+    "areaHome": "Go to overview"
   },
   "status": {
     "order": {
@@ -472,6 +472,15 @@
       "pending": "{count, plural, one {# action is} other {# actions are}} waiting to be sent.",
       "sent": "{count, plural, one {# saved action was sent} other {# saved actions were sent}}.",
       "rejected": "{number}: the saved action was refused. {reason}"
+    },
+    "install": {
+      "title": "Add to home screen",
+      "body": "The app then opens full screen, and your tasks stay visible when the network is patchy.",
+      "action": "Install",
+      "iosBefore": "Tap",
+      "share": "Share",
+      "iosAfter": "and choose “Add to Home Screen”.",
+      "dismiss": "Not now"
     }
   },
   "admin": {
@@ -1652,6 +1661,22 @@
       "price": "Deal price {price}",
       "picked": "{n} of {max} chosen",
       "allergensDepend": "Allergens depend on what you choose. The list shows everything the deal can contain."
+    },
+    "payment": {
+      "waiting": "Waiting for the payment to be confirmed …",
+      "slowTitle": "Confirmation is taking longer than usual",
+      "slowBody": "You don't need to do anything. This page updates itself once the payment provider has answered.",
+      "open": "Go to payment",
+      "paidTitle": "Payment complete",
+      "paidBody": "The restaurant has your order.",
+      "partialTitle": "{paid} of {total} paid",
+      "partialBody": "One of the payments didn't go through. The paid orders have gone to the restaurants — see each order below.",
+      "failedTitle": "The payment didn't go through",
+      "failedBody": "You haven't been charged. Try again with the same or another card.",
+      "failedClosed": "You haven't been charged. Order again to try another payment.",
+      "retry": "Try again",
+      "expiredTitle": "The time to pay has run out",
+      "expiredBody": "The order wasn't paid in time, so it was cancelled. You haven't been charged — order again below."
     }
   },
   "merchant": {
@@ -3485,6 +3510,41 @@
       "languageBody": "The language on screen. Emails follow your account's language.",
       "smsTitle": "SMS for waiting orders",
       "smsBody": "Owners and managers get an SMS if an order isn't accepted after 3 minutes. This can't be turned off yet."
+    },
+    "paymentAccount": {
+      "tab": "Online payment",
+      "title": "Your payment account",
+      "intro": "Connect the restaurant's own account at the payment provider so customers can pay by card and MobilePay. The provider checks identity and bank account.",
+      "offTitle": "Online payment isn't switched on yet",
+      "offBody": "The platform doesn't offer online payment right now. Customers pay on delivery or pickup as before.",
+      "status": {
+        "none": "Not connected",
+        "pending": "Pending",
+        "enabled": "Active",
+        "restricted": "Restricted",
+        "disabled": "Disabled"
+      },
+      "steps": "Setup",
+      "stepCreated": "Account created at the provider",
+      "stepCharges": "Can accept payments",
+      "stepPayouts": "Payouts to your bank account",
+      "done": "(done)",
+      "notDone": "(missing)",
+      "connect": "Connect account",
+      "continue": "Continue setup",
+      "refresh": "Refresh status",
+      "updated": "Updated {date} at {time}",
+      "liveTitle": "Customers can pay online",
+      "liveBody": "Card and MobilePay now show at checkout for your restaurant.",
+      "returnedTitle": "Welcome back",
+      "returnedBody": "The provider may take a moment to confirm your details. Tap “Refresh status” shortly.",
+      "restrictedTitle": "The provider needs more information",
+      "restrictedBody": "Online payment is paused. Continue setup to see what the provider needs.",
+      "noShare": "The money goes straight to your own account — we take no share.",
+      "errors": {
+        "unavailable": "Online payment isn't available right now.",
+        "provider": "The payment provider isn't responding. Try again shortly."
+      }
     }
   },
   "push": {
@@ -3498,5 +3558,11 @@
     "off": "Push notifications are off.",
     "failed": "Push notifications couldn't be switched on. Try again.",
     "merchantBody": "Get told about new orders on this device, even with the tab closed. Managers also hear about failed deliveries."
+  },
+  "shell": {
+    "notifications": {
+      "labelUnread": "Notifications, {count} unread",
+      "emptyBody": "Messages about new orders, deliveries and reviews show up here."
+    }
   }
 }

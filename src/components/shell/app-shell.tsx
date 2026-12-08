@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Suspense, useState, type ReactNode } from 'react';
-import { Bell, Menu } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { IconButton } from '@/components/ui/button';
 import { Sheet, SheetContent } from '@/components/ui/dialog';
@@ -14,6 +14,7 @@ import { useLocale, useT } from '@/i18n/client';
 import { usePublicPath } from '@/i18n/use-public-path';
 import type { MessageKey } from '@/i18n/translate';
 import { LanguageSwitch } from './language-switch';
+import { NotificationBell } from './notification-bell';
 import { adminNav, findActiveHref, merchantNav, type AdminRole, type NavGroup } from './nav-config';
 import { ProfileMenu, type ShellUser } from './profile-menu';
 
@@ -180,9 +181,7 @@ export function AppShell(props: AppShellProps) {
           <div className="flex-1" />
           {topBarExtra}
           <LanguageSwitch className="hidden sm:inline-flex" />
-          <IconButton label={t('common.notifications')}>
-            <Bell />
-          </IconButton>
+          <NotificationBell />
           <ProfileMenu
             user={user}
             profileHref={props.area === 'admin' ? undefined : '/account/profile'}

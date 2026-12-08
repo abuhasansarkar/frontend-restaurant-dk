@@ -37,8 +37,6 @@
     "offline": "Offline",
     "connected": "Forbundet",
     "reconnecting": "Forbindelse mistet — prøver igen",
-    "comingSoon": "Denne side bygges i en senere fase.",
-    "specLink": "Se specifikationen",
     "edit": "Redigér",
     "opensInNewTab": "(åbner i en ny fane)",
     "actions": "Handlinger"
@@ -131,7 +129,9 @@
     "offlineTitle": "Du er offline",
     "offlineBody": "Tjek din internetforbindelse. Siden opdateres, når du er online igen.",
     "noPermissionTitle": "Ingen adgang",
-    "noPermissionBody": "Din rolle har ikke adgang til denne side. Kontakt din ejer eller administrator."
+    "noPermissionBody": "Din rolle har ikke adgang til denne side. Kontakt din ejer eller administrator.",
+    "areaNotFoundBody": "Siden findes ikke her. Brug menuen, eller gå til forsiden for dette område.",
+    "areaHome": "Til oversigten"
   },
   "status": {
     "order": {
@@ -472,6 +472,15 @@
       "pending": "{count, plural, one {# handling venter} other {# handlinger venter}} på at blive sendt.",
       "sent": "{count, plural, one {# gemt handling er sendt} other {# gemte handlinger er sendt}}.",
       "rejected": "{number}: den gemte handling blev afvist. {reason}"
+    },
+    "install": {
+      "title": "Føj til hjemmeskærm",
+      "body": "Så åbner appen i fuld skærm, og dine opgaver kan ses, selvom nettet driller.",
+      "action": "Installér",
+      "iosBefore": "Tryk på",
+      "share": "Del",
+      "iosAfter": "og vælg »Føj til hjemmeskærm«.",
+      "dismiss": "Ikke nu"
     }
   },
   "admin": {
@@ -1652,6 +1661,22 @@
       "price": "Menupris {price}",
       "picked": "{n} af {max} valgt",
       "allergensDepend": "Allergenerne afhænger af, hvad du vælger. Listen viser alt, menuen kan indeholde."
+    },
+    "payment": {
+      "waiting": "Vi venter på, at betalingen bliver bekræftet …",
+      "slowTitle": "Bekræftelsen tager længere end normalt",
+      "slowBody": "Du behøver ikke gøre noget. Siden opdaterer sig selv, når betalingsudbyderen har svaret.",
+      "open": "Gå til betaling",
+      "paidTitle": "Betalingen er gennemført",
+      "paidBody": "Restauranten har fået din bestilling.",
+      "partialTitle": "{paid} af {total} betalt",
+      "partialBody": "Én af betalingerne gik ikke igennem. De betalte bestillinger er sendt til restauranterne — se hver bestilling nedenfor.",
+      "failedTitle": "Betalingen gik ikke igennem",
+      "failedBody": "Der er ikke trukket penge. Prøv igen med samme eller et andet kort.",
+      "failedClosed": "Der er ikke trukket penge. Bestil igen for at prøve en anden betaling.",
+      "retry": "Prøv igen",
+      "expiredTitle": "Tiden til betaling er udløbet",
+      "expiredBody": "Bestillingen blev ikke betalt i tide, så den er annulleret. Der er ikke trukket penge — bestil igen nedenfor."
     }
   },
   "merchant": {
@@ -3485,6 +3510,41 @@
       "languageBody": "Sproget på skærmen. E-mails følger sproget på din konto.",
       "smsTitle": "SMS ved ventende ordrer",
       "smsBody": "Ejere og ledere får en SMS, hvis en ordre ikke er accepteret efter 3 minutter. Det kan ikke slås fra endnu."
+    },
+    "paymentAccount": {
+      "tab": "Onlinebetaling",
+      "title": "Jeres betalingskonto",
+      "intro": "Forbind restaurantens egen konto hos betalingsudbyderen, så kunderne kan betale med kort og MobilePay. Udbyderen tjekker identitet og bankkonto.",
+      "offTitle": "Onlinebetaling er ikke slået til endnu",
+      "offBody": "Platformen tilbyder ikke onlinebetaling lige nu. Kunderne betaler ved levering eller afhentning som hidtil.",
+      "status": {
+        "none": "Ikke forbundet",
+        "pending": "Afventer",
+        "enabled": "Aktiv",
+        "restricted": "Begrænset",
+        "disabled": "Slået fra"
+      },
+      "steps": "Opsætning",
+      "stepCreated": "Konto oprettet hos udbyderen",
+      "stepCharges": "Kan modtage betalinger",
+      "stepPayouts": "Udbetalinger til jeres bankkonto",
+      "done": "(færdig)",
+      "notDone": "(mangler)",
+      "connect": "Forbind konto",
+      "continue": "Fortsæt opsætning",
+      "refresh": "Opdatér status",
+      "updated": "Opdateret {date} kl. {time}",
+      "liveTitle": "Kunderne kan betale online",
+      "liveBody": "Kort og MobilePay vises nu ved checkout for jeres restaurant.",
+      "returnedTitle": "Velkommen tilbage",
+      "returnedBody": "Det kan tage et øjeblik, før udbyderen har bekræftet jeres oplysninger. Tryk på »Opdatér status« om lidt.",
+      "restrictedTitle": "Udbyderen mangler oplysninger",
+      "restrictedBody": "Onlinebetaling er sat på pause. Fortsæt opsætningen for at se, hvad udbyderen mangler.",
+      "noShare": "Pengene går direkte til jeres egen konto — vi tager ingen andel.",
+      "errors": {
+        "unavailable": "Onlinebetaling er ikke tilgængelig lige nu.",
+        "provider": "Betalingsudbyderen svarer ikke. Prøv igen om lidt."
+      }
     }
   },
   "push": {
@@ -3498,5 +3558,11 @@
     "off": "Push-beskeder er slået fra.",
     "failed": "Push-beskeder kunne ikke slås til. Prøv igen.",
     "merchantBody": "Få besked om nye ordrer på denne enhed, også når fanen er lukket. Ledere får også besked om mislykkede leveringer."
+  },
+  "shell": {
+    "notifications": {
+      "labelUnread": "Notifikationer, {count} ulæste",
+      "emptyBody": "Her ser du beskeder om nye bestillinger, leveringer og anmeldelser."
+    }
   }
 }

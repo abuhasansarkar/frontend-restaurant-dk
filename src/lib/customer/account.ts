@@ -106,10 +106,12 @@ export function useAddressMutations() {
 export type InAppNotification = Schemas['InAppNotification'];
 export const NOTIFICATIONS_KEY = ['notifications'] as const;
 
-export function useNotifications(enabled = true) {
+/** `poll`: ms between refetches, for the shell's bell (no socket event announces a new message). */
+export function useNotifications(enabled = true, poll?: number) {
   return useInfiniteQuery({
     queryKey: NOTIFICATIONS_KEY,
     enabled,
+    refetchInterval: poll ?? false,
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ pageParam }) => (await api.GET('/api/v1/me/notifications', { params: { query: { cursor: pageParam } } })).data!,
     getNextPageParam: (last) => last.nextCursor ?? undefined,

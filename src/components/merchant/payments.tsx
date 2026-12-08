@@ -21,6 +21,7 @@ import { reportDay } from '@/lib/merchant/orders';
 import { addDays, downloadFile, type PaymentsSummary, type Statement, type StatementList } from '@/lib/merchant/reports';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { LinkTabs, type LinkTab } from './link-tabs';
+import { usePaymentAccount } from './payment-account';
 
 const card = 'rounded-lg border border-border-subtle bg-surface p-5 shadow-e1';
 const path = (rid: string) => ({ path: { restaurantId: rid } });
@@ -56,14 +57,19 @@ const PAYMENT_PAGES: readonly LinkTab[] = [
   { slug: '/terminal', label: 'merchant.terminal.tab', permission: 'terminal.reconcile' },
   { slug: '/refunds', label: 'merchant.refunds.tab', permission: 'report.read' },
 ];
+const ACCOUNT_PAGE: LinkTab = { slug: '/account', label: 'merchant.paymentAccount.tab', permission: 'payment.account.manage' };
 
-/** Header and tabs shared by the payments pages (M17, P06, P07). */
+/** Header and tabs shared by the payments pages (M17, M18, P06, P07). */
 export function PaymentsFrame({ children }: { children: React.ReactNode }) {
   const t = useT();
+  const { rid, can } = useMerchant();
+  // M18 only once the platform has online payments switched on (F25).
+  const account = usePaymentAccount(rid, can('payment.account.manage'));
+  const pages = account.data?.platformEnabled && account.data.provider ? [...PAYMENT_PAGES, ACCOUNT_PAGE] : PAYMENT_PAGES;
   return (
     <div className="flex flex-col gap-6">
       <PageHeader className="mb-0" title={t('merchant.payments.title')} description={t('merchant.payments.intro')} />
-      <LinkTabs root="/payments" pages={PAYMENT_PAGES} label={t('merchant.payments.title')} />
+      <LinkTabs root="/payments" pages={pages} label={t('merchant.payments.title')} />
       {children}
     </div>
   );

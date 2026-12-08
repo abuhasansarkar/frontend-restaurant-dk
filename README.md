@@ -40,6 +40,9 @@ npm run dev                  # http://localhost:3000
 - Both files tidy up what an earlier, interrupted run left behind (cart, open shifts and tasks, shifts waiting for reconciliation, `E2E` records).
 - The order and cart tests are skipped while the demo restaurant is closed (normal hours are 10–23).
 - In `next dev` the tests hide the dev-tools badge (`hideDevOverlay`), because it can cover sticky save buttons.
+- The live-board and driver tests need the backend **worker** running: it publishes the outbox events to the sockets. If the worker has died (for example after Redis was restarted), new orders never show up live.
+- The saved sign-ins last about 15 minutes. Rerun with `--no-deps` only within that time; later, run with the setup again.
+- The axe checks emulate reduced motion, so pulsing cards are measured at their settled colours.
 - After many runs in a row the admin TOTP limit can stop the setup step. The sessions it saved are still good for a while, so add `--no-deps` to skip it.
 
 ```bash

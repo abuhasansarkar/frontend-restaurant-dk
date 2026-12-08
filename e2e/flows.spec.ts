@@ -16,6 +16,18 @@ const RID = DEMO.restaurantId;
 const kr = (ore: number) => `${(ore / 100).toFixed(2).replace('.', ',')} kr.`;
 const amount = (ore: number) => (ore / 100).toFixed(2).replace('.', ',');
 
+/**
+ * Orders an interrupted run left `placed` at the demo restaurant count against the customer's limit
+ * of 2 unpaid open orders (COD_LIMIT_REACHED): the customer cancels them, as they may while `placed`.
+ */
+async function cancelLeftoverOrders(customer: Call) {
+  type Mine = { items: { orders: { id: string; status: string; restaurant: { id: string } }[] }[] };
+  const mine = await customer<Mine>('GET', '/me/orders?status=active');
+  for (const o of mine.items.flatMap((c) => c.orders)) {
+    if (o.restaurant.id === RID && o.status === 'placed') await customer('POST', `/orders/${o.id}/cancel`, {});
+  }
+}
+
 interface Order {
   id: string;
   orderNumber: string;
@@ -48,6 +60,7 @@ test.describe.serial('delivery order, end to end', () => {
     // Leftovers from earlier runs: an empty cart, no open driver shift, no shift waiting for reconciliation.
     const cart = await ctx.customer.api<{ groups: { lines: { id: string }[] }[] }>('GET', '/cart');
     for (const line of cart.groups.flatMap((g) => g.lines)) await ctx.customer.api('DELETE', `/cart/items/${line.id}`);
+    await cancelLeftoverOrders(ctx.customer.api);
     // A run that stopped half-way leaves the driver with tasks, and a shift can't end with tasks.
     type Task = { id: string; status: string; version: number; order: { id: string } };
     for (const task of (await ctx.driver.api<{ items: Task[] }>('GET', '/delivery/tasks?status=active')).items) {
@@ -296,6 +309,7 @@ test.describe.serial('pickup order paid at the counter, and a rejected order', (
     owner = await open('owner');
     const cart = await customer.api<{ groups: { lines: { id: string }[] }[] }>('GET', '/cart');
     for (const line of cart.groups.flatMap((g) => g.lines)) await customer.api('DELETE', `/cart/items/${line.id}`);
+    await cancelLeftoverOrders(customer.api);
   });
 
   test.afterAll(async () => {

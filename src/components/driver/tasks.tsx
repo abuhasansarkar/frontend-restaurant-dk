@@ -35,6 +35,7 @@ import { driverErrorMessage } from '@/lib/driver/errors';
 import { useQueuedFor } from '@/lib/driver/outbox';
 import { translateDynamic } from '@/i18n/translate';
 import { useHref, useLocale, useT } from '@/i18n/client';
+import { InstallCard } from './install-card';
 
 const card = 'rounded-lg border border-border-subtle bg-surface p-4 shadow-e1';
 
@@ -156,6 +157,7 @@ export function TaskListPage() {
     <div className="flex flex-col gap-4">
       <h1 className="text-h2 font-bold text-ink-900">{t('driver.tasks.title', { count: list.length })}</h1>
       <ShiftNudge />
+      <InstallCard />
       {tasks.isPending ? (
         <Skeleton className="h-40 rounded-lg" />
       ) : tasks.isError ? (

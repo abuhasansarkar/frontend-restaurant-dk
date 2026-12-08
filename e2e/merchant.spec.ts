@@ -285,3 +285,37 @@ test.describe('team', () => {
     }
   });
 });
+
+test.describe('shell and payments', () => {
+  test("the payment provider's return link opens the payment account page (M18)", async ({ page }) => {
+    const account = await api<{ provider: string | null; platformEnabled: boolean }>('GET', `${R}/payment-account`);
+    await page.goto(`/merchant/restaurants/${RID}/payments?onboarding=return`);
+    await expect(page).toHaveURL(`/merchant/${RID}/payments/account?onboarding=return`);
+    if (account.platformEnabled && account.provider) {
+      await expect(page.getByRole('heading', { name: 'Jeres betalingskonto' })).toBeVisible();
+      await expect(page.getByText('Velkommen tilbage')).toBeVisible();
+    } else {
+      // No payment provider configured (the dev default): the page says so and no tab leads here.
+      await expect(page.getByText('Onlinebetaling er ikke slået til endnu')).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Onlinebetaling' })).toHaveCount(0);
+    }
+  });
+
+  test('the bell opens the in-app messages', async ({ page }) => {
+    await page.goto(`/merchant/${RID}`);
+    await page.getByRole('button', { name: /^Notifikationer/ }).click();
+    const panel = page.getByRole('dialog', { name: 'Notifikationer' });
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole('listitem').first().or(panel.getByText('Ingen notifikationer'))).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+  });
+
+  test('an unknown back-office page is a 404 inside the shell', async ({ page }) => {
+    await page.goto(`/merchant/${RID}/no-such-page`);
+    await expect(page.getByRole('heading', { name: 'Siden findes ikke' })).toBeVisible();
+    await expect(page.getByRole('navigation').first()).toBeVisible();
+    await page.getByRole('link', { name: 'Til oversigten' }).click();
+    await expect(page).toHaveURL(new RegExp(`/merchant/${RID}$`));
+  });
+});

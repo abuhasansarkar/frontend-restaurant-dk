@@ -1,11 +1,19 @@
+import { Suspense } from 'react';
 import { AreaGate } from '@/components/auth/area-gate';
-import { ComingSoon } from '@/components/shell/coming-soon';
+import { AreaNotFound } from '@/components/shell/area-not-found';
 
-/** Every merchant page not built yet (routes: docs/frontend-ui-design/03 §2.3–2.5). */
-export default function MerchantPlaceholderPage() {
+/** Any merchant path without a page: a not-found state inside the back-office shell. */
+export default function MerchantUnknownPage({ params }: PageProps<'/[locale]/merchant/[rid]/[...slug]'>) {
   return (
     <AreaGate>
-      <ComingSoon title="Merchant" spec="docs/frontend-ui-design/03-navigation-and-user-flows.md §2.3" />
+      <Suspense>
+        <NotFoundHere params={params} />
+      </Suspense>
     </AreaGate>
   );
+}
+
+async function NotFoundHere({ params }: { params: PageProps<'/[locale]/merchant/[rid]/[...slug]'>['params'] }) {
+  const { rid } = await params;
+  return <AreaNotFound home={`/merchant/${rid}`} />;
 }

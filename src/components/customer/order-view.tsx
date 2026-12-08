@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { Check, MapPin, Navigation, Phone, Receipt, Radio } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Check, ExternalLink, Loader2, MapPin, Navigation, Phone, Receipt, Radio } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog';
@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { StatusChip } from '@/components/ui/status-chip';
 import { toast } from '@/components/ui/toast';
+import { api } from '@/lib/api/client';
 import { isApiError } from '@/lib/api/errors';
 import { useSession } from '@/lib/auth/session';
 import { CART_KEY } from '@/lib/customer/cart';
@@ -19,6 +20,7 @@ import { cancelOrder, FINAL_STATUSES, reorder, useCheckout, type CheckoutOrder }
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { comboPartsText } from '@/lib/customer/combo';
 import { nameOf } from '@/lib/customer/localized';
+import { ONLINE_METHODS, PAYMENT_POLL_LIMIT_MS, PAYMENT_POLL_MS, paymentOutcome, type PaymentStatus } from '@/lib/customer/payment';
 import { getSocket, joinRoom } from '@/lib/realtime';
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatMoney, formatPhone, formatTime } from '@/lib/format';
@@ -34,6 +36,7 @@ export function OrderView() {
   const locale = useLocale();
   const href = useHref();
   const { checkoutId } = useParams<{ checkoutId: string }>();
+  const returned = useSearchParams().get('payment') === 'return';
   const checkout = useCheckout(checkoutId);
   const session = useSession();
   const { refetch } = checkout;
@@ -102,6 +105,9 @@ export function OrderView() {
           </p>
         ) : null}
       </header>
+      {returned || c.orders.some((o) => o.payment && ONLINE_METHODS.has(o.payment.method)) ? (
+        <PaymentResult checkoutId={c.id} onSettled={() => void refetch()} />
+      ) : null}
       {c.orders.map((order) => (
         <OrderCard key={order.id} order={order} checkoutId={c.id} onChanged={() => void checkout.refetch()} signedIn={!!session.data} />
       ))}
@@ -119,6 +125,81 @@ export function OrderView() {
       ) : null}
     </div>
   );
+}
+
+/** C09: the outcome of an online payment, after the provider sends the customer back. */
+function PaymentResult({ checkoutId, onSettled }: { checkoutId: string; onSettled: () => void }) {
+  const t = useT();
+  const [startedAt] = useState(() => Date.now());
+  const [slow, setSlow] = useState(false);
+  const status = useQuery({
+    queryKey: ['checkout', checkoutId, 'payment-status'],
+    queryFn: async () => (await api.GET('/api/v1/checkouts/{checkoutId}/payment-status', { params: { path: { checkoutId } } })).data as PaymentStatus,
+    // Ask every 2 s until the provider confirms, for at most a minute; the checkout room covers the rest.
+    refetchInterval: (query) => (query.state.data?.status === 'awaiting_payment' && Date.now() - startedAt < PAYMENT_POLL_LIMIT_MS ? PAYMENT_POLL_MS : false),
+  });
+  const outcome = paymentOutcome(status.data);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), PAYMENT_POLL_LIMIT_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Once the payment settles, the orders' own state has moved too.
+  const settled = status.data?.status;
+  useEffect(() => {
+    if (settled && settled !== 'awaiting_payment') onSettled();
+  }, [settled, onSettled]);
+
+  const retry = (url: string | null, label: string) =>
+    url ? (
+      <Button asChild size="sm" variant="outline">
+        <a href={url}>
+          <ExternalLink aria-hidden className="size-4" />
+          {label}
+        </a>
+      </Button>
+    ) : undefined;
+
+  switch (outcome.kind) {
+    case 'none':
+      return null;
+    case 'paid':
+      return (
+        <Alert tone="success" title={t('customer.payment.paidTitle')}>
+          {t('customer.payment.paidBody')}
+        </Alert>
+      );
+    case 'partial':
+      return (
+        <Alert tone="warning" title={t('customer.payment.partialTitle', { paid: outcome.paid, total: outcome.total })}>
+          {t('customer.payment.partialBody')}
+        </Alert>
+      );
+    case 'expired':
+      return (
+        <Alert tone="danger" title={t('customer.payment.expiredTitle')}>
+          {t('customer.payment.expiredBody')}
+        </Alert>
+      );
+    case 'failed':
+      return (
+        <Alert tone="danger" title={t('customer.payment.failedTitle')} action={retry(outcome.retryUrl, t('customer.payment.retry'))}>
+          {outcome.retryUrl ? t('customer.payment.failedBody') : t('customer.payment.failedClosed')}
+        </Alert>
+      );
+    case 'waiting':
+      return slow ? (
+        <Alert tone="info" title={t('customer.payment.slowTitle')} action={retry(outcome.retryUrl, t('customer.payment.open'))}>
+          {t('customer.payment.slowBody')}
+        </Alert>
+      ) : (
+        <div role="status" className="flex items-center gap-3 rounded-md border border-border-subtle bg-surface p-4 text-body text-ink-900">
+          <Loader2 aria-hidden className="size-5 shrink-0 animate-spin motion-reduce:animate-none" />
+          {t('customer.payment.waiting')}
+        </div>
+      );
+  }
 }
 
 function Stepper({ order }: { order: CheckoutOrder }) {

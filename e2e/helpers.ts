@@ -50,6 +50,9 @@ export async function setDemoAddress(page: Page) {
 
 /** axe with the WCAG 2.2 AA + best-practice rules the product commits to (11 §6). Fails on any violation. */
 export async function expectAccessible(page: Page) {
+  // Check the settled colours: a pulsing card (`motion-safe:animate-pulse`, e.g. new kitchen tickets)
+  // would otherwise be measured half-faded.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.waitForLoadState('networkidle');
   await expect(page.locator('[aria-busy=true], .animate-pulse')).toHaveCount(0, { timeout: 10_000 });
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
