@@ -16,6 +16,7 @@ import { isApiError } from '@/lib/api/errors';
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/format';
 import { merchantErrorMessage } from '@/lib/merchant/errors';
+import { sortDrivers } from '@/lib/merchant/delivery';
 import { kroner, parseKroner } from '@/lib/merchant/money';
 import {
   CANCEL_REASONS,
@@ -527,7 +528,8 @@ function MarkPaidSheet({
   );
 }
 
-function AssignSheet({
+/** Pick a driver: on shift first, then the least busy. Off-shift drivers can still be picked (warning). */
+export function AssignSheet({
   rid,
   current,
   busy,
@@ -552,7 +554,7 @@ function AssignSheet({
         <p className="text-body text-ink-600">{t('merchant.assign.none')}</p>
       ) : (
         <ul className="flex flex-col gap-2">
-          {drivers.data.map((d) => (
+          {sortDrivers(drivers.data).map((d) => (
             <li key={d.userId}>
               <button
                 type="button"

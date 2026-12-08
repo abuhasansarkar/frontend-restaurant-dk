@@ -17,6 +17,7 @@ import { api } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { formatDate, formatMoney, formatNumber, formatPercent, formatTime } from '@/lib/format';
 import { reportDay, shortName, useActiveOrders, useMerchantRestaurant, useRestaurantRoom } from '@/lib/merchant/orders';
+import { useShifts } from '@/lib/merchant/delivery';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { FulfilmentTag } from './order-ticket';
 
@@ -104,6 +105,7 @@ export function MerchantDashboard() {
     staleTime: 300_000,
   });
   const active = useActiveOrders(rid);
+  const toReconcile = useShifts(rid, 'to_reconcile', '', can('cash.reconcile'));
   const restaurant = useMerchantRestaurant(rid);
   useRestaurantRoom(rid);
 
@@ -150,6 +152,17 @@ export function MerchantDashboard() {
         <Alert tone="warning" title={t('merchant.board.pausedTitle')}>
           {t('merchant.board.pausedBody')}
         </Alert>
+      ) : null}
+      {toReconcile.data?.length ? (
+        <Alert
+          tone="info"
+          title={t('merchant.dashboard.toReconcile', { count: toReconcile.data.length })}
+          action={
+            <Button asChild size="sm" variant="outline">
+              <Link href={href(`/merchant/${rid}/deliveries/cash`)}>{t('merchant.dashboard.toCash')}</Link>
+            </Button>
+          }
+        />
       ) : null}
       {restaurant.data?.status === 'draft' ? (
         <Alert tone="info" title={t('merchant.dashboard.draftTitle')}>
@@ -307,7 +320,7 @@ export function MerchantDashboard() {
 }
 
 /** One series (revenue per day): bars from the baseline, hover/focus tooltip, table for screen readers. */
-function RevenueBars({ series }: { series: Summary['series'] }) {
+export function RevenueBars({ series, showTable = false }: { series: Summary['series']; showTable?: boolean }) {
   const t = useT();
   const locale = useLocale();
   const [hover, setHover] = useState<number | null>(null);
@@ -346,7 +359,7 @@ function RevenueBars({ series }: { series: Summary['series'] }) {
           </span>
         ))}
       </div>
-      <table className="sr-only">
+      <table className={showTable ? 'mt-4 w-full text-left text-body [&_td]:tabular-nums [&_td]:py-1 [&_th]:py-1' : 'sr-only'}>
         <caption>{t('merchant.dashboard.revenue')}</caption>
         <thead>
           <tr>

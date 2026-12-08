@@ -16,6 +16,7 @@ import {
   Hand,
   House,
   Loader,
+  Lock,
   PackageCheck,
   Pause,
   Pencil,
@@ -77,6 +78,12 @@ export const STATUS_MAP = {
     failed: s('danger', CircleX),
     unassigned: s('neutral', CircleDashed),
   },
+  /** A driver shift's cash (D10); `ended` shows as to_reconcile. */
+  shift: {
+    open: s('transit', Clock),
+    to_reconcile: s('warning', Wallet),
+    reconciled: s('success', Lock),
+  },
   merchant: {
     applied: s('action', Bell),
     verified: s('success', BadgeCheck),
@@ -95,6 +102,13 @@ export const STATUS_MAP = {
     closed: s('neutral', Circle),
     paused: s('warning', Pause),
     hidden: s('neutral', EyeOff),
+  },
+  coupon: {
+    live: s('success', CircleCheck),
+    scheduled: s('progress', Clock),
+    expired: s('neutral', CircleX),
+    used_up: s('neutral', CircleDashed),
+    inactive: s('neutral', Circle),
   },
   membership: {
     active: s('success', CircleCheck),

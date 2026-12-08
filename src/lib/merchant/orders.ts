@@ -72,12 +72,25 @@ export function useScheduledOrders(rid: string) {
 
 /** Midnight in Copenhagen at the start of `day` (YYYY-MM-DD), as an ISO instant. */
 export function dayStart(day: string): string {
+  return copenhagenInstant(day, '00:00');
+}
+
+/** A Copenhagen wall-clock time (`day` YYYY-MM-DD, `time` HH:mm) as an ISO instant. */
+export function copenhagenInstant(day: string, time: string): string {
   const noon = new Date(`${day}T12:00:00Z`);
   const offset = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Copenhagen', timeZoneName: 'longOffset' })
     .formatToParts(noon)
     .find((p) => p.type === 'timeZoneName')!
     .value.replace('GMT', '');
-  return new Date(`${day}T00:00:00${offset || '+00:00'}`).toISOString();
+  return new Date(`${day}T${time}:00${offset || '+00:00'}`).toISOString();
+}
+
+/** An instant as Copenhagen wall-clock { day: YYYY-MM-DD, time: HH:mm }. */
+export function copenhagenParts(iso: string): { day: string; time: string } {
+  const [day, time] = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Copenhagen', dateStyle: 'short', timeStyle: 'short' })
+    .format(new Date(iso))
+    .split(' ');
+  return { day: day!, time: time! };
 }
 
 const nextDay = (day: string) => new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
@@ -116,7 +129,15 @@ export function useMerchantRestaurant(rid: string) {
   });
 }
 
-export type Driver = { userId: string; firstName: string | null; lastName: string | null; phone: string | null; onShift: boolean; activeTasks: number };
+export type Driver = {
+  userId: string;
+  firstName: string | null;
+  lastName: string | null;
+  phone: string | null;
+  onShift: boolean;
+  shiftStartedAt: string | null;
+  activeTasks: number;
+};
 
 export function useDrivers(rid: string, enabled: boolean) {
   return useQuery({
@@ -151,6 +172,9 @@ const ROOM_EVENTS = [
 export function refreshOrders(queryClient: QueryClient, rid: string) {
   void queryClient.invalidateQueries({ queryKey: ordersKey(rid) });
   void queryClient.invalidateQueries({ queryKey: restaurantKey(rid) });
+  // Drivers' load and shift cash follow the deliveries (D08–D10).
+  void queryClient.invalidateQueries({ queryKey: ['merchant', rid, 'drivers'] });
+  void queryClient.invalidateQueries({ queryKey: ['merchant', rid, 'shifts'] });
 }
 
 /**
