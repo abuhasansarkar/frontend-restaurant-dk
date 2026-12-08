@@ -8,10 +8,12 @@ import type { Messages } from '@/i18n/translate';
 import { makeQueryClient } from '@/lib/query-client';
 import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { useServiceWorker } from '@/lib/pwa';
 
 /** Client providers mounted once in the root layout. */
 export function Providers({ locale, messages, children }: { locale: Locale; messages: Messages; children: ReactNode }) {
   const [queryClient] = useState(makeQueryClient);
+  useServiceWorker();
   return (
     <I18nProvider locale={locale} messages={messages}>
       <QueryClientProvider client={queryClient}>

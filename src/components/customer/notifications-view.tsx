@@ -7,6 +7,7 @@ import { Switch } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
+import { PushToggle } from '@/components/shell/push-toggle';
 import { useConsents, useMarkRead, useNotifications, useSetConsents, type InAppNotification } from '@/lib/customer/account';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { cn } from '@/lib/cn';
@@ -144,10 +145,7 @@ function Settings() {
         <p className="text-body text-ink-900">{t('customer.notifications.orderUpdates')}</p>
         <p className="text-caption text-ink-600">{t('customer.notifications.orderUpdatesBody')}</p>
       </div>
-      <div>
-        <p className="text-body text-ink-900">{t('customer.notifications.push')}</p>
-        <p className="text-caption text-ink-600">{t('customer.notifications.pushSoon')}</p>
-      </div>
+      <PushToggle description="push.customerBody" />
     </section>
   );
 }

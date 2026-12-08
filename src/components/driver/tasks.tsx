@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Banknote, ChevronRight, CircleCheck, Clock, MapPin, Navigation, Phone, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, Banknote, ChevronRight, CircleCheck, Clock, CloudOff, MapPin, Navigation, Phone, TriangleAlert } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -32,6 +32,7 @@ import {
   type Task,
 } from '@/lib/driver/tasks';
 import { driverErrorMessage } from '@/lib/driver/errors';
+import { useQueuedFor } from '@/lib/driver/outbox';
 import { translateDynamic } from '@/i18n/translate';
 import { useHref, useLocale, useT } from '@/i18n/client';
 
@@ -60,8 +61,9 @@ function useStep() {
   async function run(task: Task, step: Step, success: string) {
     setBusy(`${task.id}:${step}`);
     try {
-      await runStep(task, step);
-      toast.success({ title: success });
+      const { queued } = await runStep(task, step);
+      if (queued) toast.info({ title: t('driver.offline.queued', { number: task.order.orderNumber }) });
+      else toast.success({ title: success });
     } catch (e) {
       toast.error({ title: driverErrorMessage(t, e) });
     } finally {
@@ -176,7 +178,7 @@ export function TaskListPage() {
 function TaskCard({ task }: { task: Task }) {
   const t = useT();
   const href = useHref();
-  const online = useOnline();
+  const queued = useQueuedFor(task.id);
   const { run, busy } = useStep();
   const target = href(`/delivery/task/${task.id}`);
   return (
@@ -197,6 +199,7 @@ function TaskCard({ task }: { task: Task }) {
             </Badge>
           ) : null}
           <StatusChip domain="assignment" value={task.status} size="sm" />
+          {queued ? <QueuedBadge /> : null}
         </div>
       </header>
       <p className="text-caption font-semibold text-ink-800">
@@ -208,7 +211,7 @@ function TaskCard({ task }: { task: Task }) {
         <Button
           size="lg"
           className="mt-1"
-          disabled={!online}
+          disabled={!!queued}
           loading={busy === `${task.id}:accept`}
           onClick={() => void run(task, 'accept', t('driver.steps.accepted', { number: task.order.orderNumber }))}
         >
@@ -285,6 +288,7 @@ function TaskDetail({ task }: { task: Task }) {
   const locale = useLocale();
   const href = useHref();
   const online = useOnline();
+  const queued = useQueuedFor(task.id);
   const { run, busy } = useStep();
   const a = addressOf(task);
   const step = nextStep(task);
@@ -397,7 +401,13 @@ function TaskDetail({ task }: { task: Task }) {
                 {task.order.estimatedReadyAt ? ` · ${t('driver.tasks.readyAt', { time: formatTime(task.order.estimatedReadyAt, locale) })}` : ''}
               </p>
             ) : null}
-            {!online ? <p className="text-caption font-semibold text-ink-700">{t('driver.task.offline')}</p> : null}
+            {queued ? (
+              <p className="flex items-center gap-2 text-caption font-semibold text-ink-700">
+                <QueuedBadge />
+              </p>
+            ) : !online ? (
+              <p className="text-caption font-semibold text-ink-700">{t('driver.task.offline')}</p>
+            ) : null}
             {step === 'complete' ? (
               <>
                 <Button asChild size="lg" className="h-14">
@@ -414,7 +424,7 @@ function TaskDetail({ task }: { task: Task }) {
               <Button
                 size="lg"
                 className="h-14"
-                disabled={blocked || !online}
+                disabled={blocked || !!queued}
                 loading={busy === `${task.id}:${step}`}
                 onClick={() =>
                   void run(task, step, t(`driver.steps.done.${step === 'picked-up' ? 'pickedUp' : step === 'out-for-delivery' ? 'outForDelivery' : 'accept'}`))
@@ -431,3 +441,14 @@ function TaskDetail({ task }: { task: Task }) {
 }
 
 export { BackLink };
+
+/** "Sendes når du er online": an action for this task is waiting in the offline queue. */
+function QueuedBadge() {
+  const t = useT();
+  return (
+    <Badge tone="warning" size="sm">
+      <CloudOff aria-hidden className="size-3.5" />
+      {t('driver.offline.badge')}
+    </Badge>
+  );
+}

@@ -90,8 +90,10 @@ function FailForm({ task }: { task: Task }) {
     setBusy(true);
     setError(null);
     try {
-      await failTask(task, reason, note.trim());
-      toast.info({ title: t('driver.fail.done', { number: task.order.orderNumber }) });
+      const { queued } = await failTask(task, reason, note.trim());
+      toast.info({
+        title: queued ? t('driver.offline.queued', { number: task.order.orderNumber }) : t('driver.fail.done', { number: task.order.orderNumber }),
+      });
       refreshDriver(queryClient);
       router.push(href('/delivery'));
     } catch (e) {
@@ -144,7 +146,8 @@ function FailForm({ task }: { task: Task }) {
         <Textarea rows={3} maxLength={FAIL_NOTE_MAX} value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
       <Alert tone="info">{t('driver.fail.bringBack')}</Alert>
-      <Button type="submit" variant="danger" size="lg" className="h-14" loading={busy} disabled={!online}>
+      {!online ? <p className="text-caption font-semibold text-ink-700">{t('driver.task.offline')}</p> : null}
+      <Button type="submit" variant="danger" size="lg" className="h-14" loading={busy}>
         {t('driver.fail.submit')}
       </Button>
     </form>
@@ -207,12 +210,14 @@ function CompleteForm({ task }: { task: Task }) {
     setBusy(true);
     setError(null);
     try {
-      await completeTask(task, prepaid ? { prepaid: true } : { parts: collections! });
+      const { queued } = await completeTask(task, prepaid ? { prepaid: true } : { parts: collections! });
       refreshDriver(queryClient);
       setDone(
-        prepaid
-          ? t('driver.complete.donePrepaid')
-          : t('driver.complete.done', { amount: formatMoney(total!, locale), method: t(`driver.complete.modes.${mode}`).toLowerCase() }),
+        queued
+          ? t('driver.offline.queuedComplete')
+          : prepaid
+            ? t('driver.complete.donePrepaid')
+            : t('driver.complete.done', { amount: formatMoney(total!, locale), method: t(`driver.complete.modes.${mode}`).toLowerCase() }),
       );
     } catch (e) {
       setError(driverErrorMessage(t, e));
@@ -374,7 +379,8 @@ function CompleteForm({ task }: { task: Task }) {
           ) : null}
         </>
       )}
-      <Button type="submit" size="lg" className="h-14" loading={busy} disabled={!online || (!prepaid && !collections)}>
+      {!online ? <p className="text-caption font-semibold text-ink-700">{t('driver.task.offline')}</p> : null}
+      <Button type="submit" size="lg" className="h-14" loading={busy} disabled={!prepaid && !collections}>
         {t('driver.complete.confirm')}
       </Button>
 

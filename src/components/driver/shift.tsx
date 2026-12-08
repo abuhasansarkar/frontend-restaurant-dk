@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Clock, History, Play, Square } from 'lucide-react';
+import { PushToggle } from '@/components/shell/push-toggle';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog';
@@ -58,6 +59,9 @@ export function ShiftPage() {
       ))}
       {free.length > 0 ? <StartShift restaurants={free} first={open.length === 0} /> : null}
       {restaurants.length === 0 ? <Alert tone="warning" title={t('driver.shift.noRestaurant')} /> : null}
+      <section aria-label={t('push.label')} className={cn(card, 'flex flex-col gap-2')}>
+        <PushToggle description="push.driverBody" />
+      </section>
     </div>
   );
 }

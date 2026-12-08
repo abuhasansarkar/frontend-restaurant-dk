@@ -382,7 +382,7 @@
       "payAtDoor": "Paid at the door",
       "timeline": "Timeline",
       "notReady": "Waiting for the kitchen",
-      "offline": "You're offline — actions are turned off.",
+      "offline": "No connection. The action is saved and sent when you're back online.",
       "cantDeliver": "Can't deliver"
     },
     "fail": {
@@ -463,6 +463,15 @@
       "emptyBody": "Your finished deliveries show up here.",
       "more": "Show more",
       "daySummary": "{count} delivered · {cash} cash"
+    },
+    "offline": {
+      "queued": "Saved for {number}. It will be sent when you're online.",
+      "queuedComplete": "The delivery is saved and will be sent when you're online. Keep the money safe.",
+      "badge": "Sent when you're online",
+      "busy": "An action for this task is already waiting. Wait until it has been sent.",
+      "pending": "{count, plural, one {# action is} other {# actions are}} waiting to be sent.",
+      "sent": "{count, plural, one {# saved action was sent} other {# saved actions were sent}}.",
+      "rejected": "{number}: the saved action was refused. {reason}"
     }
   },
   "admin": {
@@ -3469,5 +3478,16 @@
       "smsTitle": "SMS for waiting orders",
       "smsBody": "Owners and managers get an SMS if an order isn't accepted after 3 minutes. This can't be turned off yet."
     }
+  },
+  "push": {
+    "label": "Push notifications on this device",
+    "customerBody": "Get notified when your order is confirmed, ready or on its way.",
+    "driverBody": "Get notified about new tasks, even when the app is closed.",
+    "unsupported": "This browser doesn't support push notifications. On iPhone, add the app to your home screen first.",
+    "unavailable": "Push notifications aren't switched on on the server yet.",
+    "denied": "You blocked notifications for this site. Allow them in your browser settings.",
+    "on": "Push notifications are on.",
+    "off": "Push notifications are off.",
+    "failed": "Push notifications couldn't be switched on. Try again."
   }
 }

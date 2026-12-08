@@ -382,7 +382,7 @@
       "payAtDoor": "Betales ved døren",
       "timeline": "Forløb",
       "notReady": "Venter på køkkenet",
-      "offline": "Du er offline — handlinger er slået fra.",
+      "offline": "Ingen forbindelse. Handlingen gemmes og sendes, når du er online igen.",
       "cantDeliver": "Kan ikke levere"
     },
     "fail": {
@@ -463,6 +463,15 @@
       "emptyBody": "Dine afsluttede leveringer vises her.",
       "more": "Vis flere",
       "daySummary": "{count} leveret · {cash} kontant"
+    },
+    "offline": {
+      "queued": "Gemt for {number}. Sendes, når du er online.",
+      "queuedComplete": "Leveringen er gemt og sendes, når du er online. Husk pengene.",
+      "badge": "Sendes når du er online",
+      "busy": "Der venter allerede en handling på denne opgave. Vent, til den er sendt.",
+      "pending": "{count, plural, one {# handling venter} other {# handlinger venter}} på at blive sendt.",
+      "sent": "{count, plural, one {# gemt handling er sendt} other {# gemte handlinger er sendt}}.",
+      "rejected": "{number}: den gemte handling blev afvist. {reason}"
     }
   },
   "admin": {
@@ -3469,5 +3478,16 @@
       "smsTitle": "SMS ved ventende ordrer",
       "smsBody": "Ejere og ledere får en SMS, hvis en ordre ikke er accepteret efter 3 minutter. Det kan ikke slås fra endnu."
     }
+  },
+  "push": {
+    "label": "Push-beskeder på denne enhed",
+    "customerBody": "Få besked, når din ordre er bekræftet, klar eller på vej.",
+    "driverBody": "Få besked om nye opgaver, også når appen er lukket.",
+    "unsupported": "Denne browser understøtter ikke push-beskeder. På iPhone skal appen først føjes til hjemmeskærmen.",
+    "unavailable": "Push-beskeder er ikke slået til på serveren endnu.",
+    "denied": "Du har blokeret beskeder for siden. Slå dem til i browserens indstillinger.",
+    "on": "Push-beskeder er slået til.",
+    "off": "Push-beskeder er slået fra.",
+    "failed": "Push-beskeder kunne ikke slås til. Prøv igen."
   }
 }

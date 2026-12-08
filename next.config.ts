@@ -7,6 +7,19 @@ const nextConfig: NextConfig = {
     globalNotFound: true,
   },
   cacheComponents: true,
+  async headers() {
+    return [
+      {
+        // The service worker must never be served from a cache, or updates would not reach users.
+        source: '/sw.js',
+        headers: [
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
+    ];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

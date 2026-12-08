@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api, type Schemas } from '@/lib/api/client';
 import { getSocket } from '@/lib/realtime';
+import { sendOrQueue, type QueuedKind, type SendResult } from './outbox';
 
 export type Task = Schemas['DeliveryTask'];
 export type Shift = Schemas['DriverShift'];
@@ -127,42 +128,34 @@ export function nextStep(t: Pick<Task, 'status'>): Step | 'complete' | null {
 /** Picking up needs the kitchen to have marked the order ready (F16). */
 export const waitsForKitchen = (t: Task) => t.status === 'accepted' && t.order.status !== 'ready';
 
-/** Each attempt carries an idempotency key, so a retry after a dropped connection is safe. */
-const headers = () => ({ 'idempotency-key': crypto.randomUUID() });
+type TaskRef = Pick<Task, 'id' | 'version'> & { order: Pick<Task['order'], 'orderNumber'> };
 
-export async function runStep(t: Pick<Task, 'id' | 'version'>, step: Step) {
-  const params = { path: { taskId: t.id }, header: headers() };
-  const body = { version: t.version };
-  switch (step) {
-    case 'accept':
-      return (await api.POST('/api/v1/delivery/tasks/{taskId}/accept', { params, body })).data!;
-    case 'picked-up':
-      return (await api.POST('/api/v1/delivery/tasks/{taskId}/picked-up', { params, body })).data!;
-    case 'out-for-delivery':
-      return (await api.POST('/api/v1/delivery/tasks/{taskId}/out-for-delivery', { params, body })).data!;
-  }
+/**
+ * Task actions go through the offline outbox (outbox.ts): each carries an idempotency key, is sent
+ * at once when possible and queued when the network is down. `{ queued: true }` means "saved,
+ * will be sent when online".
+ */
+const action = (t: TaskRef, kind: QueuedKind, body: Record<string, unknown>) =>
+  sendOrQueue({ taskId: t.id, orderNumber: t.order.orderNumber, kind, body: { ...body, version: t.version } });
+
+export function runStep(t: TaskRef, step: Step): Promise<SendResult> {
+  return action(t, step, {});
 }
 
 export type Collection = { method: 'cash' | 'terminal'; amountOre: number; terminalRef?: string };
 
-export async function completeTask(t: Pick<Task, 'id' | 'version'>, payment: { prepaid: true } | { parts: Collection[] }) {
-  const params = { path: { taskId: t.id }, header: headers() };
+export function completeTask(t: TaskRef, payment: { prepaid: true } | { parts: Collection[] }): Promise<SendResult> {
   const body =
     'prepaid' in payment
-      ? { method: 'prepaid' as const, collectedAmountOre: 0, version: t.version }
+      ? { method: 'prepaid' as const, collectedAmountOre: 0 }
       : payment.parts.length === 1
-        ? { method: payment.parts[0]!.method, collectedAmountOre: payment.parts[0]!.amountOre, terminalRef: payment.parts[0]!.terminalRef, version: t.version }
-        : { collections: payment.parts, version: t.version };
-  return (await api.POST('/api/v1/delivery/tasks/{taskId}/complete', { params, body })).data!;
+        ? { method: payment.parts[0]!.method, collectedAmountOre: payment.parts[0]!.amountOre, terminalRef: payment.parts[0]!.terminalRef }
+        : { collections: payment.parts };
+  return action(t, 'complete', body);
 }
 
-export async function failTask(t: Pick<Task, 'id' | 'version'>, reason: FailReason, note: string) {
-  return (
-    await api.POST('/api/v1/delivery/tasks/{taskId}/fail', {
-      params: { path: { taskId: t.id }, header: headers() },
-      body: { reason, ...(note ? { note } : {}), version: t.version },
-    })
-  ).data!;
+export function failTask(t: TaskRef, reason: FailReason, note: string): Promise<SendResult> {
+  return action(t, 'fail', { reason, ...(note ? { note } : {}) });
 }
 
 export async function startShift(restaurantId: string) {
