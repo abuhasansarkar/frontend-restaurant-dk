@@ -315,7 +315,138 @@
   },
   "driver": {
     "onShift": "På vagt",
-    "offShift": "Ikke på vagt"
+    "offShift": "Ikke på vagt",
+    "errors": {
+      "changed": "Opgaven er ændret imens. Vi har hentet den nyeste version — prøv igen.",
+      "notReady": "Køkkenet har ikke meldt ordren klar endnu.",
+      "activeTasks": "Du har stadig aktive leveringer. Afslut dem, før du slutter vagten.",
+      "collectionRequired": "Angiv hvordan og hvor meget kunden betalte."
+    },
+    "finish": {
+      "notOnTheWay": "Denne levering er ikke på vej længere."
+    },
+    "tasks": {
+      "title": "{count, plural, one {# levering} other {# leveringer}}",
+      "emptyTitle": "Ingen leveringer lige nu",
+      "emptyBody": "Nye opgaver dukker op her, så snart restauranten tildeler dig en.",
+      "new": "Ny",
+      "open": "Åbn levering",
+      "failedWaiting": "Mislykket — bring maden tilbage til restauranten.",
+      "takenAway": "{number} er taget fra dig",
+      "startShift": "Du er ikke på vagt. Start en vagt for at modtage leveringer.",
+      "paidOnline": "Betalt online",
+      "collect": "Opkræv {amount}",
+      "readyAt": "Klar ca. {time}",
+      "notReady": "Ikke klar endnu",
+      "readyNow": "Klar til afhentning",
+      "eta": "Forventet levering {time}"
+    },
+    "steps": {
+      "accept": "Acceptér",
+      "pickedUp": "Hentet",
+      "outForDelivery": "På vej",
+      "delivered": "Leveret",
+      "accepted": "{number} accepteret",
+      "done": {
+        "accept": "Leveringen er accepteret",
+        "pickedUp": "Markeret som hentet",
+        "outForDelivery": "Du er på vej"
+      }
+    },
+    "task": {
+      "back": "Tilbage",
+      "backToTasks": "Til leveringer",
+      "movedTitle": "Leveringen er flyttet",
+      "movedBody": "Restauranten har givet denne levering til en anden.",
+      "navigateGoogle": "Google Maps",
+      "navigateApple": "Apple Kort",
+      "call": "Ring {phone}",
+      "items": "{count, plural, one {# vare} other {# varer}}",
+      "payAtDoor": "Betales ved døren",
+      "timeline": "Forløb",
+      "notReady": "Venter på køkkenet",
+      "offline": "Du er offline — handlinger er slået fra.",
+      "cantDeliver": "Kan ikke levere"
+    },
+    "fail": {
+      "title": "Levering mislykket · {number}",
+      "what": "Hvad skete der?",
+      "reasons": {
+        "no_answer": "Ingen svar",
+        "wrong_address": "Forkert adresse",
+        "refused": "Kunden afviste",
+        "unsafe": "Ikke sikkert",
+        "other": "Andet"
+      },
+      "reasonRequired": "Vælg en årsag.",
+      "noteRequired": "Skriv kort hvad der skete.",
+      "calledTip": "Prøv at ringe til kunden en gang til, før du giver op.",
+      "callAgain": "Ring igen",
+      "note": "Note",
+      "noteHint": "Højst {max} tegn.",
+      "bringBack": "Bring maden tilbage til restauranten. Restauranten afslutter ordren.",
+      "submit": "Meld levering mislykket",
+      "done": "{number} meldt mislykket — bring maden tilbage til restauranten"
+    },
+    "complete": {
+      "title": "Aflevér · {number}",
+      "prepaid": "Betalt online — intet at opkræve.",
+      "how": "Betalingsmåde",
+      "modes": {
+        "cash": "Kontant",
+        "terminal": "Kort",
+        "split": "Delt"
+      },
+      "parts": "Betalinger",
+      "method": "Måde",
+      "amount": "Beløb",
+      "removePart": "Fjern betaling {n}",
+      "addPart": "Tilføj betaling",
+      "remaining": "Mangler {amount}",
+      "received": "Modtaget",
+      "quick": "Hurtige beløb",
+      "exact": "Præcist",
+      "terminalRef": "Terminal-reference",
+      "tip": "Drikkepenge {amount}",
+      "rounding": "Afrunding — fint",
+      "short": "Mangler {amount}",
+      "amountInvalid": "Indtast det modtagne beløb.",
+      "confirm": "Bekræft levering",
+      "shortTitle": "Kunden betalte for lidt",
+      "shortBody": "Der mangler {amount}. Restauranten ser forskellen ved kasseafstemningen.",
+      "shortContinue": "Aflevér alligevel",
+      "deliveredTitle": "Leveret",
+      "done": "{amount} modtaget ({method}).",
+      "donePrepaid": "Ordren var betalt online."
+    },
+    "shift": {
+      "title": "Vagt",
+      "another": "Start vagt et andet sted",
+      "startBody": "Du modtager kun leveringer, mens du er på vagt.",
+      "restaurant": "Restaurant",
+      "start": "Start vagt",
+      "started": "Vagten er startet",
+      "end": "Slut vagt",
+      "ended": "Vagten er slut",
+      "endTitle": "Slut vagten?",
+      "since": "siden {time}",
+      "delivered": "Leveret",
+      "cash": "Kontant",
+      "terminal": "Kort",
+      "failed": "Mislykket",
+      "mixed": "{count, plural, one {# delt betaling er ikke med i tallene} other {# delte betalinger er ikke med i tallene}}",
+      "activeLeft": "{count, plural, one {Du har # aktiv levering} other {Du har # aktive leveringer}}",
+      "handIn": "Aflevér {amount} kontant til restauranten.",
+      "noCash": "Du har ingen kontanter at aflevere.",
+      "noRestaurant": "Du er ikke tilknyttet en restaurant som bud."
+    },
+    "history": {
+      "title": "Historik",
+      "emptyTitle": "Ingen leveringer endnu",
+      "emptyBody": "Dine afsluttede leveringer vises her.",
+      "more": "Vis flere",
+      "daySummary": "{count} leveret · {cash} kontant"
+    }
   },
   "admin": {
     "env": "Miljø"

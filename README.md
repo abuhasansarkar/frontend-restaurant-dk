@@ -35,7 +35,9 @@ npm run dev                  # http://localhost:3000
 | `src/lib/customer/` | Customer data: chosen address and mode (`localStorage`), restaurants and menu, cart (TanStack Query, writes store the returned cart), quote and checkout, error copy. |
 | `src/components/merchant/` | Merchant back office: dashboard, live order board (tickets, alarm, pause), order detail, order history, menu overview, item editor, option groups, combos and menu import, settings (profile, opening hours, delivery zones, delivery & pickup, devices), staff, coupons, reviews, reports, payments and statements, delivery (dispatch, drivers, cash reconciliation), activity log, and the shared order actions (accept, reject, status, payment and handover, driver, refund). |
 | `src/components/kitchen/` | Kitchen display (P04). |
+| `src/components/driver/` | Driver PWA: task list and task detail with the next-step button, delivery failed, payment and complete (cash, card, split), shift start/end with totals, history. |
 | `src/lib/merchant/` | Merchant data: orders (queries, actions, `restaurant:{rid}` room), kitchen queue (`kitchen:{rid}` room, wake lock), menu (optimistic availability and ordering), image upload (presign → storage → poll), restaurant settings and delivery zones, staff and devices, coupons, reports and file downloads, delivery (shifts, dispatch groups, cash tolerance), alarm and per-second clock, error copy. |
+| `src/lib/driver/` | Driver data: active tasks, history pages, task, current shifts, `user:{id}` room, step/complete/fail/shift actions with idempotency keys, amount due and shift totals, error copy. |
 | `src/lib/realtime.ts` | One Socket.IO connection to `/rt`; `joinRoom()` re-joins after reconnects. |
 
 ## Conventions

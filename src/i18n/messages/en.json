@@ -315,7 +315,138 @@
   },
   "driver": {
     "onShift": "On shift",
-    "offShift": "Off shift"
+    "offShift": "Off shift",
+    "errors": {
+      "changed": "The task changed in the meantime. We fetched the latest version — try again.",
+      "notReady": "The kitchen hasn't marked the order ready yet.",
+      "activeTasks": "You still have active deliveries. Finish them before ending the shift.",
+      "collectionRequired": "Enter how and how much the customer paid."
+    },
+    "finish": {
+      "notOnTheWay": "This delivery is no longer on the way."
+    },
+    "tasks": {
+      "title": "{count, plural, one {# delivery} other {# deliveries}}",
+      "emptyTitle": "No deliveries right now",
+      "emptyBody": "New tasks show up here as soon as the restaurant assigns you one.",
+      "new": "New",
+      "open": "Open delivery",
+      "failedWaiting": "Failed — bring the food back to the restaurant.",
+      "takenAway": "{number} was taken off you",
+      "startShift": "You're not on shift. Start a shift to receive deliveries.",
+      "paidOnline": "Paid online",
+      "collect": "Collect {amount}",
+      "readyAt": "Ready about {time}",
+      "notReady": "Not ready yet",
+      "readyNow": "Ready for pickup",
+      "eta": "Expected delivery {time}"
+    },
+    "steps": {
+      "accept": "Accept",
+      "pickedUp": "Picked up",
+      "outForDelivery": "On the way",
+      "delivered": "Delivered",
+      "accepted": "{number} accepted",
+      "done": {
+        "accept": "Delivery accepted",
+        "pickedUp": "Marked as picked up",
+        "outForDelivery": "You're on the way"
+      }
+    },
+    "task": {
+      "back": "Back",
+      "backToTasks": "To deliveries",
+      "movedTitle": "The delivery was moved",
+      "movedBody": "The restaurant gave this delivery to someone else.",
+      "navigateGoogle": "Google Maps",
+      "navigateApple": "Apple Maps",
+      "call": "Call {phone}",
+      "items": "{count, plural, one {# item} other {# items}}",
+      "payAtDoor": "Paid at the door",
+      "timeline": "Timeline",
+      "notReady": "Waiting for the kitchen",
+      "offline": "You're offline — actions are turned off.",
+      "cantDeliver": "Can't deliver"
+    },
+    "fail": {
+      "title": "Delivery failed · {number}",
+      "what": "What happened?",
+      "reasons": {
+        "no_answer": "No answer",
+        "wrong_address": "Wrong address",
+        "refused": "Customer refused",
+        "unsafe": "Not safe",
+        "other": "Other"
+      },
+      "reasonRequired": "Choose a reason.",
+      "noteRequired": "Briefly describe what happened.",
+      "calledTip": "Try calling the customer once more before giving up.",
+      "callAgain": "Call again",
+      "note": "Note",
+      "noteHint": "At most {max} characters.",
+      "bringBack": "Bring the food back to the restaurant. The restaurant closes the order.",
+      "submit": "Report delivery failed",
+      "done": "{number} reported failed — bring the food back to the restaurant"
+    },
+    "complete": {
+      "title": "Hand over · {number}",
+      "prepaid": "Paid online — nothing to collect.",
+      "how": "Payment method",
+      "modes": {
+        "cash": "Cash",
+        "terminal": "Card",
+        "split": "Split"
+      },
+      "parts": "Payments",
+      "method": "Method",
+      "amount": "Amount",
+      "removePart": "Remove payment {n}",
+      "addPart": "Add payment",
+      "remaining": "{amount} left",
+      "received": "Received",
+      "quick": "Quick amounts",
+      "exact": "Exact",
+      "terminalRef": "Terminal reference",
+      "tip": "Tip {amount}",
+      "rounding": "Rounding — fine",
+      "short": "{amount} short",
+      "amountInvalid": "Enter the amount received.",
+      "confirm": "Confirm delivery",
+      "shortTitle": "The customer paid too little",
+      "shortBody": "{amount} is missing. The restaurant sees the difference at cash reconciliation.",
+      "shortContinue": "Hand over anyway",
+      "deliveredTitle": "Delivered",
+      "done": "{amount} received ({method}).",
+      "donePrepaid": "The order was paid online."
+    },
+    "shift": {
+      "title": "Shift",
+      "another": "Start a shift elsewhere",
+      "startBody": "You only receive deliveries while on shift.",
+      "restaurant": "Restaurant",
+      "start": "Start shift",
+      "started": "Shift started",
+      "end": "End shift",
+      "ended": "Shift ended",
+      "endTitle": "End the shift?",
+      "since": "since {time}",
+      "delivered": "Delivered",
+      "cash": "Cash",
+      "terminal": "Card",
+      "failed": "Failed",
+      "mixed": "{count, plural, one {# split payment isn't in the totals} other {# split payments aren't in the totals}}",
+      "activeLeft": "{count, plural, one {You have # active delivery} other {You have # active deliveries}}",
+      "handIn": "Hand in {amount} in cash to the restaurant.",
+      "noCash": "You have no cash to hand in.",
+      "noRestaurant": "You're not linked to a restaurant as a driver."
+    },
+    "history": {
+      "title": "History",
+      "emptyTitle": "No deliveries yet",
+      "emptyBody": "Your finished deliveries show up here.",
+      "more": "Show more",
+      "daySummary": "{count} delivered · {cash} cash"
+    }
   },
   "admin": {
     "env": "Environment"

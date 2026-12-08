@@ -1,10 +1,14 @@
+import { Suspense } from 'react';
 import { AreaGate } from '@/components/auth/area-gate';
-import { ComingSoon } from '@/components/shell/coming-soon';
+import { TaskListPage } from '@/components/driver/tasks';
 
-export default function DriverTasksPage() {
+/** D03 — the driver's active tasks. */
+export default function DriverTasksRoute() {
   return (
     <AreaGate>
-      <ComingSoon titleKey="nav.driver.tasks" spec="docs/frontend-ui-design/pages/delivery/D03-task-list.md" />
+      <Suspense>
+        <TaskListPage />
+      </Suspense>
     </AreaGate>
   );
 }
