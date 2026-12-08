@@ -102,11 +102,7 @@ export function RestaurantBrowser({
         </div>
         <label className="flex items-center gap-2 text-caption font-semibold text-ink-800">
           {t('customer.list.sort')}
-          <NativeSelect
-            className="h-10 w-48"
-            value={filters.sort ?? 'recommended'}
-            onChange={(e) => set({ sort: e.target.value as Sort })}
-          >
+          <NativeSelect className="h-10 w-48" value={filters.sort ?? 'recommended'} onChange={(e) => set({ sort: e.target.value as Sort })}>
             {SORTS.map((s) => (
               <option key={s} value={s}>
                 {t(`customer.list.sortBy.${s}`)}

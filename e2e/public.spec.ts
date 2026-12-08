@@ -1,0 +1,97 @@
+import { expect, test } from '@playwright/test';
+import { DEMO, expectAccessible, setDemoAddress } from './helpers';
+
+const PAGES = [
+  '/',
+  '/en',
+  '/restaurants',
+  '/kobenhavn',
+  '/kobenhavn/pizza',
+  '/help',
+  '/terms',
+  '/privacy',
+  '/cookies',
+  '/allergens-info',
+  '/search?q=pizza',
+  '/cart',
+  '/login',
+  '/register',
+  '/reset',
+  '/admin/login',
+  '/delivery/login',
+];
+
+test.describe('public pages are accessible', () => {
+  for (const path of PAGES) {
+    test(path, async ({ page }) => {
+      await page.goto(path);
+      await expectAccessible(page);
+    });
+  }
+
+  test('unknown page shows the 404', async ({ page }) => {
+    const res = await page.goto('/no-such-page-x');
+    expect(res?.status()).toBe(404);
+    await expectAccessible(page);
+  });
+});
+
+test.describe('restaurant page (C04)', () => {
+  test('shows the menu and is accessible with an address', async ({ page }) => {
+    await setDemoAddress(page);
+    await page.goto(`/r/${DEMO.restaurantSlug}`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Demo Pizzeria' })).toBeVisible();
+    await expect(page.getByText('Margherita').first()).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test('guest adds an item with a required choice to the cart', async ({ page, request }) => {
+    const r = await (await request.get(`${process.env.E2E_API_URL ?? 'http://localhost:4000'}/api/v1/restaurants/${DEMO.restaurantSlug}`)).json();
+    test.skip(!r.status?.delivery?.acceptingOrders, 'the demo restaurant is closed right now');
+    await setDemoAddress(page);
+    await page.goto(`/r/${DEMO.restaurantSlug}`);
+    await page.locator('button[aria-haspopup=dialog]', { hasText: 'Margherita' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: /^Læg i kurv/ }).click();
+    await expect(dialog.locator('fieldset[aria-invalid=true]')).toBeVisible();
+    await dialog.getByText('Hvidløg').click();
+    await dialog.getByRole('button', { name: /^Læg i kurv/ }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('header a[href$="/cart"]')).toHaveAttribute('aria-label', /Kurv: \d+ var/);
+    await page.goto('/cart');
+    await expect(page.getByText('Margherita').first()).toBeVisible();
+    await expect(page.getByText('I alt')).toBeVisible();
+  });
+});
+
+test.describe('SEO and install metadata', () => {
+  test('sitemap lists cities and restaurants with alternates', async ({ request }) => {
+    const xml = await (await request.get('/sitemap.xml')).text();
+    expect(xml).toContain('/kobenhavn</loc>');
+    expect(xml).toContain(`/r/${DEMO.restaurantSlug}</loc>`);
+    expect(xml).toMatch(/hreflang="en" href="[^"]+\/en\/restaurants"/);
+  });
+
+  test('robots blocks crawlers outside production', async ({ request }) => {
+    const txt = await (await request.get('/robots.txt')).text();
+    if (process.env.NEXT_PUBLIC_APP_ENV === 'production') expect(txt).toContain('Disallow: /merchant');
+    else expect(txt).toContain('Disallow: /');
+  });
+
+  test('manifest and icons', async ({ request }) => {
+    const manifest = await (await request.get('/manifest.webmanifest')).json();
+    expect(manifest).toMatchObject({ display: 'standalone', orientation: 'portrait' });
+    for (const icon of manifest.icons as { src: string }[]) {
+      const res = await request.get(icon.src);
+      expect(res.headers()['content-type']).toBe('image/png');
+    }
+  });
+
+  test('restaurant page has canonical, hreflang and JSON-LD', async ({ page }) => {
+    await page.goto(`/r/${DEMO.restaurantSlug}`);
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', new RegExp(`/r/${DEMO.restaurantSlug}$`));
+    await expect(page.locator('link[rel=alternate][hreflang=en]')).toHaveAttribute('href', new RegExp(`/en/r/${DEMO.restaurantSlug}$`));
+    const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!);
+    expect(ld).toMatchObject({ '@type': 'Restaurant', name: 'Demo Pizzeria' });
+  });
+});

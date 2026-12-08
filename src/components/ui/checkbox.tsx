@@ -50,10 +50,7 @@ type SwitchProps = ComponentPropsWithoutRef<typeof SwitchPrimitive.Root> & {
 };
 
 /** On/off switch for settings that apply immediately (02 §2.2). */
-export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, SwitchProps>(function Switch(
-  { className, label, description, id, ...props },
-  ref,
-) {
+export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, SwitchProps>(function Switch({ className, label, description, id, ...props }, ref) {
   const generated = useId();
   const switchId = id ?? generated;
   const control = (

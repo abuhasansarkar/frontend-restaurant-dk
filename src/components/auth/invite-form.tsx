@@ -79,11 +79,7 @@ export function InviteForm() {
 
   if (session.data) {
     return (
-      <AuthCard
-        icon={<UserPlus />}
-        title={t('auth.invite.title')}
-        subtitle={t('auth.invite.existingSignedIn', { email: session.data.user.email ?? '' })}
-      >
+      <AuthCard icon={<UserPlus />} title={t('auth.invite.title')} subtitle={t('auth.invite.existingSignedIn', { email: session.data.user.email ?? '' })}>
         <div className="flex flex-col gap-4">
           <FormError message={error} />
           <Button size="lg" block loading={busy} onClick={() => accept({})}>

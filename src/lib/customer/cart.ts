@@ -47,30 +47,18 @@ export function useUpdateLine() {
 }
 
 export function useRemoveLine() {
-  return useCartWrite(
-    async (lineId: string) =>
-      (await api.DELETE('/api/v1/cart/items/{lineId}', { params: { path: { lineId } } })).data as Cart,
-  );
+  return useCartWrite(async (lineId: string) => (await api.DELETE('/api/v1/cart/items/{lineId}', { params: { path: { lineId } } })).data as Cart);
 }
 
 export function useRemoveRestaurant() {
   return useCartWrite(
-    async (restaurantId: string) =>
-      (await api.DELETE('/api/v1/cart/restaurants/{restaurantId}', { params: { path: { restaurantId } } })).data as Cart,
+    async (restaurantId: string) => (await api.DELETE('/api/v1/cart/restaurants/{restaurantId}', { params: { path: { restaurantId } } })).data as Cart,
   );
 }
 
 export function useSetPrefs() {
   return useCartWrite(
-    async ({
-      restaurantId,
-      ...body
-    }: {
-      restaurantId: string;
-      fulfilment: 'delivery' | 'pickup';
-      scheduledFor?: string | null;
-      note?: string | null;
-    }) =>
+    async ({ restaurantId, ...body }: { restaurantId: string; fulfilment: 'delivery' | 'pickup'; scheduledFor?: string | null; note?: string | null }) =>
       (await api.PUT('/api/v1/cart/restaurants/{restaurantId}/prefs', { params: { path: { restaurantId } }, body })).data as Cart,
   );
 }
@@ -95,8 +83,7 @@ export function sameAddress(cart: Cart | undefined, text: string): boolean {
 export function useSyncCartAddress(cart: Cart | undefined, address: { providerId: string; text: string } | null | undefined) {
   const setAddress = useSetCartAddress();
   const tried = useRef<string | null>(null);
-  const needs =
-    !!cart && !!address && cart.groups.some((g) => g.fulfilment === 'delivery') && !sameAddress(cart, address.text);
+  const needs = !!cart && !!address && cart.groups.some((g) => g.fulfilment === 'delivery') && !sameAddress(cart, address.text);
   useEffect(() => {
     if (!needs || !address || tried.current === address.providerId) return;
     tried.current = address.providerId;

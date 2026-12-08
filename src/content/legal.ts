@@ -130,9 +130,7 @@ export const LEGAL: Record<LegalSlug, Record<Locale, LegalDoc>> = {
         {
           id: 'processors',
           heading: 'Suppliers',
-          paragraphs: [
-            'We use suppliers for hosting, SMS, email and maps. Data is stored in the EU where possible, under data processing agreements.',
-          ],
+          paragraphs: ['We use suppliers for hosting, SMS, email and maps. Data is stored in the EU where possible, under data processing agreements.'],
         },
       ],
     },
@@ -170,9 +168,7 @@ export const LEGAL: Record<LegalSlug, Record<Locale, LegalDoc>> = {
         {
           id: 'reklamation',
           heading: 'Hvis noget går galt',
-          paragraphs: [
-            'Kontakt restauranten først: telefonnummeret står på ordresiden. Kan I ikke finde en løsning, så kontakt os.',
-          ],
+          paragraphs: ['Kontakt restauranten først: telefonnummeret står på ordresiden. Kan I ikke finde en løsning, så kontakt os.'],
         },
         {
           id: 'anmeldelser',
@@ -220,9 +216,7 @@ export const LEGAL: Record<LegalSlug, Record<Locale, LegalDoc>> = {
         {
           id: 'reviews',
           heading: 'Reviews',
-          paragraphs: [
-            'You can rate orders that were delivered or picked up. Reviews with phone numbers, links or abusive content may be held back.',
-          ],
+          paragraphs: ['You can rate orders that were delivered or picked up. Reviews with phone numbers, links or abusive content may be held back.'],
         },
       ],
     },
@@ -289,9 +283,7 @@ export const LEGAL: Record<LegalSlug, Record<Locale, LegalDoc>> = {
         {
           id: 'hvor',
           heading: 'Hvor du finder oplysningerne',
-          paragraphs: [
-            'Tryk på en ret for at se, hvad den indeholder, og hvad den kan indeholde spor af. Allergenerne står også på ordrebekræftelsen.',
-          ],
+          paragraphs: ['Tryk på en ret for at se, hvad den indeholder, og hvad den kan indeholde spor af. Allergenerne står også på ordrebekræftelsen.'],
         },
         {
           id: 'liste',
@@ -356,7 +348,10 @@ export const FAQ: Record<Locale, FaqGroup[]> = {
       heading: 'Betaling',
       items: [
         { q: 'Hvordan betaler jeg?', a: 'Du betaler restauranten ved levering eller afhentning, kontant eller med kort.' },
-        { q: 'Hvorfor skal jeg bekræfte mit nummer?', a: 'Restauranten og buddet skal kunne ringe til dig, og det beskytter restauranterne mod falske bestillinger.' },
+        {
+          q: 'Hvorfor skal jeg bekræfte mit nummer?',
+          a: 'Restauranten og buddet skal kunne ringe til dig, og det beskytter restauranterne mod falske bestillinger.',
+        },
       ],
     },
     {

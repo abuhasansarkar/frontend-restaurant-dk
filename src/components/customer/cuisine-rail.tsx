@@ -16,7 +16,11 @@ export function CuisineRail({ value, onChange }: { value?: string; onChange: (co
       active ? 'border-ink-800 bg-ink-800 text-white' : 'border-border-subtle bg-surface text-ink-800 hover:bg-surface-sunken',
     );
   return (
-    <div role="group" aria-label={t('customer.home.cuisines')} className="-mx-4 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-4 pb-1 md:mx-0 md:px-0">
+    <div
+      role="group"
+      aria-label={t('customer.home.cuisines')}
+      className="-mx-4 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-4 pb-1 md:mx-0 md:px-0"
+    >
       <button type="button" aria-pressed={!value} className={chip(!value)} onClick={() => onChange(undefined)}>
         {t('customer.home.allCuisines')}
       </button>

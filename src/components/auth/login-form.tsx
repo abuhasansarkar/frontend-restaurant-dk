@@ -104,23 +104,10 @@ export function LoginForm({ variant = 'customer' }: { variant?: LoginVariant }) 
     >
       <form method="post" onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         <FormError
-          message={
-            countdown.active
-              ? t('auth.errors.rateLimited', { time: formatCountdown(countdown.left) })
-              : !online
-                ? t('auth.errors.offline')
-                : formError
-          }
+          message={countdown.active ? t('auth.errors.rateLimited', { time: formatCountdown(countdown.left) }) : !online ? t('auth.errors.offline') : formError}
         />
         <Field label={t('auth.email')} error={errors.email?.message}>
-          <Input
-            type="email"
-            autoComplete="username"
-            inputMode="email"
-            size="lg"
-            readOnly={isSubmitting}
-            {...form.register('email')}
-          />
+          <Input type="email" autoComplete="username" inputMode="email" size="lg" readOnly={isSubmitting} {...form.register('email')} />
         </Field>
         <div className="flex flex-col gap-1.5">
           <Field label={t('auth.password')} error={errors.password?.message}>
@@ -193,9 +180,7 @@ function TotpStep({
         }}
         className="flex flex-col gap-5"
       >
-        <FormError
-          message={countdown.active ? t('auth.errors.rateLimited', { time: formatCountdown(countdown.left) }) : error}
-        />
+        <FormError message={countdown.active ? t('auth.errors.rateLimited', { time: formatCountdown(countdown.left) }) : error} />
         <span id="totp-label" className="sr-only">
           {t('auth.codeLabel')}
         </span>

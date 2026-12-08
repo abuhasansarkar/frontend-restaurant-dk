@@ -37,11 +37,11 @@ export function createTranslator(messages: Messages): Translate {
       return key;
     }
     const all: Values = { brand: BRAND_NAME, ...values };
-    return template.replace(PLURAL, (match, name: string, one: string, other: string) =>
-      name in all ? (Number(all[name]) === 1 ? one : other).replaceAll('#', String(all[name])) : match,
-    ).replace(/\{(\w+)\}/g, (match, name: string) =>
-      name in all ? String(all[name]) : match,
-    );
+    return template
+      .replace(PLURAL, (match, name: string, one: string, other: string) =>
+        name in all ? (Number(all[name]) === 1 ? one : other).replaceAll('#', String(all[name])) : match,
+      )
+      .replace(/\{(\w+)\}/g, (match, name: string) => (name in all ? String(all[name]) : match));
   };
 }
 

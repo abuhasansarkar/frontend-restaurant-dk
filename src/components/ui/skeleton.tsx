@@ -2,12 +2,7 @@ import { cn } from '@/lib/cn';
 
 /** Loading placeholder that matches the final layout (11 §1). */
 export function Skeleton({ className }: { className?: string }) {
-  return (
-    <div
-      aria-hidden
-      className={cn('animate-pulse rounded-md bg-surface-sunken motion-reduce:animate-none', className)}
-    />
-  );
+  return <div aria-hidden className={cn('animate-pulse rounded-md bg-surface-sunken motion-reduce:animate-none', className)} />;
 }
 
 /** Rows of text-shaped skeletons. */

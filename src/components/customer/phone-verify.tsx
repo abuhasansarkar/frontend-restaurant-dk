@@ -111,28 +111,28 @@ export function PhoneVerify({
       <FormError message={blocked ? t('auth.errors.rateLimited', { time: formatCountdown(countdown.left) }) : error} />
       {!sentTo ? (
         <div className="flex flex-col gap-1.5">
-        <div className="flex flex-wrap items-end gap-3">
-          <Field label={t('customer.checkout.phone')} className="min-w-56 flex-1">
-            <Input
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              value={phone}
-              placeholder={t('customer.checkout.phonePlaceholder')}
-              onChange={(e) => setPhone(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  void send();
-                }
-              }}
-            />
-          </Field>
-          <Button variant="secondary" loading={busy} disabled={blocked} onClick={send}>
-            {t('customer.checkout.sendCode')}
-          </Button>
-        </div>
-        <p className="text-caption text-ink-600">{t('customer.checkout.phoneHint')}</p>
+          <div className="flex flex-wrap items-end gap-3">
+            <Field label={t('customer.checkout.phone')} className="min-w-56 flex-1">
+              <Input
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                value={phone}
+                placeholder={t('customer.checkout.phonePlaceholder')}
+                onChange={(e) => setPhone(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    void send();
+                  }
+                }}
+              />
+            </Field>
+            <Button variant="secondary" loading={busy} disabled={blocked} onClick={send}>
+              {t('customer.checkout.sendCode')}
+            </Button>
+          </div>
+          <p className="text-caption text-ink-600">{t('customer.checkout.phoneHint')}</p>
         </div>
       ) : (
         <div className="flex flex-col gap-3">

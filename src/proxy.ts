@@ -10,9 +10,7 @@ import { DEFAULT_LOCALE, LOCALES } from '@/i18n/config';
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  const prefixed = LOCALES.find(
-    (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
-  );
+  const prefixed = LOCALES.find((locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`));
 
   if (prefixed === DEFAULT_LOCALE) {
     const url = request.nextUrl.clone();

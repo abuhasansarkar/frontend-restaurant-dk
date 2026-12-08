@@ -14,15 +14,7 @@ import { FormError } from '@/components/auth/form-error';
 import { PasswordInput } from '@/components/auth/password-input';
 import { isApiError } from '@/lib/api/errors';
 import { SESSION_KEY } from '@/lib/auth/session';
-import {
-  deleteAccount,
-  EXPORTS_KEY,
-  startExport,
-  useConsents,
-  useExports,
-  useSetConsents,
-  type DataExport,
-} from '@/lib/customer/account';
+import { deleteAccount, EXPORTS_KEY, startExport, useConsents, useExports, useSetConsents, type DataExport } from '@/lib/customer/account';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { formatDate, formatDateTime } from '@/lib/format';
 import type { MessageKey } from '@/i18n/translate';
@@ -136,7 +128,9 @@ function ExportCard() {
               </Badge>
               {e.status === 'ready' && e.downloadUrl ? (
                 <>
-                  {e.expiresAt ? <span className="text-caption text-ink-600">{t('customer.privacy.expires', { date: formatDate(e.expiresAt, locale) })}</span> : null}
+                  {e.expiresAt ? (
+                    <span className="text-caption text-ink-600">{t('customer.privacy.expires', { date: formatDate(e.expiresAt, locale) })}</span>
+                  ) : null}
                   <Button asChild size="sm" variant="secondary">
                     <a href={e.downloadUrl} download>
                       <Download aria-hidden />

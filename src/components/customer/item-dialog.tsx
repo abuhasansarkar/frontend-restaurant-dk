@@ -31,15 +31,7 @@ const choiceRow =
  * C05 — choose variant, options, quantity and a note, then add to the cart. Groups with
  * `maxSelect` 1 are radios; others are checkboxes that stop at the maximum.
  */
-export function ItemDialog({
-  item,
-  open,
-  onOpenChange,
-}: {
-  item: MenuItem;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+export function ItemDialog({ item, open, onOpenChange }: { item: MenuItem; open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {open ? <ItemDialogBody item={item} onDone={() => onOpenChange(false)} /> : null}
@@ -53,9 +45,7 @@ function ItemDialogBody({ item, onDone }: { item: MenuItem; onDone: () => void }
   const add = useAddToCart();
   const name = nameOf(locale, item);
   const description = descriptionOf(locale, item);
-  const [variantId, setVariantId] = useState(
-    () => (item.variants.find((v) => v.isDefault) ?? item.variants[0])?.id ?? null,
-  );
+  const [variantId, setVariantId] = useState(() => (item.variants.find((v) => v.isDefault) ?? item.variants[0])?.id ?? null);
   const [chosen, setChosen] = useState<Record<string, string[]>>({});
   const [qty, setQty] = useState(1);
   const [note, setNote] = useState('');
@@ -120,9 +110,7 @@ function ItemDialogBody({ item, onDone }: { item: MenuItem; onDone: () => void }
       }
     >
       <div className="flex flex-col gap-6">
-        {item.image ? (
-          <ApiImage image={item.image} size="full" alt="" loading="eager" className="aspect-[16/9] w-full rounded-lg" />
-        ) : null}
+        {item.image ? <ApiImage image={item.image} size="full" alt="" loading="eager" className="aspect-[16/9] w-full rounded-lg" /> : null}
         {description ? <p className="text-body text-ink-800">{description}</p> : null}
         <FormError message={error} />
 
@@ -130,19 +118,11 @@ function ItemDialogBody({ item, onDone }: { item: MenuItem; onDone: () => void }
           <fieldset className="flex flex-col gap-1">
             <legend className="mb-2 flex w-full items-center justify-between text-body-lg font-semibold text-ink-900">
               {t('customer.item.size')}
-              <span className="rounded-full bg-surface-sunken px-2 py-0.5 text-caption font-semibold text-ink-800">
-                {t('customer.item.required')}
-              </span>
+              <span className="rounded-full bg-surface-sunken px-2 py-0.5 text-caption font-semibold text-ink-800">{t('customer.item.required')}</span>
             </legend>
             {item.variants.map((v) => (
               <label key={v.id} className={choiceRow}>
-                <input
-                  type="radio"
-                  name="variant"
-                  className="size-5 accent-brand-700"
-                  checked={variantId === v.id}
-                  onChange={() => setVariantId(v.id)}
-                />
+                <input type="radio" name="variant" className="size-5 accent-brand-700" checked={variantId === v.id} onChange={() => setVariantId(v.id)} />
                 <span className="flex-1 text-body text-ink-900">{nameOf(locale, v)}</span>
                 <span className="tnum text-body text-ink-800">{formatMoney(v.priceOre, locale)}</span>
               </label>
@@ -185,9 +165,7 @@ function ItemDialogBody({ item, onDone }: { item: MenuItem; onDone: () => void }
                       onChange={() => toggle(g, o.id)}
                     />
                     <span className="flex-1 text-body text-ink-900">{nameOf(locale, o)}</span>
-                    {o.priceDeltaOre ? (
-                      <span className="tnum text-body text-ink-800">+{formatMoney(o.priceDeltaOre, locale)}</span>
-                    ) : null}
+                    {o.priceDeltaOre ? <span className="tnum text-body text-ink-800">+{formatMoney(o.priceDeltaOre, locale)}</span> : null}
                   </label>
                 );
               })}
@@ -197,13 +175,7 @@ function ItemDialogBody({ item, onDone }: { item: MenuItem; onDone: () => void }
 
         <label className="flex flex-col gap-1.5">
           <span className="text-body font-semibold text-ink-900">{t('customer.item.note')}</span>
-          <Textarea
-            value={note}
-            maxLength={200}
-            rows={2}
-            placeholder={t('customer.item.notePlaceholder')}
-            onChange={(e) => setNote(e.target.value)}
-          />
+          <Textarea value={note} maxLength={200} rows={2} placeholder={t('customer.item.notePlaceholder')} onChange={(e) => setNote(e.target.value)} />
         </label>
 
         <section aria-labelledby="allergens-title" className="rounded-lg bg-surface-sunken p-4">

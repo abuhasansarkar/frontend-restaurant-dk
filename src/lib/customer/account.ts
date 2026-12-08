@@ -19,12 +19,7 @@ export type SearchResult = Json<'/api/v1/search'>;
 export type SearchHit = SearchResult['items'][number];
 export type SearchSort = 'relevance' | 'price_asc' | 'price_desc';
 
-export function useSearch(
-  at: { lat: number; lng: number; postcode?: string } | null | undefined,
-  mode: Mode,
-  q: string,
-  sort: SearchSort,
-) {
+export function useSearch(at: { lat: number; lng: number; postcode?: string } | null | undefined, mode: Mode, q: string, sort: SearchSort) {
   return useQuery({
     queryKey: ['search', at?.lat, at?.lng, mode, q, sort],
     enabled: !!at && q.trim().length >= 2,
@@ -68,9 +63,7 @@ export function useToggleFavorite() {
 
 export type SavedAddress = Schemas['SavedAddress'];
 const ADDRESSES_KEY = ['saved-addresses'] as const;
-export type AddressPatch = NonNullable<
-  paths['/api/v1/me/addresses/{addressId}']['patch']['requestBody']
->['content']['application/json'];
+export type AddressPatch = NonNullable<paths['/api/v1/me/addresses/{addressId}']['patch']['requestBody']>['content']['application/json'];
 
 export function useSavedAddresses(enabled = true) {
   return useQuery({
@@ -118,8 +111,7 @@ export function useNotifications(enabled = true) {
     queryKey: NOTIFICATIONS_KEY,
     enabled,
     initialPageParam: undefined as string | undefined,
-    queryFn: async ({ pageParam }) =>
-      (await api.GET('/api/v1/me/notifications', { params: { query: { cursor: pageParam } } })).data!,
+    queryFn: async ({ pageParam }) => (await api.GET('/api/v1/me/notifications', { params: { query: { cursor: pageParam } } })).data!,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 }
@@ -201,8 +193,7 @@ export async function submitReview(orderId: string, rating: number, comment: str
 }
 
 export async function editReview(id: string, rating: number, comment: string) {
-  return (await api.PATCH('/api/v1/reviews/{id}', { params: { path: { id } }, body: { rating, comment: comment.trim() || null } }))
-    .data as unknown as MyReview;
+  return (await api.PATCH('/api/v1/reviews/{id}', { params: { path: { id } }, body: { rating, comment: comment.trim() || null } })).data as unknown as MyReview;
 }
 
 export async function logoutAll() {

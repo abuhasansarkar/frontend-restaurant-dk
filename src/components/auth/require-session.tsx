@@ -13,7 +13,13 @@ import { usePublicPath } from '@/i18n/use-public-path';
 export function FullPageLoading({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
   const t = useT();
   return (
-    <div className={tone === 'dark' ? 'flex min-h-dvh items-center justify-center bg-kds-bg text-kds-text' : 'flex min-h-dvh items-center justify-center bg-canvas text-brand-700'}>
+    <div
+      className={
+        tone === 'dark'
+          ? 'flex min-h-dvh items-center justify-center bg-kds-bg text-kds-text'
+          : 'flex min-h-dvh items-center justify-center bg-canvas text-brand-700'
+      }
+    >
       <Spinner label={t('auth.guard.checking')} className="size-8" />
     </div>
   );

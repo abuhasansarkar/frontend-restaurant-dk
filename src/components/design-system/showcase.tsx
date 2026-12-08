@@ -43,16 +43,7 @@ import {
 import { SkipLink } from '@/components/shell/app-shell';
 import { LanguageSwitch } from '@/components/shell/language-switch';
 import { useLocale, useT } from '@/i18n/client';
-import {
-  formatDate,
-  formatEtaRange,
-  formatMoney,
-  formatPercent,
-  formatRating,
-  formatTime,
-  maskPhone,
-  formatPhone,
-} from '@/lib/format';
+import { formatDate, formatEtaRange, formatMoney, formatPercent, formatRating, formatTime, maskPhone, formatPhone } from '@/lib/format';
 import { STATUS_MAP, type StatusDomain } from '@/lib/status';
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -296,7 +287,15 @@ export function Showcase() {
             <Alert tone="warning" title="Bemærk">
               Restauranten lukker kl. 21.30.
             </Alert>
-            <Alert tone="danger" title={t('system.errorTitle')} action={<Button size="sm" variant="outline">{t('common.retry')}</Button>}>
+            <Alert
+              tone="danger"
+              title={t('system.errorTitle')}
+              action={
+                <Button size="sm" variant="outline">
+                  {t('common.retry')}
+                </Button>
+              }
+            >
               {t('system.errorBody')}
             </Alert>
           </div>

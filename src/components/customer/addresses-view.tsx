@@ -70,7 +70,11 @@ export function AddressesView() {
               <div className="min-w-48 flex-1">
                 <p className="flex flex-wrap items-center gap-2 font-semibold text-ink-900">
                   {a.label || a.street}
-                  {a.isDefault ? <Badge tone="transit" size="sm">{t('customer.addresses.default')}</Badge> : null}
+                  {a.isDefault ? (
+                    <Badge tone="transit" size="sm">
+                      {t('customer.addresses.default')}
+                    </Badge>
+                  ) : null}
                 </p>
                 <p className="text-body text-ink-800">{fullText(a)}</p>
                 {a.instructions ? <p className="text-caption text-ink-600">“{a.instructions}”</p> : null}
@@ -165,9 +169,7 @@ function AddressForm({ address, onDone }: { address: SavedAddress | null; onDone
       onDone();
     } catch (err) {
       const code = isApiError(err) ? err.code : '';
-      setError(
-        code === 'LIMIT_REACHED' || code === 'ADDRESS_NOT_FOUND' ? t(`customer.addresses.${code}`) : customerErrorMessage(t, err),
-      );
+      setError(code === 'LIMIT_REACHED' || code === 'ADDRESS_NOT_FOUND' ? t(`customer.addresses.${code}`) : customerErrorMessage(t, err));
     }
   }
 

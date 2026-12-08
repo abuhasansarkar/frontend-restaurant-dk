@@ -94,7 +94,11 @@ function NotificationRow({ notification: n, onOpen }: { notification: InAppNotif
   return (
     <li>
       {path ? (
-        <Link href={href(path)} onClick={onOpen} className={cn(classes, 'hover:bg-surface-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600')}>
+        <Link
+          href={href(path)}
+          onClick={onOpen}
+          className={cn(classes, 'hover:bg-surface-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600')}
+        >
           {body}
         </Link>
       ) : (

@@ -18,11 +18,7 @@ import { FullPageLoading, RedirectToLogin } from './require-session';
  * The API still enforces every permission; this only decides what to show.
  */
 export type AreaState =
-  | { status: 'loading' }
-  | { status: 'signin' }
-  | { status: 'denied' }
-  | { status: 'error'; error: unknown; retry: () => void }
-  | { status: 'ready' };
+  { status: 'loading' } | { status: 'signin' } | { status: 'denied' } | { status: 'error'; error: unknown; retry: () => void } | { status: 'ready' };
 
 interface AreaContextValue {
   state: AreaState;
@@ -56,11 +52,7 @@ export function AreaFrame({
   shell?: (children: ReactNode) => ReactNode;
   children: ReactNode;
 }) {
-  return (
-    <AreaContext.Provider value={{ state, loginPath, tone }}>
-      {state.status === 'ready' && shell ? shell(children) : children}
-    </AreaContext.Provider>
-  );
+  return <AreaContext.Provider value={{ state, loginPath, tone }}>{state.status === 'ready' && shell ? shell(children) : children}</AreaContext.Provider>;
 }
 
 /** Page-level gate for the surrounding area (see AreaFrame). */

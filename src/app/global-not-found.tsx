@@ -23,7 +23,11 @@ export default function GlobalNotFound() {
             <Link href="/" className="inline-flex h-12 items-center rounded-md bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800">
               Gå til forsiden
             </Link>
-            <Link href="/en" lang="en" className="inline-flex h-12 items-center rounded-md border border-border-strong bg-surface px-5 font-semibold text-ink-900 hover:bg-surface-sunken">
+            <Link
+              href="/en"
+              lang="en"
+              className="inline-flex h-12 items-center rounded-md border border-border-strong bg-surface px-5 font-semibold text-ink-900 hover:bg-surface-sunken"
+            >
               Go to the home page
             </Link>
           </div>

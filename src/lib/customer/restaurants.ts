@@ -17,11 +17,7 @@ export interface ListFilters {
 }
 
 /** Restaurants for an address and mode, paged with the API cursor (C02). */
-export function useRestaurantList(
-  at: { lat: number; lng: number; postcode?: string } | null | undefined,
-  mode: Mode,
-  filters: ListFilters,
-) {
+export function useRestaurantList(at: { lat: number; lng: number; postcode?: string } | null | undefined, mode: Mode, filters: ListFilters) {
   return useInfiniteQuery({
     queryKey: ['restaurants', at?.lat, at?.lng, mode, filters],
     enabled: !!at,

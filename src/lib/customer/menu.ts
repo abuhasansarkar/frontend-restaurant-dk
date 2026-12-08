@@ -5,9 +5,7 @@ import { api } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import type { paths } from '@/lib/api/schema';
 
-type Json<P extends keyof paths> = paths[P]['get'] extends { responses: { 200: { content: { 'application/json': infer T } } } }
-  ? T
-  : never;
+type Json<P extends keyof paths> = paths[P]['get'] extends { responses: { 200: { content: { 'application/json': infer T } } } } ? T : never;
 
 export type PublicRestaurant = Json<'/api/v1/restaurants/{slug}'>;
 export type PublicMenu = Json<'/api/v1/restaurants/{slug}/menu'>;

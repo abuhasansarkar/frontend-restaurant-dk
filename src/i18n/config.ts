@@ -3,8 +3,7 @@ export const LOCALES = ['da', 'en'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'da';
 
-export const isLocale = (value: string): value is Locale =>
-  (LOCALES as readonly string[]).includes(value);
+export const isLocale = (value: string): value is Locale => (LOCALES as readonly string[]).includes(value);
 
 /** Intl locale tags used by the formatters. */
 export const INTL_LOCALE: Record<Locale, string> = { da: 'da-DK', en: 'en-GB' };

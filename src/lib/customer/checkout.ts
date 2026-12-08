@@ -51,8 +51,7 @@ export async function placeCheckout(body: PlaceBody, idempotencyKey: string): Pr
 export function useCheckout(id: string) {
   return useQuery({
     queryKey: ['checkout', id],
-    queryFn: async () =>
-      (await api.GET('/api/v1/checkouts/{checkoutId}', { params: { path: { checkoutId: id } } })).data as Checkout,
+    queryFn: async () => (await api.GET('/api/v1/checkouts/{checkoutId}', { params: { path: { checkoutId: id } } })).data as Checkout,
     retry: (count, error) => !('status' in error && (error.status === 404 || error.status === 401)) && count < 2,
   });
 }
@@ -105,8 +104,7 @@ export function useMyOrders(enabled: boolean) {
     queryKey: ['my-orders'],
     enabled,
     initialPageParam: undefined as string | undefined,
-    queryFn: async ({ pageParam }) =>
-      (await api.GET('/api/v1/me/orders', { params: { query: { cursor: pageParam } } })).data!,
+    queryFn: async ({ pageParam }) => (await api.GET('/api/v1/me/orders', { params: { query: { cursor: pageParam } } })).data!,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 }

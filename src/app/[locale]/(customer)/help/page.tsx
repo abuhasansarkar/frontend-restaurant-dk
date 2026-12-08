@@ -22,7 +22,10 @@ export default async function HelpPage() {
         <h1 className="text-h1 font-bold text-ink-900">{t('customer.legal.help')}</h1>
         <FaqList groups={FAQ[locale]} />
       </div>
-      <aside aria-labelledby="contact-title" className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface p-5 shadow-e1 lg:sticky lg:top-20">
+      <aside
+        aria-labelledby="contact-title"
+        className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface p-5 shadow-e1 lg:sticky lg:top-20"
+      >
         <h2 id="contact-title" className="flex items-center gap-2 text-h3 font-bold text-ink-900">
           <Phone aria-hidden className="size-5 text-brand-700" />
           {t('customer.legal.contactTitle')}

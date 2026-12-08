@@ -9,14 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
 import { ApiImage } from '@/lib/customer/api-image';
-import {
-  cartItemCount,
-  useCart,
-  useRemoveRestaurant,
-  useSetPrefs,
-  useSyncCartAddress,
-  type CartGroup,
-} from '@/lib/customer/cart';
+import { cartItemCount, useCart, useRemoveRestaurant, useSetPrefs, useSyncCartAddress, type CartGroup } from '@/lib/customer/cart';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { useLocationState } from '@/lib/customer/location';
 import { cn } from '@/lib/cn';
@@ -115,7 +108,10 @@ export function CartView() {
           ))}
         </div>
 
-        <aside aria-labelledby="cart-summary" className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface p-5 shadow-e1 lg:sticky lg:top-20">
+        <aside
+          aria-labelledby="cart-summary"
+          className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface p-5 shadow-e1 lg:sticky lg:top-20"
+        >
           <h2 id="cart-summary" className="text-h3 font-bold text-ink-900">
             {t('customer.checkout.summary')}
           </h2>
@@ -146,9 +142,7 @@ export function CartView() {
           )}
           {!data.orderable ? <p className="text-caption text-ink-600">{t('customer.checkout.invalid')}</p> : null}
           {data.expiresAt ? (
-            <p className="text-caption text-ink-500">
-              {t('customer.cart.expires', { date: `${formatDateTime(data.expiresAt, locale)}` })}
-            </p>
+            <p className="text-caption text-ink-500">{t('customer.cart.expires', { date: `${formatDateTime(data.expiresAt, locale)}` })}</p>
           ) : null}
         </aside>
       </div>
@@ -202,8 +196,7 @@ function GroupCard({ group }: { group: CartGroup }) {
               aria-checked={group.fulfilment === value}
               disabled={prefs.isPending}
               onClick={() =>
-                group.fulfilment !== value &&
-                prefs.mutate({ restaurantId, fulfilment: value, scheduledFor: null, note: group.note }, { onError: fail })
+                group.fulfilment !== value && prefs.mutate({ restaurantId, fulfilment: value, scheduledFor: null, note: group.note }, { onError: fail })
               }
               className={cn(
                 'h-8 rounded-full px-3 text-caption font-semibold focus-visible:outline-2 focus-visible:outline-brand-600',

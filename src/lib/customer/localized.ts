@@ -10,10 +10,7 @@ export function nameOf(locale: Locale, value: { nameDa?: string | null; nameEn?:
   return localized(locale, value.nameDa ?? '', value.nameEn);
 }
 
-export function descriptionOf(
-  locale: Locale,
-  value: { descriptionDa?: string | null; descriptionEn?: string | null },
-): string | null {
+export function descriptionOf(locale: Locale, value: { descriptionDa?: string | null; descriptionEn?: string | null }): string | null {
   const text = localized(locale, value.descriptionDa ?? '', value.descriptionEn);
   return text || null;
 }

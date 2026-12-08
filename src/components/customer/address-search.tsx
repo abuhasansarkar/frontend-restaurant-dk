@@ -150,19 +150,14 @@ export function AddressSearch({
                 aria-selected={i === active}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => void pick(s)}
-                className={cn(
-                  'flex cursor-pointer items-center gap-2 rounded-md px-3 py-2.5 text-body text-ink-900',
-                  i === active && 'bg-brand-50',
-                )}
+                className={cn('flex cursor-pointer items-center gap-2 rounded-md px-3 py-2.5 text-body text-ink-900', i === active && 'bg-brand-50')}
               >
                 <MapPin aria-hidden className="size-4 shrink-0 text-ink-500" />
                 {s.text}
               </li>
             ))}
             {!suggestions.isFetching && items.length === 0 ? (
-              <li className="px-3 py-2.5 text-caption text-ink-600">
-                {serviceDown ? t('customer.address.serviceDown') : t('customer.address.noResults')}
-              </li>
+              <li className="px-3 py-2.5 text-caption text-ink-600">{serviceDown ? t('customer.address.serviceDown') : t('customer.address.noResults')}</li>
             ) : null}
           </ul>
         ) : null}

@@ -96,60 +96,34 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   trailing?: ReactNode;
 }
 
-export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { className, size = 'md', leading, trailing, ...props },
-  ref,
-) {
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ className, size = 'md', leading, trailing, ...props }, ref) {
   const field = useFieldProps(props);
-  const input = (
-    <input
-      ref={ref}
-      className={cn(controlBase, controlHeight[size], leading && 'pl-10', trailing && 'pr-10', className)}
-      {...props}
-      {...field}
-    />
-  );
+  const input = <input ref={ref} className={cn(controlBase, controlHeight[size], leading && 'pl-10', trailing && 'pr-10', className)} {...props} {...field} />;
   if (!leading && !trailing) return input;
   return (
     <div className="relative">
-      {leading ? (
-        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ink-500 [&_svg]:size-5">
-          {leading}
-        </span>
-      ) : null}
+      {leading ? <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ink-500 [&_svg]:size-5">{leading}</span> : null}
       {input}
-      {trailing ? (
-        <span className="absolute inset-y-0 right-3 flex items-center text-ink-500 [&_svg]:size-5">{trailing}</span>
-      ) : null}
+      {trailing ? <span className="absolute inset-y-0 right-3 flex items-center text-ink-500 [&_svg]:size-5">{trailing}</span> : null}
     </div>
   );
 });
 
-export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(
-  function Textarea({ className, rows = 4, ...props }, ref) {
-    const field = useFieldProps(props);
-    return <textarea ref={ref} rows={rows} className={cn(controlBase, 'py-2.5', className)} {...props} {...field} />;
-  },
-);
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, rows = 4, ...props }, ref) {
+  const field = useFieldProps(props);
+  return <textarea ref={ref} rows={rows} className={cn(controlBase, 'py-2.5', className)} {...props} {...field} />;
+});
 
 export interface NativeSelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
   size?: keyof typeof controlHeight;
 }
 
 /** Native select: best on mobile and fully accessible; use for short option lists. */
-export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(function NativeSelect(
-  { className, size = 'md', children, ...props },
-  ref,
-) {
+export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(function NativeSelect({ className, size = 'md', children, ...props }, ref) {
   const field = useFieldProps(props);
   return (
     <div className="relative">
-      <select
-        ref={ref}
-        className={cn(controlBase, controlHeight[size], 'appearance-none pr-10', className)}
-        {...props}
-        {...field}
-      >
+      <select ref={ref} className={cn(controlBase, controlHeight[size], 'appearance-none pr-10', className)} {...props} {...field}>
         {children}
       </select>
       <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-ink-500" />

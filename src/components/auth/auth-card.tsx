@@ -20,11 +20,7 @@ export function AuthCard({
   return (
     <div className={cn('w-full max-w-md', className)}>
       <div className="rounded-xl border border-border-subtle bg-surface p-6 shadow-e2 sm:p-8">
-        {icon ? (
-          <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-brand-100 text-brand-800 [&_svg]:size-6">
-            {icon}
-          </span>
-        ) : null}
+        {icon ? <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-brand-100 text-brand-800 [&_svg]:size-6">{icon}</span> : null}
         <h1 className="text-h2 font-bold text-ink-900">{title}</h1>
         {subtitle ? <p className="mt-1 text-body text-ink-600">{subtitle}</p> : null}
         {children ? <div className="mt-6">{children}</div> : null}

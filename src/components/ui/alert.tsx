@@ -21,10 +21,7 @@ export interface AlertProps {
 export function Alert({ tone = 'info', title, children, action, className }: AlertProps) {
   const { classes, icon: Icon } = tones[tone];
   return (
-    <div
-      role={tone === 'danger' ? 'alert' : 'status'}
-      className={cn('flex items-start gap-3 rounded-md border p-4', classes, className)}
-    >
+    <div role={tone === 'danger' ? 'alert' : 'status'} className={cn('flex items-start gap-3 rounded-md border p-4', classes, className)}>
       <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
       <div className="min-w-0 flex-1 text-body">
         {title ? <p className="font-semibold">{title}</p> : null}

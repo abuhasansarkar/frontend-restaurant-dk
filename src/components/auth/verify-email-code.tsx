@@ -92,9 +92,7 @@ export function VerifyEmailCode({ email, next }: { email: string; next?: string 
           {t('auth.verify.submit')}
         </Button>
         <Button type="button" variant="link" disabled={resendTimer.active} onClick={resend} className="self-center">
-          {resendTimer.active
-            ? t('auth.verify.resendIn', { time: formatCountdown(resendTimer.left) })
-            : t('auth.verify.resend')}
+          {resendTimer.active ? t('auth.verify.resendIn', { time: formatCountdown(resendTimer.left) }) : t('auth.verify.resend')}
         </Button>
         <Link href={href('/login')} className="self-center text-caption text-ink-600 hover:underline">
           {t('auth.reset.back')}

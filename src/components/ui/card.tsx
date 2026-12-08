@@ -4,12 +4,7 @@ import { cn } from '@/lib/cn';
 
 /** Card (02 §2.5): white surface, radius-lg, subtle border, e1 shadow. */
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn('rounded-lg border border-border-subtle bg-surface shadow-e1', className)}
-      {...props}
-    />
-  );
+  return <div className={cn('rounded-lg border border-border-subtle bg-surface shadow-e1', className)} {...props} />;
 }
 
 export function CardHeader({
@@ -41,12 +36,7 @@ export function CardBody({ className, ...props }: HTMLAttributes<HTMLDivElement>
 }
 
 export function CardFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn('flex items-center justify-end gap-2 border-t border-border-subtle px-5 py-4', className)}
-      {...props}
-    />
-  );
+  return <div className={cn('flex items-center justify-end gap-2 border-t border-border-subtle px-5 py-4', className)} {...props} />;
 }
 
 export interface StatCardProps {
@@ -65,22 +55,13 @@ export function StatCard({ label, value, icon, delta, comparison, className }: S
   const Trend = delta?.direction === 'down' ? TrendingDown : TrendingUp;
   return (
     <Card className={cn('flex items-start gap-4 p-5', className)}>
-      {icon ? (
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-800 [&_svg]:size-6">
-          {icon}
-        </span>
-      ) : null}
+      {icon ? <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-800 [&_svg]:size-6">{icon}</span> : null}
       <div className="min-w-0">
         <p className="text-caption text-ink-600">{label}</p>
         <p className="tnum mt-1 text-h2 font-bold text-ink-900">{value}</p>
         {delta ? (
           <p className="mt-1 flex flex-wrap items-center gap-1 text-caption">
-            <span
-              className={cn(
-                'inline-flex items-center gap-0.5 font-semibold',
-                delta.positive ? 'text-success-ink' : 'text-danger-ink',
-              )}
-            >
+            <span className={cn('inline-flex items-center gap-0.5 font-semibold', delta.positive ? 'text-success-ink' : 'text-danger-ink')}>
               <Trend aria-hidden className="size-4" />
               {delta.direction === 'down' ? '−' : '+'}
               {delta.text}

@@ -92,12 +92,8 @@ export function OrderView() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-h1 font-bold text-ink-900">
-          {firstName ? t('customer.order.thanks', { name: firstName }) : t('customer.order.thanksAnon')}
-        </h1>
-        <p className="text-body text-ink-600">
-          {t('customer.order.meta', { date: formatDateTime(c.createdAt, locale), count: c.orders.length })}
-        </p>
+        <h1 className="text-h1 font-bold text-ink-900">{firstName ? t('customer.order.thanks', { name: firstName }) : t('customer.order.thanksAnon')}</h1>
+        <p className="text-body text-ink-600">{t('customer.order.meta', { date: formatDateTime(c.createdAt, locale), count: c.orders.length })}</p>
         {active ? (
           <p className="inline-flex items-center gap-1.5 text-caption font-semibold text-success-ink">
             <Radio aria-hidden className="size-4" />
@@ -137,7 +133,9 @@ function Stepper({ order }: { order: CheckoutOrder }) {
         const now = i === current && !done;
         return (
           <li key={step} aria-current={now ? 'step' : undefined} className="flex flex-col gap-1.5">
-            <span className={cn('h-1.5 rounded-full', i <= current ? 'bg-brand-600' : 'bg-surface-sunken', now && 'animate-pulse motion-reduce:animate-none')} />
+            <span
+              className={cn('h-1.5 rounded-full', i <= current ? 'bg-brand-600' : 'bg-surface-sunken', now && 'animate-pulse motion-reduce:animate-none')}
+            />
             <span className={cn('flex items-center gap-1 text-[0.75rem] leading-tight', i <= current ? 'font-semibold text-ink-900' : 'text-ink-500')}>
               {done ? <Check aria-hidden className="size-3.5 shrink-0" /> : null}
               {t(`customer.order.step.${step}`)}
@@ -258,9 +256,7 @@ export function OrderCard({
                 {item.qty} × {nameOf(locale, item)}
                 {item.variant || item.options.length ? (
                   <span className="block text-caption text-ink-600">
-                    {[item.variant ? nameOf(locale, item.variant) : null, ...item.options.map((op) => nameOf(locale, op))]
-                      .filter(Boolean)
-                      .join(', ')}
+                    {[item.variant ? nameOf(locale, item.variant) : null, ...item.options.map((op) => nameOf(locale, op))].filter(Boolean).join(', ')}
                   </span>
                 ) : null}
               </span>

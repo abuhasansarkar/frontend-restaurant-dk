@@ -49,9 +49,7 @@ export function OrderHistory() {
                 className="flex items-center gap-4 rounded-lg border border-border-subtle bg-surface p-4 shadow-e1 transition-shadow hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
               >
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
-                  <p className="text-caption text-ink-600">
-                    {t('customer.order.meta', { date: formatDateTime(c.createdAt, locale), count: c.orders.length })}
-                  </p>
+                  <p className="text-caption text-ink-600">{t('customer.order.meta', { date: formatDateTime(c.createdAt, locale), count: c.orders.length })}</p>
                   <ul className="flex flex-col gap-1.5">
                     {c.orders.map((o) => (
                       <li key={o.id} className="flex flex-wrap items-center gap-2">

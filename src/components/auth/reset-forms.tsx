@@ -39,9 +39,7 @@ export function ResetRequestForm() {
   );
 
   if (sentTo) {
-    return (
-      <AuthCard icon={<MailCheck />} title={t('auth.verify.checkEmailTitle')} subtitle={t('auth.reset.sent', { email: sentTo })} footer={back} />
-    );
+    return <AuthCard icon={<MailCheck />} title={t('auth.verify.checkEmailTitle')} subtitle={t('auth.reset.sent', { email: sentTo })} footer={back} />;
   }
 
   return (
@@ -62,9 +60,7 @@ export function ResetRequestForm() {
           }
         })}
       >
-        <FormError
-          message={countdown.active ? t('auth.errors.rateLimited', { time: formatCountdown(countdown.left) }) : error}
-        />
+        <FormError message={countdown.active ? t('auth.errors.rateLimited', { time: formatCountdown(countdown.left) }) : error} />
         <Field label={t('auth.email')} error={form.formState.errors.email?.message}>
           <Input type="email" autoComplete="email" inputMode="email" size="lg" {...form.register('email')} />
         </Field>

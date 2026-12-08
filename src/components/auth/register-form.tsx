@@ -78,9 +78,7 @@ export function RegisterForm() {
       }
     >
       <form method="post" onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
-        <FormError
-          message={countdown.active ? t('auth.errors.rateLimited', { time: formatCountdown(countdown.left) }) : formError}
-        />
+        <FormError message={countdown.active ? t('auth.errors.rateLimited', { time: formatCountdown(countdown.left) }) : formError} />
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label={t('auth.firstName')} error={errors.firstName?.message} required>
             <Input autoComplete="given-name" size="lg" {...form.register('firstName')} />

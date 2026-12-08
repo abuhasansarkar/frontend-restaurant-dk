@@ -21,10 +21,7 @@ export async function AuthLayout({
   return (
     <div className={cn('flex min-h-dvh flex-col', dark ? 'bg-kds-bg text-kds-text' : 'bg-canvas')}>
       <header className="mx-auto flex h-16 w-full items-center gap-2 px-4 md:px-6">
-        <Link
-          href={localizePath(locale, '/')}
-          className="flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-brand-600"
-        >
+        <Link href={localizePath(locale, '/')} className="flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-brand-600">
           <span aria-hidden className="flex size-9 items-center justify-center rounded-lg bg-brand-500 font-bold text-white">
             {t('brand.name').charAt(0)}
           </span>

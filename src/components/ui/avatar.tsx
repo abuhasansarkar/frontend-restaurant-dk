@@ -11,17 +11,7 @@ function initials(name: string): string {
 }
 
 /** Avatar with image or initials fallback (02 §2.9). Decorative when next to the name. */
-export function Avatar({
-  name,
-  src,
-  size = 'md',
-  className,
-}: {
-  name: string;
-  src?: string | null;
-  size?: keyof typeof sizes;
-  className?: string;
-}) {
+export function Avatar({ name, src, size = 'md', className }: { name: string; src?: string | null; size?: keyof typeof sizes; className?: string }) {
   return (
     <span
       className={cn(

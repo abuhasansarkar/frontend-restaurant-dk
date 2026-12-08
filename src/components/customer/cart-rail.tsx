@@ -24,19 +24,14 @@ export function CartLines({ group, compact }: { group: CartGroup; compact?: bool
     <ul className="flex flex-col divide-y divide-border-subtle">
       {group.lines.map((line) => {
         const name = nameOf(locale, line);
-        const details = [
-          line.variant ? nameOf(locale, line.variant) : null,
-          ...line.options.map((o) => nameOf(locale, o)),
-        ].filter(Boolean);
+        const details = [line.variant ? nameOf(locale, line.variant) : null, ...line.options.map((o) => nameOf(locale, o))].filter(Boolean);
         return (
           <li key={line.id} className="flex gap-3 py-3">
             <div className="min-w-0 flex-1">
               <p className="text-body font-semibold text-ink-900">
                 {name}
                 {!line.available ? (
-                  <span className="ml-2 rounded bg-danger-tint px-1.5 py-0.5 text-caption font-semibold text-danger-ink">
-                    {t('customer.cart.unavailable')}
-                  </span>
+                  <span className="ml-2 rounded bg-danger-tint px-1.5 py-0.5 text-caption font-semibold text-danger-ink">{t('customer.cart.unavailable')}</span>
                 ) : null}
               </p>
               {details.length ? <p className="text-caption text-ink-600">{details.join(', ')}</p> : null}
@@ -51,9 +46,7 @@ export function CartLines({ group, compact }: { group: CartGroup; compact?: bool
                 onRemove={() => remove.mutate(line.id, { onError: fail })}
               />
             </div>
-            <p className={`tnum shrink-0 font-semibold text-ink-900 ${compact ? 'text-caption' : 'text-body'}`}>
-              {formatMoney(line.lineTotalOre, locale)}
-            </p>
+            <p className={`tnum shrink-0 font-semibold text-ink-900 ${compact ? 'text-caption' : 'text-body'}`}>{formatMoney(line.lineTotalOre, locale)}</p>
           </li>
         );
       })}
@@ -71,7 +64,10 @@ export function CartRail({ restaurantId }: { restaurantId: string }) {
   const count = cartItemCount(cart.data);
 
   return (
-    <aside aria-labelledby="rail-title" className="sticky top-20 flex max-h-[calc(100dvh-6rem)] flex-col rounded-lg border border-border-subtle bg-surface shadow-e1">
+    <aside
+      aria-labelledby="rail-title"
+      className="sticky top-20 flex max-h-[calc(100dvh-6rem)] flex-col rounded-lg border border-border-subtle bg-surface shadow-e1"
+    >
       <h2 id="rail-title" className="border-b border-border-subtle px-4 py-3 text-h3 font-bold text-ink-900">
         {t('customer.restaurant.yourOrder')}
       </h2>

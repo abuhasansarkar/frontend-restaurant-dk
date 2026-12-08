@@ -55,7 +55,11 @@ export function FavouritesView() {
                       {formatRating(f.rating.average, locale)} ({f.rating.count})
                     </span>
                   ) : null}
-                  {f.status !== 'live' ? <Badge tone="neutral" size="sm">{t('customer.favourites.notLive')}</Badge> : null}
+                  {f.status !== 'live' ? (
+                    <Badge tone="neutral" size="sm">
+                      {t('customer.favourites.notLive')}
+                    </Badge>
+                  ) : null}
                 </p>
               </div>
               <FavouriteButton restaurantId={f.restaurantId} name={f.name} />

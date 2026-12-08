@@ -14,25 +14,8 @@ import { FormError } from '@/components/auth/form-error';
 import type { Schemas } from '@/lib/api/client';
 import { isApiError } from '@/lib/api/errors';
 import { useSession, useSetSession } from '@/lib/auth/session';
-import {
-  CART_KEY,
-  sameAddress,
-  useCart,
-  useSetCartAddress,
-  useSetPrefs,
-  useSyncCartAddress,
-  type CartGroup,
-} from '@/lib/customer/cart';
-import {
-  guestPhone,
-  placeCheckout,
-  useQuote,
-  useSlots,
-  type PaymentMethod,
-  type PlaceBody,
-  type QuoteBody,
-  type QuoteGroup,
-} from '@/lib/customer/checkout';
+import { CART_KEY, sameAddress, useCart, useSetCartAddress, useSetPrefs, useSyncCartAddress, type CartGroup } from '@/lib/customer/cart';
+import { guestPhone, placeCheckout, useQuote, useSlots, type PaymentMethod, type PlaceBody, type QuoteBody, type QuoteGroup } from '@/lib/customer/checkout';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { useLocationState } from '@/lib/customer/location';
 import { cn } from '@/lib/cn';
@@ -244,8 +227,7 @@ export function CheckoutView() {
           <Section id="contact-title" title={t('customer.checkout.contact')}>
             {!user ? (
               <p className="text-body text-ink-800">
-                {t('customer.checkout.guest')}{' '}
-                {t('customer.checkout.signInHint')}{' '}
+                {t('customer.checkout.guest')} {t('customer.checkout.signInHint')}{' '}
                 <Link href={href(`/login?next=${encodeURIComponent('/checkout')}`)} className="font-semibold text-brand-800 hover:underline">
                   {t('customer.checkout.signIn')}
                 </Link>
@@ -285,7 +267,10 @@ export function CheckoutView() {
           ))}
         </div>
 
-        <aside aria-labelledby="summary-title" className="flex flex-col gap-4 rounded-lg border border-border-subtle bg-surface p-5 shadow-e1 lg:sticky lg:top-20">
+        <aside
+          aria-labelledby="summary-title"
+          className="flex flex-col gap-4 rounded-lg border border-border-subtle bg-surface p-5 shadow-e1 lg:sticky lg:top-20"
+        >
           <h2 id="summary-title" className="text-h3 font-bold text-ink-900">
             {t('customer.checkout.summary')}
           </h2>
@@ -426,10 +411,7 @@ function GroupSection({
       {issues.length ? (
         <ul className="flex flex-col gap-1">
           {issues.map((issue, i) => (
-            <li
-              key={`${issue.code}-${i}`}
-              className={cn('flex items-start gap-2 text-caption', issue.blocking ? 'text-danger-ink' : 'text-warning-ink')}
-            >
+            <li key={`${issue.code}-${i}`} className={cn('flex items-start gap-2 text-caption', issue.blocking ? 'text-danger-ink' : 'text-warning-ink')}>
               <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
               {issueText(issue)}
             </li>
@@ -479,13 +461,7 @@ function GroupSection({
               : t('customer.checkout.asap')}
           </label>
           <label className={choiceClass(scheduling)}>
-            <input
-              type="radio"
-              name={`time-${id}`}
-              className="size-5 accent-brand-700"
-              checked={scheduling}
-              onChange={() => setScheduling(true)}
-            />
+            <input type="radio" name={`time-${id}`} className="size-5 accent-brand-700" checked={scheduling} onChange={() => setScheduling(true)} />
             {t('customer.checkout.scheduled')}
           </label>
         </div>

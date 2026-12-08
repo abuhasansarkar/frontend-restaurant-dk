@@ -17,11 +17,7 @@ const KNOWN = [
  * User-facing copy for an error from a customer endpoint. `extra` maps codes specific to one
  * screen (e.g. checkout) to their own message keys; anything unknown falls back to a generic line.
  */
-export function customerErrorMessage(
-  t: Translate,
-  error: unknown,
-  extra: Partial<Record<string, MessageKey>> = {},
-): string {
+export function customerErrorMessage(t: Translate, error: unknown, extra: Partial<Record<string, MessageKey>> = {}): string {
   if (typeof navigator !== 'undefined' && !navigator.onLine) return t('auth.errors.offline');
   if (!isApiError(error)) return t('auth.errors.generic');
   const values = error.problem as unknown as Record<string, unknown>;

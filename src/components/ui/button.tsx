@@ -31,9 +31,7 @@ export const buttonVariants = cva(
   },
 );
 
-export interface ButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   /** Render the child element (e.g. a Link) with button styling. */
   asChild?: boolean;
   /** Shows a spinner, keeps the width and blocks clicks. */
@@ -53,14 +51,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     );
   }
   return (
-    <button
-      ref={ref}
-      type={type ?? 'button'}
-      className={classes}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
-      {...props}
-    >
+    <button ref={ref} type={type ?? 'button'} className={classes} disabled={disabled || loading} aria-busy={loading || undefined} {...props}>
       {loading ? <Spinner className="size-4" /> : null}
       {children}
     </button>
@@ -80,14 +71,6 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
   ref,
 ) {
   return (
-    <Button
-      ref={ref}
-      aria-label={label}
-      title={label}
-      variant={variant}
-      size={size}
-      className={cn(iconSizes[size ?? 'md'], 'px-0', className)}
-      {...props}
-    />
+    <Button ref={ref} aria-label={label} title={label} variant={variant} size={size} className={cn(iconSizes[size ?? 'md'], 'px-0', className)} {...props} />
   );
 });

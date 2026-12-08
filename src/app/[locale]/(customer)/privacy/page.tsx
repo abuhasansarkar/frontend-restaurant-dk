@@ -10,7 +10,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** C18 — privacy. */
 export default async function Page() {
-  return (
-    <LegalPage doc={LEGAL['privacy'][await getLocale()]}></LegalPage>
-  );
+  return <LegalPage doc={LEGAL['privacy'][await getLocale()]}></LegalPage>;
 }
