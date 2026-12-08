@@ -1,6 +1,6 @@
 'use client';
 
-import { useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { CircleAlert, Inbox, Lock, WifiOff } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useT } from '@/i18n/client';
@@ -57,6 +57,39 @@ export function ErrorState({
   className?: string;
 }) {
   const t = useT();
+  const online = useOnline();
+  // No server answer (offline, or the request never got through): say so, and try again shortly
+  // after the connection is back. The short delay lets the network settle after the `online` event.
+  const offline = !isApiError(error) && (!online || error instanceof TypeError);
+  // Callers pass a new `onRetry` on every render; keep the latest without restarting the timers.
+  const retryRef = useRef(onRetry);
+  useEffect(() => {
+    retryRef.current = onRetry;
+  });
+  useEffect(() => {
+    if (!offline || !online || !retryRef.current) return;
+    // Back online (or online but the server was unreachable): retry shortly, then now and then.
+    const retry = () => retryRef.current?.();
+    const soon = setTimeout(retry, 1500);
+    const poll = setInterval(retry, 15_000);
+    return () => {
+      clearTimeout(soon);
+      clearInterval(poll);
+    };
+  }, [offline, online]);
+  if (offline) {
+    return (
+      <StateLayout
+        role="status"
+        icon={<WifiOff />}
+        title={t('system.offlineTitle')}
+        body={t('system.offlineBody')}
+        action={onRetry ? <Button onClick={onRetry}>{t('common.retry')}</Button> : undefined}
+        variant={variant}
+        className={className}
+      />
+    );
+  }
   const ref = isApiError(error)
     ? error.requestId
     : error && typeof error === 'object' && 'digest' in error

@@ -125,9 +125,13 @@ test.describe('service worker', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await context.setOffline(true);
       await page.reload();
-      await expect(page.getByText('Chauffør').first()).toBeVisible();
-      await expect(page.getByRole('heading', { level: 1, name: 'Du er offline' })).toHaveCount(0);
+      // The cached driver page (not the generic offline page) opens and says it is waiting for a connection…
+      await expect(page).toHaveURL(/\/delivery$/);
+      await expect(page.getByRole('heading', { level: 1, name: 'Du er offline' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Prøv igen' })).toBeVisible();
+      // …and loads by itself when the connection is back.
       await context.setOffline(false);
+      await expect(page.getByRole('link', { name: 'Opgaver' })).toBeVisible();
     });
   });
 });
