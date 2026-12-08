@@ -11,7 +11,6 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Field, NativeSelect } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/ui/states';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toast';
 import { PageHeader } from '@/components/shell/page-header';
 import { useMerchant } from '@/components/shell/merchant-area';
@@ -21,6 +20,7 @@ import { merchantErrorMessage } from '@/lib/merchant/errors';
 import { reportDay } from '@/lib/merchant/orders';
 import { addDays, downloadFile, type PaymentsSummary, type Statement, type StatementList } from '@/lib/merchant/reports';
 import { useHref, useLocale, useT } from '@/i18n/client';
+import { LinkTabs, type LinkTab } from './link-tabs';
 
 const card = 'rounded-lg border border-border-subtle bg-surface p-5 shadow-e1';
 const path = (rid: string) => ({ path: { restaurantId: rid } });
@@ -50,31 +50,40 @@ const monthRange = (month: string, today: string) => {
 const monthName = (month: string, locale: 'da' | 'en') =>
   new Intl.DateTimeFormat(locale === 'da' ? 'da-DK' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${month}-15T12:00:00Z`));
 
-/** `/merchant/[rid]/payments` (M17): money in, fees (0 % commission) and monthly statements. */
-export function PaymentsPage() {
+const PAYMENT_PAGES: readonly LinkTab[] = [
+  { slug: '', label: 'merchant.payments.overview', permission: 'report.read' },
+  { slug: '/statements', label: 'merchant.payments.statements', permission: 'report.export' },
+  { slug: '/terminal', label: 'merchant.terminal.tab', permission: 'terminal.reconcile' },
+  { slug: '/refunds', label: 'merchant.refunds.tab', permission: 'report.read' },
+];
+
+/** Header and tabs shared by the payments pages (M17, P06, P07). */
+export function PaymentsFrame({ children }: { children: React.ReactNode }) {
   const t = useT();
-  const { can } = useMerchant();
-  const statements = can('report.export');
   return (
     <div className="flex flex-col gap-6">
       <PageHeader className="mb-0" title={t('merchant.payments.title')} description={t('merchant.payments.intro')} />
-      {statements ? (
-        <Tabs defaultValue="overview" className="flex flex-col gap-6">
-          <TabsList aria-label={t('merchant.payments.title')}>
-            <TabsTrigger value="overview">{t('merchant.payments.overview')}</TabsTrigger>
-            <TabsTrigger value="statements">{t('merchant.payments.statements')}</TabsTrigger>
-          </TabsList>
-          <TabsContent value="overview">
-            <Overview />
-          </TabsContent>
-          <TabsContent value="statements">
-            <Statements />
-          </TabsContent>
-        </Tabs>
-      ) : (
-        <Overview />
-      )}
+      <LinkTabs root="/payments" pages={PAYMENT_PAGES} label={t('merchant.payments.title')} />
+      {children}
     </div>
+  );
+}
+
+/** `/merchant/[rid]/payments` (M17): money in and fees (0 % commission). */
+export function PaymentsPage() {
+  return (
+    <PaymentsFrame>
+      <Overview />
+    </PaymentsFrame>
+  );
+}
+
+/** `/merchant/[rid]/payments/statements` (M17): monthly statements (owner). */
+export function StatementsPage() {
+  return (
+    <PaymentsFrame>
+      <Statements />
+    </PaymentsFrame>
   );
 }
 

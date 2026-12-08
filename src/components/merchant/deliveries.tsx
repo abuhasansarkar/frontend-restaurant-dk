@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Bike, Phone, TriangleAlert, Users } from 'lucide-react';
@@ -49,48 +48,23 @@ import { presetRange, useReport, type DriversReport, type PeriodPreset } from '@
 import { translateDynamic } from '@/i18n/translate';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { AssignSheet } from './order-actions';
+import { LinkTabs, type LinkTab } from './link-tabs';
 import { FulfilmentTag, PaymentTag } from './order-ticket';
 
 const card = 'rounded-lg border border-border-subtle bg-surface p-5 shadow-e1';
 
 // ---- Sub-navigation ------------------------------------------------------------------------------
 
-const DELIVERY_PAGES = [
+const DELIVERY_PAGES: readonly LinkTab[] = [
   { slug: '', label: 'merchant.delivery.tabs.dispatch', permission: 'delivery.manage' },
   { slug: '/drivers', label: 'merchant.delivery.tabs.drivers', permission: 'delivery.manage' },
   { slug: '/cash', label: 'merchant.delivery.tabs.cash', permission: 'cash.reconcile' },
-] as const;
+];
 
 /** Tabs between D08, D09 and D10, under the page header. */
 export function DeliveryTabs() {
   const t = useT();
-  const href = useHref();
-  const pathname = usePathname();
-  const { rid, can } = useMerchant();
-  const root = `/merchant/${rid}/deliveries`;
-  return (
-    <nav aria-label={t('nav.deliveries')} className="-mx-1 overflow-x-auto border-b border-border-subtle [scrollbar-width:none]">
-      <ul className="flex min-w-max gap-1 px-1">
-        {DELIVERY_PAGES.filter((p) => can(p.permission)).map((p) => {
-          const current = p.slug ? pathname.endsWith(`/deliveries${p.slug}`) : pathname.endsWith('/deliveries');
-          return (
-            <li key={p.slug}>
-              <Link
-                href={href(root + p.slug)}
-                aria-current={current ? 'page' : undefined}
-                className={cn(
-                  '-mb-px inline-flex min-h-11 items-center border-b-2 px-3 text-body font-semibold focus-visible:outline-2 focus-visible:outline-brand-600',
-                  current ? 'border-brand-700 text-ink-900' : 'border-transparent text-ink-600 hover:text-ink-900',
-                )}
-              >
-                {t(p.label)}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
+  return <LinkTabs root="/deliveries" pages={DELIVERY_PAGES} label={t('nav.deliveries')} />;
 }
 
 /** Cash each driver holds right now: Σ expected cash of their open shift (D08/D09). */

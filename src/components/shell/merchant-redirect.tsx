@@ -11,15 +11,18 @@ function Go({ session }: { session: Session }) {
   const href = useHref();
   const first = staffRestaurants(session).find((r) => canUseMerchant(r.roles));
   useEffect(() => {
-    if (first) router.replace(href(`/merchant/${first.id}`));
+    router.replace(href(first ? `/merchant/${first.id}` : '/merchant/apply'));
   }, [first, router, href]);
   return <FullPageLoading />;
 }
 
-/** `/merchant` (e.g. the "application approved" email) → the first restaurant the user can manage. */
+/**
+ * `/merchant` (e.g. the "application approved" email) → the first restaurant the user can manage,
+ * or for an owner without one, the application status where the first restaurant is created.
+ */
 export function MerchantRedirect() {
   return (
-    <RequireSession loginPath="/login" allow={(s) => staffRestaurants(s).some((r) => canUseMerchant(r.roles))}>
+    <RequireSession loginPath="/login" allow={(s) => staffRestaurants(s).some((r) => canUseMerchant(r.roles)) || s.memberships.some((m) => m.isOwner)}>
       {(session) => <Go session={session} />}
     </RequireSession>
   );

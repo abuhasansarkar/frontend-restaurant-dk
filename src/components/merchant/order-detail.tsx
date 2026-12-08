@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { StatusChip } from '@/components/ui/status-chip';
 import { PageHeader } from '@/components/shell/page-header';
+import { usePrintOrder } from './print';
 import { useMerchant } from '@/components/shell/merchant-area';
 import { isApiError } from '@/lib/api/errors';
 import { nameOf } from '@/lib/customer/localized';
@@ -44,6 +45,7 @@ export function OrderDetail() {
   const order = useMerchantOrder(rid, orderId);
   const restaurant = useMerchantRestaurant(rid);
   useRestaurantRoom(rid);
+  const print = usePrintOrder();
 
   if (order.isPending) return <Skeleton className="h-96 rounded-lg" />;
   if (order.isError) {
@@ -77,10 +79,16 @@ export function OrderDetail() {
           </span>
         }
         actions={
-          <Button variant="outline" onClick={() => window.print()}>
-            <Printer aria-hidden />
-            {t('merchant.order.print')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => print(o.id, 'kitchen')}>
+              <Printer aria-hidden />
+              {t('merchant.print.kitchen')}
+            </Button>
+            <Button variant="outline" onClick={() => print(o.id, 'slip')}>
+              <Printer aria-hidden />
+              {t('merchant.print.slip')}
+            </Button>
+          </div>
         }
       />
 

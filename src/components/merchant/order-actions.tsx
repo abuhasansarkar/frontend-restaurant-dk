@@ -7,6 +7,7 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, Sheet, SheetContent } from '@/components/ui/dialog';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Field, Input, NativeSelect, Textarea } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
@@ -30,7 +31,9 @@ import {
   type OrderAction,
   type RejectReason,
 } from '@/lib/merchant/orders';
+import { autoPrintOn } from '@/lib/merchant/device-settings';
 import { useLocale, useT } from '@/i18n/client';
+import { usePrintOrder } from './print';
 
 export const PREP_CHOICES = [10, 15, 20, 25, 30, 45, 60];
 
@@ -58,6 +61,7 @@ export function OrderActions({
   const queryClient = useQueryClient();
   const [dialog, setDialog] = useState<DialogKind>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const print = usePrintOrder();
   const big = layout === 'ticket' ? 'lg' : 'md';
   const isDelivery = o.fulfilment === 'delivery';
   const assignment = o.delivery && !['failed', 'unassigned', 'delivered'].includes(o.delivery.status) ? o.delivery : null;
@@ -71,6 +75,7 @@ export function OrderActions({
     try {
       await runOrderAction(rid, o, action);
       toast.success({ title: success });
+      if (action.kind === 'accept' && autoPrintOn()) print(o.id, 'kitchen', true);
       setDialog(null);
       onDone?.();
       return true;
@@ -288,6 +293,7 @@ export function OrderActions({
       <RefundDialog
         open={dialog === 'refund'}
         onClose={() => setDialog(null)}
+        order={o}
         max={refundable}
         busy={busy === 'refund'}
         onConfirm={(amountOre, reason) => run({ kind: 'refund', amountOre, reason }, t('merchant.refund.done', { amount: formatMoney(amountOre, locale) }))}
@@ -589,47 +595,84 @@ export function AssignSheet({
   );
 }
 
+const REFUND_REASONS = ['wrong_item', 'missing_item', 'quality', 'late', 'other'] as const;
+const REFUND_TEXT_MAX = 300;
+
+/**
+ * P07: full or partial refund, recorded here and paid back by the restaurant outside the platform.
+ * The API takes an amount and a reason text: the item checklist only fills the amount, and the
+ * method (cash/terminal) and the note are written into the reason.
+ */
 function RefundDialog({
   open,
   onClose,
+  order,
   max,
   busy,
   onConfirm,
 }: {
   open: boolean;
   onClose: () => void;
+  order: MerchantOrder;
   max: number;
   busy: boolean;
   onConfirm: (amountOre: number, reason: string) => void;
 }) {
   const t = useT();
   const locale = useLocale();
+  const [whole, setWhole] = useState(true);
   const [amount, setAmount] = useState('');
-  const [reason, setReason] = useState('');
+  const [lines, setLines] = useState<string[]>([]);
+  const [reason, setReason] = useState<(typeof REFUND_REASONS)[number] | ''>('');
+  const [note, setNote] = useState('');
+  const [method, setMethod] = useState<'cash' | 'terminal'>('cash');
   const [error, setError] = useState<string | null>(null);
+  const paid = order.payment?.amountPaidOre ?? 0;
+  const refunded = order.payment?.amountRefundedOre ?? 0;
+
+  function reset() {
+    setWhole(true);
+    setAmount('');
+    setLines([]);
+    setReason('');
+    setNote('');
+    setMethod('cash');
+    setError(null);
+  }
+
+  function toggleLine(id: string, on: boolean) {
+    const next = on ? [...lines, id] : lines.filter((x) => x !== id);
+    setLines(next);
+    const sum = order.items.filter((i) => next.includes(i.id)).reduce((n, i) => n + i.lineTotalOre, 0);
+    setWhole(false);
+    setAmount(sum ? kroner(Math.min(sum, max)) : '');
+  }
+
   function submit() {
-    const ore = parseKroner(amount);
+    const ore = whole ? max : parseKroner(amount);
     if (!ore || ore <= 0) return setError(t('merchant.pay.amountInvalid'));
     if (ore > max) return setError(t('merchant.refund.tooMuch', { amount: formatMoney(max, locale) }));
-    if (!reason.trim()) return setError(t('merchant.reason.required'));
+    if (!reason) return setError(t('merchant.reason.required'));
+    if (reason === 'other' && note.trim().length < 3) return setError(t('merchant.refund.noteRequired'));
+    const text = [t(`merchant.refund.reasons.${reason}`), note.trim()].filter(Boolean).join(': ') + ` (${t(`merchant.refund.methods.${method}`)})`;
+    if (text.length > REFUND_TEXT_MAX) return setError(t('merchant.refund.tooLong'));
     setError(null);
-    onConfirm(ore, reason.trim());
+    onConfirm(ore, text);
   }
+
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
         if (!next) {
-          setAmount('');
-          setReason('');
-          setError(null);
+          reset();
           onClose();
         }
       }}
     >
       <DialogContent
-        size="sm"
-        title={t('merchant.refund.title')}
+        size="md"
+        title={t('merchant.refund.titleFor', { number: order.orderNumber })}
         footer={
           <>
             <DialogClose asChild>
@@ -642,21 +685,79 @@ function RefundDialog({
         }
       >
         <div className="flex flex-col gap-4">
-          <p className="text-body text-ink-800">{t('merchant.refund.body', { amount: formatMoney(max, locale) })}</p>
+          <p className="tnum text-body text-ink-800">
+            {t('merchant.refund.summary', { paid: formatMoney(paid, locale), refunded: formatMoney(refunded, locale) })}
+          </p>
           <FormError message={error} />
-          <Field label={t('merchant.refund.amount')}>
-            <Input inputMode="decimal" value={amount} placeholder={kroner(max)} onChange={(e) => setAmount(e.target.value)} />
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1 font-semibold text-ink-900">{t('merchant.refund.amount')}</legend>
+            <label className="flex min-h-11 items-center gap-3">
+              <input type="radio" name="refund-amount" checked={whole} onChange={() => setWhole(true)} className="size-4 accent-brand-700" />
+              <span className="text-body text-ink-900">{t('merchant.refund.whole', { amount: formatMoney(max, locale) })}</span>
+            </label>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex min-h-11 items-center gap-3">
+                <input type="radio" name="refund-amount" checked={!whole} onChange={() => setWhole(false)} className="size-4 accent-brand-700" />
+                <span className="text-body text-ink-900">{t('merchant.refund.partial')}</span>
+              </label>
+              <div className="w-36">
+                <Input
+                  inputMode="decimal"
+                  aria-label={t('merchant.refund.partialAmount')}
+                  value={amount}
+                  trailing="kr."
+                  className="text-right"
+                  onFocus={() => setWhole(false)}
+                  onChange={(e) => {
+                    setWhole(false);
+                    setAmount(e.target.value);
+                  }}
+                />
+              </div>
+            </div>
+          </fieldset>
+          {order.items.length > 1 ? (
+            <details className="rounded-md border border-border-subtle px-3 py-2">
+              <summary className="cursor-pointer text-body font-semibold text-ink-900">{t('merchant.refund.pickItems')}</summary>
+              <div className="mt-2 flex flex-col gap-2">
+                {order.items.map((i) => (
+                  <Checkbox
+                    key={i.id}
+                    checked={lines.includes(i.id)}
+                    onCheckedChange={(v) => toggleLine(i.id, v === true)}
+                    label={`${i.qty} × ${(locale === 'en' && i.nameEn) || i.nameDa} · ${formatMoney(i.lineTotalOre, locale)}`}
+                  />
+                ))}
+              </div>
+            </details>
+          ) : null}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t('merchant.refund.reason')} required>
+              <NativeSelect value={reason} onChange={(e) => setReason(e.target.value as typeof reason)}>
+                <option value="">{t('merchant.refund.choose')}</option>
+                {REFUND_REASONS.map((r) => (
+                  <option key={r} value={r}>
+                    {t(`merchant.refund.reasons.${r}`)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
+            <fieldset>
+              <legend className="mb-1.5 text-body font-semibold text-ink-900">{t('merchant.refund.how')}</legend>
+              <div className="flex min-h-11 items-center gap-4">
+                {(['cash', 'terminal'] as const).map((m) => (
+                  <label key={m} className="flex items-center gap-2">
+                    <input type="radio" name="refund-method" checked={method === m} onChange={() => setMethod(m)} className="size-4 accent-brand-700" />
+                    <span className="text-body text-ink-900">{t(`merchant.refund.methods.${m}`)}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+          <Field label={t('merchant.refund.note')} required={reason === 'other'} optionalText={reason === 'other' ? undefined : t('common.optional')}>
+            <Textarea rows={2} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
-          <Field label={t('merchant.refund.reason')}>
-            <NativeSelect value={reason} onChange={(e) => setReason(e.target.value)}>
-              <option value="">{t('merchant.refund.choose')}</option>
-              {(['wrong_item', 'missing_item', 'quality', 'late', 'other'] as const).map((r) => (
-                <option key={r} value={t(`merchant.refund.reasons.${r}`)}>
-                  {t(`merchant.refund.reasons.${r}`)}
-                </option>
-              ))}
-            </NativeSelect>
-          </Field>
+          <Alert tone="info">{t('merchant.refund.offline')}</Alert>
         </div>
       </DialogContent>
     </Dialog>

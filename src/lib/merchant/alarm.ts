@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { readVolume, VOLUME_KEY } from './device-settings';
 
 // ---- A clock for countdowns (browser only; no current time during prerender) -------------------
 
@@ -56,7 +57,11 @@ export function useSoundSetting(): [boolean, (on: boolean) => void] {
 
 let audio: AudioContext | null = null;
 
+/** Peak gain at full volume; the M20 volume setting (0–100) scales it. */
+const MAX_GAIN = 0.5;
+
 function chime(ctx: AudioContext) {
+  const peak = Math.max(0.0002, (readVolume(window.localStorage.getItem(VOLUME_KEY)) / 100) * MAX_GAIN);
   const t0 = ctx.currentTime;
   [880, 1175, 880].forEach((freq, i) => {
     const osc = ctx.createOscillator();
@@ -65,7 +70,7 @@ function chime(ctx: AudioContext) {
     osc.frequency.value = freq;
     const start = t0 + i * 0.22;
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(0.35, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(peak, start + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.2);
     osc.connect(gain).connect(ctx.destination);
     osc.start(start);
@@ -127,4 +132,17 @@ export function useOrderAlarm(pending: number, titleText: string) {
   }, [pending]);
 
   return { soundOn, setSoundOn, blocked: blocked && soundOn && pending > 0, unlock };
+}
+
+/** Plays the new-order chime once (M20 "Test"); false when the browser refused to play sound. */
+export async function testChime(): Promise<boolean> {
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === 'suspended') await audio.resume();
+    if (audio.state === 'suspended') return false;
+    chime(audio);
+    return true;
+  } catch {
+    return false;
+  }
 }

@@ -59,8 +59,7 @@ export function authErrorView(t: Translate, error: unknown): AuthErrorView {
     }
   }
   if (error.status === 429) {
-    const retryAfter =
-      error.retryAfter ?? (typeof extra.retryAfterSeconds === 'number' ? extra.retryAfterSeconds : undefined);
+    const retryAfter = error.retryAfter ?? (typeof extra.retryAfterSeconds === 'number' ? extra.retryAfterSeconds : undefined);
     return { message: t('auth.errors.rateLimitedNoTime'), retryAfter };
   }
   return { message: t('auth.errors.generic') };

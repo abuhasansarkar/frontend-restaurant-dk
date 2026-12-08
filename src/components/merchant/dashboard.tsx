@@ -165,7 +165,17 @@ export function MerchantDashboard() {
         />
       ) : null}
       {restaurant.data?.status === 'draft' ? (
-        <Alert tone="info" title={t('merchant.dashboard.draftTitle')}>
+        <Alert
+          tone="info"
+          title={t('merchant.dashboard.draftTitle')}
+          action={
+            can('restaurant.write') ? (
+              <Button asChild size="sm">
+                <Link href={href(`/merchant/onboarding/${rid}`)}>{t('merchant.dashboard.toGoLive')}</Link>
+              </Button>
+            ) : undefined
+          }
+        >
           {t('merchant.dashboard.draftBody')}
         </Alert>
       ) : null}

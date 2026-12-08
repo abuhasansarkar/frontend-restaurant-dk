@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { Clock, MapPinned, Monitor, ShoppingBag, Store, type LucideIcon } from 'lucide-react';
+import { Bell, Building2, Clock, MapPinned, Monitor, ShoppingBag, Store, type LucideIcon } from 'lucide-react';
 import { PageHeader } from '@/components/shell/page-header';
 import { useMerchant } from '@/components/shell/merchant-area';
 import { cn } from '@/lib/cn';
@@ -25,6 +25,8 @@ export const SETTINGS_PAGES: SettingsPage[] = [
   { slug: 'delivery-zones', label: 'merchant.settings.zones', body: 'merchant.settings.zonesBody', icon: MapPinned, permission: 'restaurant.read' },
   { slug: 'pickup', label: 'merchant.settings.pickup', body: 'merchant.settings.pickupBody', icon: ShoppingBag, permission: 'restaurant.read' },
   { slug: 'devices', label: 'merchant.settings.devices', body: 'merchant.settings.devicesBody', icon: Monitor, permission: 'staff.read' },
+  { slug: 'business', label: 'merchant.settings.business', body: 'merchant.settings.businessBody', icon: Building2, permission: 'merchant.settings.write' },
+  { slug: 'notifications', label: 'merchant.settings.notifications', body: 'merchant.settings.notificationsBody', icon: Bell, permission: 'order.read' },
 ];
 
 /** Tabs between the settings pages, under the page header. */

@@ -72,6 +72,8 @@ export function landingPath(session: Session, next?: string | null): string {
   if (restaurants.some((r) => r.roles.includes('driver'))) return '/delivery';
   const kitchen = restaurants.find((r) => r.roles.includes('kitchen'));
   if (kitchen) return `/kitchen/${kitchen.id}`;
+  // An applicant (or an approved owner without a restaurant yet): the application status (M01).
+  if (session.memberships.some((m) => m.isOwner)) return '/merchant/apply';
   return '/';
 }
 
