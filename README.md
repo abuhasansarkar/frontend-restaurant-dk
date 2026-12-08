@@ -10,19 +10,44 @@ npm install
 npm run dev                  # http://localhost:3000
 ```
 
-| Script              | What it does                                                                 |
-| ------------------- | ---------------------------------------------------------------------------- |
-| `npm run typecheck` | `next typegen` + `tsc --noEmit`                                              |
-| `npm run lint`      | ESLint                                                                       |
-| `npm run build`     | Production build                                                             |
-| `npm run api:sync`  | Export the backend OpenAPI document and regenerate `src/lib/api/schema.d.ts` |
+| Script                            | What it does                                                                 |
+| --------------------------------- | ---------------------------------------------------------------------------- |
+| `npm run typecheck`               | `next typegen` + `tsc --noEmit`                                              |
+| `npm run lint`                    | ESLint                                                                       |
+| `npm run build`                   | Production build                                                             |
+| `npm run api:sync`                | Export the backend OpenAPI document and regenerate `src/lib/api/schema.d.ts` |
+| `npm run format` / `format:check` | Prettier (single quotes, 160 columns)                                        |
+| `npm test`                        | Vitest unit tests (`src/**/*.test.ts[x]`)                                    |
+| `npm run test:e2e`                | Playwright end-to-end and axe accessibility tests (`e2e/`)                   |
+
+## Tests
+
+**Unit tests (Vitest, no backend needed).** They cover formatting, locale paths, the translator, and dictionary parity: the same keys, placeholders and plural forms in da and en. They also cover sign-in routing and `safeNext`, SEO output, and the top-level route list the proxy uses. Two of them check against the backend:
+
+- every API status value has an entry in the status map, read from `openapi/openapi.json`;
+- the admin permission map matches `backend/src/config/permissions.ts`.
+
+`scripts/vitest.mjs` works around a Windows drive-letter bug, the same one the backend works around.
+
+**End to end (Playwright).** Run it against a backend with the dev seed loaded (`cd ../backend && npm run db:seed:dev -- --reset`, then the API and the worker).
+
+- `e2e/auth.setup.ts` signs each demo account in once (customer, owner, driver, super and support admin) and saves the sessions in `e2e/.auth/`. Logins are rate limited: 10 per 15 min per account, and admin TOTP 10 per 15 min per IP.
+- The specs check that every public, customer, merchant, kitchen, driver and admin page passes axe (WCAG 2.2 AA plus best practice). They also cover the guest cart flow, admin role limits, the sitemap, robots, the manifest and JSON-LD.
+- The cart test is skipped while the demo restaurant is closed (normal hours are 10–23).
+
+```bash
+npm run test:e2e                      # uses Playwright's Chromium (npx playwright install chromium)
+PW_CHANNEL=msedge npm run test:e2e    # or a browser that is already installed
+```
+
+CI runs both suites: `.github/workflows/frontend-ci.yml`.
 
 ## Layout
 
 | Path                                                             | Contents                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `src/app/[locale]/…`                                             | Routes. The root layout lives under `[locale]` (`da`, `en`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `src/proxy.ts`                                                   | Locale routing: Danish has no URL prefix (`/cart` → `[locale]=da`), `/da/*` redirects to `/*`, `/en/*` passes through.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `src/proxy.ts`                                                   | Locale routing: Danish has no URL prefix (`/cart` → `[locale]=da`), `/da/*` redirects to `/*`, `/en/*` passes through. A path whose first segment is neither a page nor a city (`src/lib/routes.ts`) is rewritten to `/{locale}/404`, so it returns a real 404.                                                                                                                                                                                                                                                                                                                                                          |
 | `src/i18n/`                                                      | Locale config, `da.json` / `en.json` dictionaries, `getT()` (server) and `useT()` (client). `{brand}` in any message is the product name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `src/lib/format.ts`                                              | Money in øre, time, date, phone, rating and percent formatting (01 §11). The time zone is always explicit.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `src/lib/status.ts`                                              | The one status map: tone and icon for every backend enum (01 §4).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
