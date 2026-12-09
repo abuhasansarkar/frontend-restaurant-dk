@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api/client';
 import { useHref } from '@/i18n/client';
-import { landingPath, safeNext, useSetSession, type LoginPortal, type Session } from './session';
+import { landingPath, lastRestaurantId, safeNext, useSetSession, type LoginPortal, type Session } from './session';
 
 /**
  * After any successful sign-in: store the session, merge a guest cart into a customer's cart
@@ -22,6 +22,6 @@ export function useCompleteSignIn() {
         // The cart page can still show the guest cart; never block sign-in on this.
       }
     }
-    router.replace(href(landingPath(session, safeNext(next), portal)));
+    router.replace(href(landingPath(session, safeNext(next), portal, lastRestaurantId())));
   };
 }

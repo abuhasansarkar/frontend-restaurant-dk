@@ -245,6 +245,15 @@
                       "name": {
                         "type": "string"
                       },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "draft",
+                          "live",
+                          "paused",
+                          "suspended"
+                        ]
+                      },
                       "roles": {
                         "type": "array",
                         "items": {
@@ -262,6 +271,7 @@
                     "required": [
                       "id",
                       "name",
+                      "status",
                       "roles"
                     ]
                   }

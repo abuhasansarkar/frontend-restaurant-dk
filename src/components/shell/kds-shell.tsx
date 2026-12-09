@@ -1,8 +1,10 @@
 'use client';
 
 import { useSyncExternalStore, type ReactNode } from 'react';
-import { Maximize, Minimize, Volume2, VolumeX } from 'lucide-react';
+import { LogOut, Maximize, Minimize, Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { useSession } from '@/lib/auth/session';
+import { useLogout } from '@/lib/auth/use-logout';
 import { formatTime } from '@/lib/format';
 import { useSoundSetting } from '@/lib/merchant/alarm';
 import { useSocketConnected } from '@/lib/realtime';
@@ -51,6 +53,27 @@ function FullscreenButton() {
   );
 }
 
+/**
+ * Sign out for kitchen staff who logged in with their own account. A paired kitchen device has no
+ * button: it stays signed in until the owner revokes it (Enheder).
+ */
+function StaffSignOut() {
+  const t = useT();
+  const session = useSession();
+  const logout = useLogout('/merchant/login');
+  if (!session.data || session.data.user.kind === 'device') return null;
+  return (
+    <button
+      type="button"
+      onClick={logout}
+      className="inline-flex h-11 items-center gap-2 rounded-md px-3 text-caption font-semibold hover:bg-kds-surface focus-visible:outline-2 focus-visible:outline-kds-accent"
+    >
+      <LogOut aria-hidden className="size-5" />
+      <span className="hidden md:inline">{t('common.logout')}</span>
+    </button>
+  );
+}
+
 /** Kitchen display shell: fullscreen dark theme, no sidebar (01 §2.5, P04). */
 export function KdsShell({ restaurantName, queueCount, children }: { restaurantName?: string; queueCount?: number; children: ReactNode }) {
   const t = useT();
@@ -88,6 +111,7 @@ export function KdsShell({ restaurantName, queueCount, children }: { restaurantN
         </button>
         <FullscreenButton />
         <LanguageSwitch tone="dark" />
+        <StaffSignOut />
       </header>
       {!live ? (
         <p role="alert" className="bg-kds-danger px-4 py-2 text-center font-semibold text-white">

@@ -2,11 +2,11 @@
 
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { AreaFrame, useSessionArea, type AreaState } from '@/components/auth/area-gate';
 import { api } from '@/lib/api/client';
 import { isApiError } from '@/lib/api/errors';
-import { canUseMerchant, displayName, primaryRole, staffRestaurants, type Session } from '@/lib/auth/session';
+import { canUseMerchant, displayName, primaryRole, rememberRestaurant, staffRestaurants, type Session } from '@/lib/auth/session';
 import { AppShell } from './app-shell';
 import { RestaurantSwitcher } from './restaurant-switcher';
 import { SupportBar, useSupportMode } from './support-bar';
@@ -88,6 +88,11 @@ function StaffArea({ rid, children }: { rid: string; children: ReactNode }) {
   let state: AreaState = sessionState;
   const restaurants = me.data?.restaurants.filter((r) => canUseMerchant(me.data.isOwner ? [...r.roles, 'owner'] : r.roles)) ?? [];
   const restaurant = restaurants.find((r) => r.id === rid);
+  // The next sign-in on this device opens this restaurant again.
+  const openedId = restaurant?.id;
+  useEffect(() => {
+    if (openedId) rememberRestaurant(openedId);
+  }, [openedId]);
   if (sessionState.status === 'ready') {
     if (me.isPending) state = { status: 'loading' };
     else if (me.isError) {

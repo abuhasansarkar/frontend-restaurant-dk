@@ -14,7 +14,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       <MaintenanceBanner />
       {/* At least a screen tall, so the footer starts below the fold and content that loads in the browser
           does not push it around in view (CLS). */}
-      <main id="main" tabIndex={-1} className="mx-auto min-h-dvh w-full max-w-7xl flex-1 px-4 py-6 pb-24 focus:outline-none md:px-6 md:pb-6">
+      <main id="main" tabIndex={-1} className="mx-auto min-h-dvh w-full flex-1 px-4 py-6 pb-24 focus:outline-none md:px-6 md:pb-6">
         {children}
       </main>
       <CustomerFooter />

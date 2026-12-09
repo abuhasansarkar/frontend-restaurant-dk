@@ -21323,6 +21323,8 @@ export interface components {
                     /** Format: uuid */
                     id: string;
                     name: string;
+                    /** @enum {string} */
+                    status: "draft" | "live" | "paused" | "suspended";
                     roles: ("manager" | "cashier" | "kitchen" | "driver" | "owner")[];
                 }[];
             }[];

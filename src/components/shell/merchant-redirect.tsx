@@ -3,13 +3,16 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { FullPageLoading, RequireSession } from '@/components/auth/require-session';
-import { canUseMerchant, staffRestaurants, type Session } from '@/lib/auth/session';
+import { canUseMerchant, lastRestaurantId, pickRestaurant, staffRestaurants, type Session } from '@/lib/auth/session';
 import { useHref } from '@/i18n/client';
 
 function Go({ session }: { session: Session }) {
   const router = useRouter();
   const href = useHref();
-  const first = staffRestaurants(session).find((r) => canUseMerchant(r.roles));
+  const first = pickRestaurant(
+    staffRestaurants(session).filter((r) => canUseMerchant(r.roles)),
+    lastRestaurantId(),
+  );
   useEffect(() => {
     router.replace(href(first ? `/merchant/${first.id}` : '/merchant/apply'));
   }, [first, router, href]);

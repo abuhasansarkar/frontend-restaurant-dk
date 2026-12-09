@@ -42,12 +42,40 @@ export function staffRestaurants(session: Session) {
     m.restaurants.map((r) => ({
       id: r.id,
       name: r.name,
+      status: r.status,
       roles: m.isOwner && !r.roles.includes('owner') ? [...r.roles, 'owner' as const] : r.roles,
     })),
   );
 }
 
 const BACK_OFFICE: readonly StaffRole[] = ['owner', 'manager', 'cashier'];
+
+/** The restaurant the back office opened last on this device (see `rememberRestaurant`). */
+const LAST_RESTAURANT_KEY = 'rdk.merchant.lastRestaurant';
+
+export function lastRestaurantId(): string | null {
+  try {
+    return typeof window === 'undefined' ? null : window.localStorage.getItem(LAST_RESTAURANT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function rememberRestaurant(id: string) {
+  try {
+    window.localStorage.setItem(LAST_RESTAURANT_KEY, id);
+  } catch {
+    // Private mode: the next sign-in simply picks a live restaurant.
+  }
+}
+
+/**
+ * Which of several restaurants to open: the one used last on this device, else the first live
+ * one (a draft branch has no orders yet), else the first.
+ */
+export function pickRestaurant<T extends { id: string; status?: string }>(list: readonly T[], lastId?: string | null): T | undefined {
+  return list.find((r) => r.id === lastId) ?? list.find((r) => r.status === 'live') ?? list[0];
+}
 
 /** Primary role for the shell label: owner > manager > cashier > kitchen > driver. */
 export function primaryRole(roles: readonly StaffRole[]): StaffRole | undefined {
@@ -68,16 +96,22 @@ export function canUseMerchant(roles: readonly StaffRole[]) {
  */
 export type LoginPortal = 'customer' | 'merchant' | 'admin';
 
-export function landingPath(session: Session, next?: string | null, portal?: LoginPortal): string {
+export function landingPath(session: Session, next?: string | null, portal?: LoginPortal, lastId: string | null = null): string {
   if (session.admin) return next?.startsWith('/admin') ? next : '/admin';
   if (portal === 'customer' && session.user.kind !== 'device') return next ?? '/';
   const restaurants = staffRestaurants(session);
   if (session.user.kind === 'device') return restaurants[0] ? `/kitchen/${restaurants[0].id}` : '/device/pair';
   if (next) return next;
-  const backOffice = restaurants.find((r) => canUseMerchant(r.roles));
+  const backOffice = pickRestaurant(
+    restaurants.filter((r) => canUseMerchant(r.roles)),
+    lastId,
+  );
   if (backOffice) return `/merchant/${backOffice.id}`;
   if (restaurants.some((r) => r.roles.includes('driver'))) return '/delivery';
-  const kitchen = restaurants.find((r) => r.roles.includes('kitchen'));
+  const kitchen = pickRestaurant(
+    restaurants.filter((r) => r.roles.includes('kitchen')),
+    lastId,
+  );
   if (kitchen) return `/kitchen/${kitchen.id}`;
   // An applicant (or an approved owner without a restaurant yet): the application status (M01).
   if (session.memberships.some((m) => m.isOwner)) return '/merchant/apply';

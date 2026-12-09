@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { displayName, landingPath, primaryRole, safeNext, type Session, type StaffRole } from './session';
+import { displayName, landingPath, pickRestaurant, primaryRole, safeNext, type Session, type StaffRole } from './session';
 
 /** A minimal session: only the fields the helpers read. */
 function session(opts: { kind?: string; admin?: boolean; owner?: boolean; roles?: StaffRole[]; firstName?: string }): Session {
@@ -56,5 +56,20 @@ describe('names and roles', () => {
   it('picks the most senior role', () => {
     expect(primaryRole(['driver', 'manager'])).toBe('manager');
     expect(primaryRole([])).toBeUndefined();
+  });
+});
+
+describe('pickRestaurant', () => {
+  const list = [
+    { id: 'burger', status: 'draft' },
+    { id: 'pizza', status: 'live' },
+    { id: 'cafe', status: 'live' },
+  ];
+  it('opens the last used restaurant, else the first live one, else the first', () => {
+    expect(pickRestaurant(list, 'cafe')?.id).toBe('cafe');
+    expect(pickRestaurant(list, 'gone')?.id).toBe('pizza');
+    expect(pickRestaurant(list)?.id).toBe('pizza');
+    expect(pickRestaurant([{ id: 'burger', status: 'draft' }])?.id).toBe('burger');
+    expect(pickRestaurant([])).toBeUndefined();
   });
 });
