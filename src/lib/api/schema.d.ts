@@ -22207,6 +22207,7 @@ export interface components {
                     comboId: string | null;
                     nameDa: string | null;
                     nameEn: string | null;
+                    image: components["schemas"]["Image"] & unknown;
                     variant: {
                         /** Format: uuid */
                         id: string;

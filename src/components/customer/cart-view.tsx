@@ -12,6 +12,7 @@ import { ApiImage } from '@/lib/customer/api-image';
 import { cartItemCount, useCart, useRemoveRestaurant, useSetPrefs, useSyncCartAddress, type CartGroup } from '@/lib/customer/cart';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { useLocationState } from '@/lib/customer/location';
+import { useHydrated } from '@/lib/use-hydrated';
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatEtaRange, formatMoney } from '@/lib/format';
 import type { MessageKey } from '@/i18n/translate';
@@ -45,8 +46,9 @@ export function CartView() {
   const location = useLocationState();
   const syncing = useSyncCartAddress(cart.data, location?.address);
   const [addressOpen, setAddressOpen] = useState(false);
+  const hydrated = useHydrated();
 
-  if (cart.isPending) {
+  if (cart.isPending || !hydrated) {
     return (
       <div className="flex flex-col gap-4">
         <Skeleton className="h-10 w-48" />

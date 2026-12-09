@@ -1,5 +1,6 @@
 'use client';
 
+import { ApiImage } from '@/lib/customer/api-image';
 import Link from 'next/link';
 import { ShoppingBag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -32,6 +33,11 @@ export function CartLines({ group, compact }: { group: CartGroup; compact?: bool
         ].filter(Boolean);
         return (
           <li key={line.id} className="flex gap-3 py-3">
+            {line.image ? (
+              <span className={`relative shrink-0 overflow-hidden rounded-md bg-surface-sunken ${compact ? 'size-12' : 'size-16'}`}>
+                <ApiImage image={line.image} size="thumb" alt="" className="absolute inset-0 size-full" />
+              </span>
+            ) : null}
             <div className="min-w-0 flex-1">
               <p className="text-body font-semibold text-ink-900">
                 {name}

@@ -19,6 +19,7 @@ import { CART_KEY, sameAddress, useCart, useSetCartAddress, useSetPrefs, useSync
 import { guestPhone, placeCheckout, useQuote, useSlots, type PaymentMethod, type PlaceBody, type QuoteBody, type QuoteGroup } from '@/lib/customer/checkout';
 import { alignOnlineMethod, effectiveMethod } from '@/lib/customer/payment';
 import { customerErrorMessage } from '@/lib/customer/errors';
+import { useHydrated } from '@/lib/use-hydrated';
 import { useLocationState } from '@/lib/customer/location';
 import { usePlatformStatus } from '@/lib/customer/platform';
 import { cn } from '@/lib/cn';
@@ -93,6 +94,7 @@ export function CheckoutView() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const cart = useCart();
+  const hydrated = useHydrated();
   const session = useSession();
   const setSession = useSetSession();
   const location = useLocationState();
@@ -124,7 +126,7 @@ export function CheckoutView() {
   const quote = useQuote(quoteBody, a ? `${a.darId}|${a.floor ?? ''}|${a.door ?? ''}` : null);
 
   if (done) return <FullPageLoading />;
-  if (cart.isPending || session.isPending) return <CheckoutSkeleton />;
+  if (cart.isPending || session.isPending || !hydrated) return <CheckoutSkeleton />;
   if (cart.isError) return <ErrorState variant="page" error={cart.error} onRetry={() => cart.refetch()} />;
   if (!groups.length) {
     return (
@@ -346,7 +348,7 @@ function AddressSection() {
     <Section id="address-title" title={t('customer.checkout.address')}>
       <div className="flex flex-wrap items-center gap-3">
         <MapPin aria-hidden className="size-5 text-brand-700" />
-        <p className="min-w-0 flex-1 text-body text-ink-900">
+        <p className="min-w-48 flex-1 text-body text-ink-900">
           {address ? `${address.street} ${address.houseNo}, ${address.postcode} ${address.city}` : t('customer.checkout.chooseAddress')}
         </p>
         <AddressPill />

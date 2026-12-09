@@ -3960,6 +3960,16 @@
                           "null"
                         ]
                       },
+                      "image": {
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/Image"
+                          },
+                          {
+                            "description": "The dish photo; null for combos and dishes without one"
+                          }
+                        ]
+                      },
                       "variant": {
                         "type": [
                           "object",
@@ -4064,6 +4074,7 @@
                       "comboId",
                       "nameDa",
                       "nameEn",
+                      "image",
                       "variant",
                       "options",
                       "optionIds",
