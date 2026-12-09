@@ -22095,6 +22095,11 @@ export interface components {
             } | null;
             /** @description Straight line from the customer */
             distanceM: number;
+            /** @description The restaurant (pickup point), for the map view */
+            location: {
+                lat: number;
+                lng: number;
+            } | null;
             status: {
                 /** @description Taking orders now for the requested mode */
                 open: boolean;

@@ -3,7 +3,6 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import type { ListFilters, Sort } from '@/lib/customer/restaurants';
 import { useT } from '@/i18n/client';
-import { ModeToggle } from './address-pill';
 import { RestaurantBrowser } from './restaurant-browser';
 
 const SORTS = new Set(['recommended', 'distance', 'eta', 'delivery_fee', 'rating']);
@@ -38,7 +37,6 @@ export function RestaurantsView() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-h1 font-bold text-ink-900">{t('customer.list.title')}</h1>
-        <ModeToggle />
       </div>
       <RestaurantBrowser title={t('customer.home.nearby')} filters={filters} onFiltersChange={update} />
     </div>

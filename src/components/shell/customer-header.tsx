@@ -30,7 +30,7 @@ export function CustomerHeader() {
             <span className="hidden text-body-lg font-bold whitespace-nowrap text-ink-900 min-[400px]:inline">{t('brand.name')}</span>
           </Link>
           <AddressPill className="ml-2 hidden sm:inline-flex" />
-          <ModeToggle size="sm" className="hidden lg:inline-flex" />
+          <ModeToggle size="sm" className="hidden sm:inline-flex" />
           <div className="flex-1" />
           <Link href={href('/search')} className={cn(iconLink, 'hidden md:inline-flex')} aria-label={t('nav.search')}>
             <Search aria-hidden className="size-5" />

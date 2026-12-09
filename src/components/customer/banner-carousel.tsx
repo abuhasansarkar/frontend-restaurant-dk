@@ -8,7 +8,7 @@ import { useBanners } from '@/lib/customer/platform';
 import { useLocale, useT } from '@/i18n/client';
 
 /**
- * C01 home banners: up to 5, swipe or arrow buttons, never auto-advancing (WCAG 2.2.2). Internal
+ * C01 home banners: up to 5, two or three per view on wider screens, swipe or arrow buttons, never auto-advancing (WCAG 2.2.2). Internal
  * links stay in the app; external ones open normally. Nothing is rendered without banners.
  */
 export function BannerCarousel({ city }: { city: string | undefined }) {
@@ -36,17 +36,17 @@ export function BannerCarousel({ city }: { city: string | undefined }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={b.imageUrl} alt="" loading={i === 0 ? 'eager' : 'lazy'} className="absolute inset-0 size-full object-cover" />
               <span className="absolute inset-0 bg-linear-to-t from-ink-900/80 via-ink-900/30 to-transparent" aria-hidden />
-              <span className="relative mt-auto p-5 text-h3 font-bold text-white">{title}</span>
+              <span className="relative mt-auto p-4 text-body-lg font-bold text-white md:text-h3">{title}</span>
             </>
           );
           const cls =
-            'relative flex aspect-[21/9] min-h-36 w-full overflow-hidden rounded-xl bg-ink-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:aspect-[3/1]';
+            'relative flex aspect-[16/9] w-full overflow-hidden rounded-xl bg-ink-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600';
           return (
             <li
               key={b.id}
               aria-roledescription={t('customer.banners.slide')}
               aria-label={t('customer.banners.position', { n: i + 1, total: items.length })}
-              className="w-full shrink-0 snap-start"
+              className="w-[85%] shrink-0 snap-start sm:w-[calc((100%-1rem)/2)] xl:w-[calc((100%-2rem)/3)]"
             >
               {b.linkUrl ? (
                 b.linkUrl.startsWith('/') ? (
@@ -66,14 +66,24 @@ export function BannerCarousel({ city }: { city: string | undefined }) {
         })}
       </ul>
       {items.length > 1 ? (
-        <div className="absolute top-3 right-3 flex gap-2">
-          <IconButton variant="secondary" label={t('customer.banners.previous')} onClick={() => scroll(-1)}>
+        <>
+          <IconButton
+            variant="secondary"
+            label={t('customer.banners.previous')}
+            onClick={() => scroll(-1)}
+            className="absolute top-1/2 -left-3 hidden -translate-y-1/2 rounded-full shadow-e2 sm:inline-flex"
+          >
             <ChevronLeft aria-hidden />
           </IconButton>
-          <IconButton variant="secondary" label={t('customer.banners.next')} onClick={() => scroll(1)}>
+          <IconButton
+            variant="secondary"
+            label={t('customer.banners.next')}
+            onClick={() => scroll(1)}
+            className="absolute top-1/2 -right-3 hidden -translate-y-1/2 rounded-full shadow-e2 sm:inline-flex"
+          >
             <ChevronRight aria-hidden />
           </IconButton>
-        </div>
+        </>
       ) : null}
     </section>
   );

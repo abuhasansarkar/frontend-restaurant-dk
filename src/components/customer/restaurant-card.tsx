@@ -39,8 +39,10 @@ export function RestaurantCard({
         className,
       )}
     >
-      <div className="relative aspect-[16/9] bg-surface-sunken">
-        <ApiImage image={r.cover} alt="" className={cn('size-full', closed && 'grayscale-[60%]')} />
+      <div className="relative aspect-[16/9] shrink-0 bg-surface-sunken">
+        <div className="absolute inset-0 overflow-hidden">
+          <ApiImage image={r.cover} alt="" className={cn('absolute inset-0 size-full', closed && 'grayscale-[60%]')} />
+        </div>
         <div className="absolute top-2 left-2 flex flex-wrap gap-1.5">
           {closed ? (
             <Badge tone="dark">

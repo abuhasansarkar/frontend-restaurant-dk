@@ -9,8 +9,8 @@ import type { ListFilters } from '@/lib/customer/restaurants';
 import { useT } from '@/i18n/client';
 import { AddressSearch } from './address-search';
 import { BannerCarousel } from './banner-carousel';
-import { ModeToggle } from './address-pill';
 import { RestaurantBrowser } from './restaurant-browser';
+import { RestaurantRail } from './restaurant-rail';
 
 /** C01 — hero with the address search until an address is chosen, then nearby restaurants. */
 export function HomeView() {
@@ -48,11 +48,17 @@ export function HomeView() {
                 : t('customer.home.pickupNear', { address: location.address.text.split(',')[0]! })}
             </h1>
           </div>
-          <ModeToggle />
         </section>
       )}
       {location?.address ? <BannerCarousel city={location.address.city} /> : null}
-      <RestaurantBrowser title={t('customer.home.nearby')} filters={filters} onFiltersChange={setFilters} limit={9} />
+      {/* Rails only while no filter is chosen: with one, the list below answers the question. */}
+      {location?.address && !filters.cuisine && !filters.openNow && !filters.freeDelivery && !filters.minRating ? (
+        <>
+          <RestaurantRail id="rail-fastest" title={t('customer.rails.fastest')} filters={{ sort: 'eta' }} seeAll="sort=eta" />
+          <RestaurantRail id="rail-rated" title={t('customer.rails.topRated')} filters={{ sort: 'rating' }} seeAll="sort=rating" rated min={2} />
+        </>
+      ) : null}
+      <RestaurantBrowser title={t('customer.home.allRestaurants')} filters={filters} onFiltersChange={setFilters} limit={9} />
     </div>
   );
 }

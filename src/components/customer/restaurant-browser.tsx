@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPinOff, Store } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { List, Map as MapIcon, MapPinOff, Store } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/field';
@@ -15,6 +15,7 @@ import { formatNumber } from '@/lib/format';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { AddressSearch } from './address-search';
 import { CuisineRail } from './cuisine-rail';
+import { PickupMap } from './pickup-map';
 import { RestaurantCard, RestaurantCardSkeleton } from './restaurant-card';
 
 const SORTS: Sort[] = ['recommended', 'distance', 'eta', 'delivery_fee', 'rating'];
@@ -72,6 +73,7 @@ export function RestaurantBrowser({
   const list = useRestaurantList(location?.address, location?.mode ?? 'delivery', filters);
   const area = useServiceArea(location?.address?.postcode);
   const set = (patch: Partial<ListFilters>) => onFiltersChange({ ...filters, ...patch });
+  const [view, setView] = useState<'list' | 'map'>('list');
 
   if (location === undefined) return <RestaurantGridSkeleton />;
 
@@ -101,7 +103,9 @@ export function RestaurantBrowser({
   const pages = list.data?.pages ?? [];
   const items = pages.flatMap((p) => p.items);
   const total = pages[0]?.total ?? 0;
-  const shown = limit ? items.slice(0, limit) : items;
+  // The map is for pickup: where to go matters there, not where a courier comes from.
+  const showMap = view === 'map' && location.mode === 'pickup';
+  const shown = limit && !showMap ? items.slice(0, limit) : items;
   const filtered = !!(filters.cuisine || filters.openNow || filters.freeDelivery || filters.minRating);
 
   return (
@@ -117,16 +121,37 @@ export function RestaurantBrowser({
             </p>
           ) : null}
         </div>
-        <label className="flex items-center gap-2 text-caption font-semibold text-ink-800">
-          {t('customer.list.sort')}
-          <NativeSelect className="h-10 w-48" value={filters.sort ?? 'recommended'} onChange={(e) => set({ sort: e.target.value as Sort })}>
-            {SORTS.map((s) => (
-              <option key={s} value={s}>
-                {t(`customer.list.sortBy.${s}`)}
-              </option>
-            ))}
-          </NativeSelect>
-        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          {location.mode === 'pickup' ? (
+            <div role="group" aria-label={t('customer.map.view')} className="inline-flex rounded-full bg-surface-sunken p-1">
+              {(['list', 'map'] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={view === v}
+                  onClick={() => setView(v)}
+                  className={cn(
+                    'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-caption font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-brand-600',
+                    view === v ? 'bg-surface text-ink-900 shadow-e1' : 'text-ink-700 hover:text-ink-900',
+                  )}
+                >
+                  {v === 'list' ? <List aria-hidden className="size-4" /> : <MapIcon aria-hidden className="size-4" />}
+                  {t(`customer.map.${v}`)}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <label className="flex items-center gap-2 text-caption font-semibold text-ink-800">
+            {t('customer.list.sort')}
+            <NativeSelect className="h-10 w-48" value={filters.sort ?? 'recommended'} onChange={(e) => set({ sort: e.target.value as Sort })}>
+              {SORTS.map((s) => (
+                <option key={s} value={s}>
+                  {t(`customer.list.sortBy.${s}`)}
+                </option>
+              ))}
+            </NativeSelect>
+          </label>
+        </div>
       </div>
 
       <CuisineRail value={filters.cuisine} onChange={(cuisine) => set({ cuisine })} />
@@ -178,6 +203,8 @@ export function RestaurantBrowser({
             ) : undefined
           }
         />
+      ) : showMap ? (
+        <PickupMap items={shown} />
       ) : (
         <Grid>
           {shown.map((r) => (
@@ -186,13 +213,13 @@ export function RestaurantBrowser({
         </Grid>
       )}
 
-      {limit && total > shown.length ? (
+      {limit && !showMap && total > shown.length ? (
         <div className="flex justify-center">
           <Button asChild variant="outline">
             <Link href={href('/restaurants')}>{t('customer.home.seeAll', { count: formatNumber(total, locale) })}</Link>
           </Button>
         </div>
-      ) : !limit && list.hasNextPage ? (
+      ) : (!limit || showMap) && list.hasNextPage ? (
         <div className="flex justify-center">
           <Button variant="outline" loading={list.isFetchingNextPage} onClick={() => list.fetchNextPage()}>
             {t('customer.list.loadMore')}

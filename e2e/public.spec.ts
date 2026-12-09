@@ -51,7 +51,7 @@ test.describe('restaurant page (C04)', () => {
     test.skip(!r.status?.delivery?.acceptingOrders, 'the demo restaurant is closed right now');
     await setDemoAddress(page);
     await page.goto(`/r/${DEMO.restaurantSlug}`);
-    await page.locator('button[aria-haspopup=dialog]', { hasText: 'Margherita' }).click();
+    await page.locator('section[id^="cat-"] button[aria-haspopup=dialog]', { hasText: 'Margherita' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: /^Læg i kurv/ }).click();
     await expect(dialog.locator('fieldset[aria-invalid=true]')).toBeVisible();
@@ -64,12 +64,27 @@ test.describe('restaurant page (C04)', () => {
     await expect(page.getByText('I alt')).toBeVisible();
   });
 
+  test('quick "+" adds a plain dish without opening it', async ({ page, request }) => {
+    const r = await (await request.get(`${process.env.E2E_API_URL ?? 'http://localhost:4000'}/api/v1/restaurants/${DEMO.restaurantSlug}`)).json();
+    test.skip(!r.status?.delivery?.acceptingOrders, 'the demo restaurant is closed right now');
+    await setDemoAddress(page);
+    await page.goto(`/r/${DEMO.restaurantSlug}`);
+    await expect(page.getByRole('heading', { level: 2, name: 'Udvalgte retter' })).toBeVisible();
+    await page.getByRole('button', { name: 'Læg Danskvand 0,5 l i kurven' }).click();
+    await expect(page.getByText('Danskvand 0,5 l er lagt i kurven')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('header a[href$="/cart"]')).toHaveAttribute('aria-label', /Kurv: \d+ var/);
+    // A dish with a required choice opens instead.
+    await page.getByRole('button', { name: 'Læg Margherita i kurven' }).first().click();
+    await expect(page.getByRole('dialog', { name: 'Margherita' })).toBeVisible();
+  });
+
   test('guest orders a combo with a paid upgrade (F28)', async ({ page, request }) => {
     const r = await (await request.get(`${process.env.E2E_API_URL ?? 'http://localhost:4000'}/api/v1/restaurants/${DEMO.restaurantSlug}`)).json();
     test.skip(!r.status?.delivery?.acceptingOrders, 'the demo restaurant is closed right now');
     await setDemoAddress(page);
     await page.goto(`/r/${DEMO.restaurantSlug}`);
-    await expect(page.getByRole('heading', { level: 2, name: 'Menuer' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Menuer', exact: true })).toBeVisible();
     await page.locator('button[aria-haspopup=dialog]', { hasText: 'Pizzamenu' }).click();
     const dialog = page.getByRole('dialog', { name: 'Pizzamenu' });
     await expect(dialog.getByRole('button', { name: 'Læg i kurv · 119,00 kr.' })).toBeVisible();
@@ -89,6 +104,30 @@ test.describe('restaurant page (C04)', () => {
     await expect(page.getByText('Pizzamenu').first()).toBeVisible();
     await expect(page.getByText('Pepperoni (Stor), Danskvand 0,5 l').first()).toBeVisible();
     await expect(page.getByText('129,00 kr.').first()).toBeVisible();
+  });
+});
+
+test.describe('pickup map (C02)', () => {
+  test('shows pickup restaurants on a map that selects the list row', async ({ page }) => {
+    await setDemoAddress(page);
+    await page.addInitScript(() => {
+      const saved = JSON.parse(localStorage.getItem('rdk.location.v1') ?? '{}');
+      localStorage.setItem('rdk.location.v1', JSON.stringify({ ...saved, mode: 'pickup' }));
+    });
+    await page.goto('/restaurants');
+    await page.getByRole('button', { name: 'Kort', exact: true }).click();
+    const map = page.getByRole('region', { name: 'Kort over restauranter til afhentning' });
+    await expect(map).toBeVisible();
+    const pin = map.getByRole('button', { name: /^Demo Pizzeria, .* km væk$/ });
+    await expect(pin).toBeVisible();
+    await pin.click();
+    await expect(pin).toHaveAttribute('aria-pressed', 'true');
+    await expect(map.getByRole('button', { name: 'Zoom ind' })).toHaveCount(0); // zoom buttons sit outside the region
+    await page.getByRole('button', { name: 'Zoom ind' }).click();
+    await expect(page.getByRole('link', { name: /Demo Pizzeria/ }).first()).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Liste', exact: true }).click();
+    await expect(map).toHaveCount(0);
   });
 });
 

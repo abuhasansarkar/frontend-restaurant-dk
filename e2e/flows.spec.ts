@@ -90,7 +90,7 @@ test.describe.serial('delivery order, end to end', () => {
     const { page } = ctx.customer;
     await setDemoAddress(page);
     await page.goto(`/r/${DEMO.restaurantSlug}`);
-    await page.locator('button[aria-haspopup=dialog]', { hasText: 'Margherita' }).click();
+    await page.locator('section[id^="cat-"] button[aria-haspopup=dialog]', { hasText: 'Margherita' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByText('Hvidløg').click();
     // Two pizzas: one alone is just under the restaurant's minimum order.
@@ -319,8 +319,10 @@ test.describe.serial('pickup order paid at the counter, and a rejected order', (
   });
 
   test('a rejection needs a reason, and the customer is told', async () => {
-    ({ order: rejected, checkoutId: rejectedCheckout } = await placePickupOrder(customer.context, customer.api));
     const { page, api } = owner;
+    await page.goto(`/merchant/${RID}/orders`); // the refund test left the order detail open
+    await expect(page.locator('#col-new')).toBeVisible();
+    ({ order: rejected, checkoutId: rejectedCheckout } = await placePickupOrder(customer.context, customer.api));
     const ticket = page.locator('article', { hasText: rejected.orderNumber });
     await expect(ticket).toBeVisible({ timeout: 15_000 });
     await ticket.getByRole('button', { name: 'Afvis' }).click();

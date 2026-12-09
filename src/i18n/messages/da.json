@@ -1269,7 +1269,8 @@
       "nearby": "I nærheden af dig",
       "seeAll": "Se alle ({count})",
       "suggestPickup": "Ingen restauranter leverer til din adresse lige nu, men nogle har afhentning i nærheden.",
-      "showPickup": "Vis afhentning"
+      "showPickup": "Vis afhentning",
+      "allRestaurants": "Alle restauranter"
     },
     "list": {
       "title": "Restauranter",
@@ -1346,7 +1347,9 @@
       "from": "fra {price}",
       "pickupDistance": "{km} km væk",
       "ratingCount": "{count, plural, one {# anmeldelse} other {# anmeldelser}}",
-      "metaDescription": "Bestil mad fra {name} i {city}: {cuisines}. Levering eller afhentning, betal ved levering."
+      "metaDescription": "Bestil mad fra {name} i {city}: {cuisines}. Levering eller afhentning, betal ved levering.",
+      "featured": "Udvalgte retter",
+      "quickAdd": "Læg {name} i kurven"
     },
     "item": {
       "add": "Læg i kurv · {price}",
@@ -1816,6 +1819,24 @@
         "windowClosed": "Det er for længe siden til at rapportere denne ordre. Kontakt restauranten direkte.",
         "notReportable": "Denne ordre kan ikke rapporteres."
       }
+    },
+    "rails": {
+      "fastest": "Hurtigst leveret",
+      "topRated": "Bedst bedømt",
+      "moreToExplore": "Mere at udforske",
+      "seeAll": "Se alle",
+      "previous": "Forrige i {title}",
+      "next": "Næste i {title}"
+    },
+    "map": {
+      "view": "Visning",
+      "list": "Liste",
+      "map": "Kort",
+      "label": "Kort over restauranter til afhentning",
+      "roleDescription": "kort",
+      "pin": "{name}, {km} km væk",
+      "zoomIn": "Zoom ind",
+      "zoomOut": "Zoom ud"
     }
   },
   "merchant": {

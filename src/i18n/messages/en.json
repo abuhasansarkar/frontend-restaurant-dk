@@ -1269,7 +1269,8 @@
       "nearby": "Near you",
       "seeAll": "See all ({count})",
       "suggestPickup": "No restaurants deliver to your address right now, but some offer pickup nearby.",
-      "showPickup": "Show pickup"
+      "showPickup": "Show pickup",
+      "allRestaurants": "All restaurants"
     },
     "list": {
       "title": "Restaurants",
@@ -1346,7 +1347,9 @@
       "from": "from {price}",
       "pickupDistance": "{km} km away",
       "ratingCount": "{count, plural, one {# review} other {# reviews}}",
-      "metaDescription": "Order food from {name} in {city}: {cuisines}. Delivery or pickup, pay on delivery."
+      "metaDescription": "Order food from {name} in {city}: {cuisines}. Delivery or pickup, pay on delivery.",
+      "featured": "Featured dishes",
+      "quickAdd": "Add {name} to basket"
     },
     "item": {
       "add": "Add to cart · {price}",
@@ -1816,6 +1819,24 @@
         "windowClosed": "This order is too old to report. Please contact the restaurant directly.",
         "notReportable": "This order can't be reported."
       }
+    },
+    "rails": {
+      "fastest": "Fastest delivery",
+      "topRated": "Top rated",
+      "moreToExplore": "More to explore",
+      "seeAll": "See all",
+      "previous": "Previous in {title}",
+      "next": "Next in {title}"
+    },
+    "map": {
+      "view": "View",
+      "list": "List",
+      "map": "Map",
+      "label": "Map of restaurants for pickup",
+      "roleDescription": "map",
+      "pin": "{name}, {km} km away",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out"
     }
   },
   "merchant": {

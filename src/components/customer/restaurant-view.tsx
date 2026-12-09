@@ -3,15 +3,18 @@
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { Bike, Clock, Info, MapPin, Phone, Search, Star, Store, UtensilsCrossed } from 'lucide-react';
+import { Bike, Clock, Info, MapPin, Phone, Plus, Search, Star, Store, UtensilsCrossed } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
 import { Sheet, SheetContent } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
+import { toast } from '@/components/ui/toast';
 import { isApiError } from '@/lib/api/errors';
+import { useAddToCart } from '@/lib/customer/cart';
+import { customerErrorMessage } from '@/lib/customer/errors';
 import { ApiImage } from '@/lib/customer/api-image';
 import { locationActions, useLocationState } from '@/lib/customer/location';
 import { descriptionOf, nameOf } from '@/lib/customer/localized';
@@ -26,6 +29,7 @@ import { CartBar, CartRail } from './cart-rail';
 import { FavouriteButton } from './favourite-button';
 import { ComboDialog } from './combo-dialog';
 import { ItemDialog } from './item-dialog';
+import { RestaurantRail } from './restaurant-rail';
 
 /** "10:00" → "10.00" in Danish, unchanged in English. */
 function clock(value: string, locale: Locale) {
@@ -82,6 +86,7 @@ export function RestaurantView() {
             <Menu categories={menu.data.categories} combos={menu.data.combos ?? []} />
           )}
           <Reviews slug={slug} />
+          <RestaurantRail id="rail-explore" title={t('customer.rails.moreToExplore')} filters={{}} excludeId={r.id} min={2} />
         </div>
         <div className="hidden xl:block">
           <CartRail restaurantId={r.id} />
@@ -362,6 +367,16 @@ function Menu({ categories, combos }: { categories: MenuCategory[]; combos: Publ
     return sections.map((s) => ({ ...s, items: s.items.filter(matches), combos: s.combos.filter(matches) })).filter((s) => s.items.length || s.combos.length);
   }, [sections, debounced]);
 
+  // Featured: the first dish with a photo from each category (the menu order is the restaurant's choice).
+  const featured = useMemo(
+    () =>
+      categories
+        .map((c) => c.items.find((i) => i.image))
+        .filter((i): i is MenuItem => !!i)
+        .slice(0, 8),
+    [categories],
+  );
+
   // Highlight the category whose heading most recently scrolled past the sticky nav.
   useEffect(() => {
     const sections = visible.map((c) => document.getElementById(`cat-${c.id}`)).filter((el): el is HTMLElement => !!el);
@@ -411,6 +426,21 @@ function Menu({ categories, combos }: { categories: MenuCategory[]; combos: Publ
         ) : null}
       </div>
 
+      {!debounced.trim() && featured.length >= 3 ? (
+        <section aria-labelledby="featured-title" className="flex flex-col gap-3">
+          <h2 id="featured-title" className="text-h2 font-bold text-ink-900">
+            {t('customer.restaurant.featured')}
+          </h2>
+          <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+            {featured.map((item) => (
+              <li key={item.id} className="w-44 shrink-0 snap-start sm:w-52">
+                <FeaturedCard item={item} onOpen={() => setOpenItem(item)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {visible.length === 0 ? (
         <p role="status" className="py-10 text-center text-body text-ink-600">
           {t('customer.restaurant.noMatches')}
@@ -455,6 +485,66 @@ function Menu({ categories, combos }: { categories: MenuCategory[]; combos: Publ
   );
 }
 
+/** "+" on a dish: adds a plain dish at once; opens the dish when a choice is needed first. */
+function QuickAdd({ item, onOpen, className }: { item: MenuItem; onOpen: () => void; className?: string }) {
+  const t = useT();
+  const locale = useLocale();
+  const mode = useLocationState()?.mode ?? 'delivery';
+  const add = useAddToCart();
+  const name = nameOf(locale, item);
+  const notInMode = mode === 'delivery' ? !item.deliveryAllowed : !item.pickupAllowed;
+  const needsChoice = item.variants.length > 1 || item.modifierGroups.some((g) => g.minSelect > 0);
+
+  async function onClick() {
+    if (needsChoice || notInMode) return onOpen();
+    try {
+      await add.mutateAsync({ itemId: item.id, variantId: item.variants[0]?.id, optionIds: [], qty: 1 });
+      toast.success({ title: t('customer.item.added', { name }) });
+    } catch (err) {
+      toast.error({ title: customerErrorMessage(t, err) });
+    }
+  }
+
+  return (
+    <IconButton
+      variant="secondary"
+      label={t('customer.restaurant.quickAdd', { name })}
+      loading={add.isPending}
+      onClick={onClick}
+      className={cn('rounded-full border border-border-subtle bg-surface shadow-e2 hover:bg-surface-sunken', className)}
+    >
+      <Plus aria-hidden />
+    </IconButton>
+  );
+}
+
+function FeaturedCard({ item, onOpen }: { item: MenuItem; onOpen: () => void }) {
+  const t = useT();
+  const locale = useLocale();
+  const price = displayPrice(item);
+  return (
+    <div className="relative h-full">
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-haspopup="dialog"
+        className="flex h-full w-full flex-col overflow-hidden rounded-lg border border-border-subtle bg-surface text-left shadow-e1 transition-shadow hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+      >
+        <span className="relative block aspect-[4/3] w-full shrink-0 overflow-hidden bg-surface-sunken">
+          <ApiImage image={item.image} size="card" alt="" className="absolute inset-0 size-full" />
+        </span>
+        <span className="flex flex-1 flex-col gap-0.5 p-3">
+          <span className="line-clamp-2 text-body font-semibold text-ink-900">{nameOf(locale, item)}</span>
+          <span className="tnum mt-auto text-caption font-semibold text-ink-800">
+            {price.from ? t('customer.restaurant.from', { price: formatMoney(price.ore, locale) }) : formatMoney(price.ore, locale)}
+          </span>
+        </span>
+      </button>
+      <QuickAdd item={item} onOpen={onOpen} className="absolute top-2 right-2" />
+    </div>
+  );
+}
+
 function MenuItemRow({ item, onOpen }: { item: MenuItem; onOpen: () => void }) {
   const t = useT();
   const locale = useLocale();
@@ -463,28 +553,38 @@ function MenuItemRow({ item, onOpen }: { item: MenuItem; onOpen: () => void }) {
   const description = descriptionOf(locale, item);
   const notInMode = mode === 'delivery' ? !item.deliveryAllowed : !item.pickupAllowed;
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-haspopup="dialog"
-      className="flex h-full w-full gap-3 rounded-lg border border-border-subtle bg-surface p-4 text-left shadow-e1 transition-shadow hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-    >
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-body-lg font-semibold text-ink-900">{nameOf(locale, item)}</span>
-        {description ? <span className="line-clamp-2 text-caption text-ink-600">{description}</span> : null}
-        <span className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-          <span className="tnum text-body font-semibold text-ink-900">
-            {price.from ? t('customer.restaurant.from', { price: formatMoney(price.ore, locale) }) : formatMoney(price.ore, locale)}
+    <div className="relative h-full">
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-haspopup="dialog"
+        className={cn(
+          'flex h-full w-full gap-3 rounded-lg border border-border-subtle bg-surface p-4 text-left shadow-e1 transition-shadow hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
+          !item.image && 'pr-16',
+        )}
+      >
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="text-body-lg font-semibold text-ink-900">{nameOf(locale, item)}</span>
+          {description ? <span className="line-clamp-2 text-caption text-ink-600">{description}</span> : null}
+          <span className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+            <span className="tnum text-body font-semibold text-ink-900">
+              {price.from ? t('customer.restaurant.from', { price: formatMoney(price.ore, locale) }) : formatMoney(price.ore, locale)}
+            </span>
+            {notInMode ? (
+              <Badge tone="neutral" size="sm">
+                {item.deliveryAllowed ? t('customer.restaurant.deliveryOnly') : t('customer.restaurant.pickupOnlyItem')}
+              </Badge>
+            ) : null}
           </span>
-          {notInMode ? (
-            <Badge tone="neutral" size="sm">
-              {item.deliveryAllowed ? t('customer.restaurant.deliveryOnly') : t('customer.restaurant.pickupOnlyItem')}
-            </Badge>
-          ) : null}
         </span>
-      </span>
-      {item.image ? <ApiImage image={item.image} size="thumb" alt="" className="size-24 shrink-0 rounded-md" /> : null}
-    </button>
+        {item.image ? (
+          <span className="relative size-24 shrink-0 overflow-hidden rounded-md bg-surface-sunken md:size-28">
+            <ApiImage image={item.image} size="thumb" alt="" className="absolute inset-0 size-full" />
+          </span>
+        ) : null}
+      </button>
+      <QuickAdd item={item} onOpen={onOpen} className="absolute right-6 bottom-6" />
+    </div>
   );
 }
 
