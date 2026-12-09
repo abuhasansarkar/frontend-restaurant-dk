@@ -83,7 +83,7 @@ export function CartView() {
         <h1 className="text-h1 font-bold text-ink-900">{t('customer.cart.title')}</h1>
         <p className="text-body text-ink-600">{t('customer.cart.itemCount', { count })}</p>
       </div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <div className="flex flex-col gap-4">
           {hasDelivery ? (
             <section className="flex flex-wrap items-center gap-3 rounded-lg border border-border-subtle bg-surface p-4">
@@ -142,12 +142,38 @@ export function CartView() {
               {t('customer.cart.checkout')}
             </Button>
           )}
-          {!data.orderable ? <p className="text-caption text-ink-600">{t('customer.checkout.invalid')}</p> : null}
+          {!data.orderable ? <BlockingReasons groups={data.groups} /> : null}
           {data.expiresAt ? (
             <p className="text-caption text-ink-500">{t('customer.cart.expires', { date: `${formatDateTime(data.expiresAt, locale)}` })}</p>
           ) : null}
         </aside>
       </div>
+    </div>
+  );
+}
+
+/** Why checkout is disabled: each restaurant's blocking issues, e.g. "Pizzeria: mangler 40,00 kr.". */
+function BlockingReasons({ groups }: { groups: CartGroup[] }) {
+  const t = useT();
+  const issueText = useIssueText();
+  const blocked = groups.map((g) => ({ ...g, issues: g.issues.filter((i) => i.blocking) })).filter((g) => !g.orderable && g.issues.length > 0);
+  if (blocked.length === 0) return <p className="text-caption text-ink-600">{t('customer.checkout.invalid')}</p>;
+  return (
+    <div role="status" className="flex flex-col gap-1.5 rounded-md bg-warning-tint p-3 text-caption text-ink-800">
+      <p className="font-semibold text-ink-900">{t('customer.cart.blockedTitle')}</p>
+      <ul className="flex flex-col gap-1">
+        {blocked.flatMap((g) =>
+          g.issues.map((issue, i) => (
+            <li key={`${g.restaurant.id}-${issue.code}-${i}`} className="flex gap-1.5">
+              <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-warning-ink" />
+              <span>
+                {groups.length > 1 ? <span className="font-semibold">{g.restaurant.name}: </span> : null}
+                {issueText(issue)}
+              </span>
+            </li>
+          )),
+        )}
+      </ul>
     </div>
   );
 }

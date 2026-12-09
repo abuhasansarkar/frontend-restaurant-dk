@@ -438,13 +438,19 @@ export function useRestaurantDetail(id: string) {
   });
 }
 
-export function useCheckouts(q: string, page: number) {
-  return useQuery(
-    paged<CheckoutRow>(
-      [...adminKeys.checkouts, { q: clean(q), page }],
-      async () => (await api.GET('/api/v1/admin/checkouts', { params: { query: { q: clean(q), page } } })).data,
-    ),
-  );
+export const CHECKOUT_STATES = ['all', 'open', 'done', 'cancelled'] as const;
+export type CheckoutState = (typeof CHECKOUT_STATES)[number];
+export type CheckoutFilters = { state: CheckoutState; from: string; to: string };
+
+export function useCheckouts(q: string, page: number, filters: CheckoutFilters = { state: 'all', from: '', to: '' }) {
+  const query = {
+    q: clean(q),
+    page,
+    state: filters.state === 'all' ? undefined : filters.state,
+    from: filters.from || undefined,
+    to: filters.to || undefined,
+  };
+  return useQuery(paged<CheckoutRow>([...adminKeys.checkouts, query], async () => (await api.GET('/api/v1/admin/checkouts', { params: { query } })).data));
 }
 
 export function useCheckoutDetail(id: string) {

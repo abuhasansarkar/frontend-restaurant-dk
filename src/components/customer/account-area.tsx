@@ -44,7 +44,7 @@ export function AccountArea({ children }: { children: ReactNode }) {
   const logout = useLogout('/login');
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">
       <nav aria-label={t('customer.account.title')} className="lg:sticky lg:top-20">
         <p className="mb-2 hidden text-caption font-semibold tracking-wide text-ink-600 uppercase lg:block">{t('customer.account.title')}</p>
         <Suspense fallback={<NavList />}>

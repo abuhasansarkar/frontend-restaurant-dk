@@ -14549,12 +14549,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Checkouts (search by order number, phone, email or id) */
+        /** Checkouts (search by order number, phone, email or id; filter by state and Copenhagen date range) */
         get: {
             parameters: {
                 query?: {
                     q?: string;
                     page?: number;
+                    state?: "open" | "done" | "cancelled";
+                    from?: string;
+                    to?: string;
                 };
                 header?: never;
                 path?: never;
@@ -21900,6 +21903,8 @@ export interface components {
             }[];
             /** @description F28 (absent when there are none): combos whose every slot can be filled right now (sold-out or out-of-window parts are left out). Filters apply: a combo passes only if every possible part passes; the price range uses `fromPriceOre`. */
             combos?: components["schemas"]["PublicCombo"][];
+            /** @description Absent without sales data: ids of the items included in the most orders over the last 30 days (at least 3 orders each, at most 6), most ordered first. Only items currently on the returned menu. */
+            popular?: string[];
             /** @description Only when `dietary` or `excludeAllergens` is used: the filters rely on the restaurant’s own declarations and are not a medical guarantee. */
             notice?: {
                 da: string;
@@ -23372,6 +23377,8 @@ export interface components {
                 name: string;
                 status: string;
                 rating: components["schemas"]["Rating"];
+                logo: components["schemas"]["Image"];
+                cover: components["schemas"]["Image"];
                 /** Format: date-time */
                 addedAt: string;
             }[];

@@ -15,7 +15,8 @@ import { toast } from '@/components/ui/toast';
 import { isApiError } from '@/lib/api/errors';
 import { useAddToCart } from '@/lib/customer/cart';
 import { customerErrorMessage } from '@/lib/customer/errors';
-import { ApiImage } from '@/lib/customer/api-image';
+import { ApiImage, imageUrl } from '@/lib/customer/api-image';
+import { recentActions } from '@/lib/customer/recent';
 import { locationActions, useLocationState } from '@/lib/customer/location';
 import { descriptionOf, nameOf } from '@/lib/customer/localized';
 import { displayPrice, useMenu, useRestaurant, useReviews, type MenuCategory, type MenuItem, type PublicRestaurant } from '@/lib/customer/menu';
@@ -56,6 +57,12 @@ export function RestaurantView() {
   const at = location?.address ?? null;
   const restaurant = useRestaurant(slug, location === undefined ? undefined : at);
   const menu = useMenu(slug);
+  const seen = restaurant.data;
+
+  // Remember the visit on this device for "Senest set" on home and search.
+  useEffect(() => {
+    if (seen) recentActions.add({ id: seen.id, slug: seen.slug, name: seen.name, logo: imageUrl(seen.logo) });
+  }, [seen]);
 
   if (restaurant.isPending || location === undefined) return <RestaurantSkeleton />;
   if (restaurant.isError) {
@@ -83,7 +90,7 @@ export function RestaurantView() {
           ) : menu.isError ? (
             <ErrorState error={menu.error} onRetry={() => menu.refetch()} />
           ) : (
-            <Menu categories={menu.data.categories} combos={menu.data.combos ?? []} />
+            <Menu categories={menu.data.categories} combos={menu.data.combos ?? []} popular={menu.data.popular ?? []} />
           )}
           <Reviews slug={slug} />
           <RestaurantRail id="rail-explore" title={t('customer.rails.moreToExplore')} filters={{}} excludeId={r.id} min={2} />
@@ -329,7 +336,7 @@ interface MenuSection {
 
 const COMBO_SECTION = 'combos';
 
-function Menu({ categories, combos }: { categories: MenuCategory[]; combos: PublicCombo[] }) {
+function Menu({ categories, combos, popular }: { categories: MenuCategory[]; combos: PublicCombo[]; popular: string[] }) {
   const t = useT();
   const locale = useLocale();
   const [query, setQuery] = useState('');
@@ -367,15 +374,20 @@ function Menu({ categories, combos }: { categories: MenuCategory[]; combos: Publ
     return sections.map((s) => ({ ...s, items: s.items.filter(matches), combos: s.combos.filter(matches) })).filter((s) => s.items.length || s.combos.length);
   }, [sections, debounced]);
 
-  // Featured: the first dish with a photo from each category (the menu order is the restaurant's choice).
-  const featured = useMemo(
-    () =>
-      categories
+  // "Populære retter" from real orders (the API sends the most ordered item ids); until a restaurant has
+  // enough sales, "Udvalgte" falls back to the first dish with a photo per category (the restaurant's order).
+  const itemsById = useMemo(() => new Map(categories.flatMap((c) => c.items.map((i) => [i.id, i] as const))), [categories]);
+  const { featured, isPopular } = useMemo(() => {
+    const top = popular.map((id) => itemsById.get(id)).filter((i): i is MenuItem => !!i);
+    if (top.length >= 3) return { featured: top, isPopular: true };
+    return {
+      featured: categories
         .map((c) => c.items.find((i) => i.image))
         .filter((i): i is MenuItem => !!i)
         .slice(0, 8),
-    [categories],
-  );
+      isPopular: false,
+    };
+  }, [categories, itemsById, popular]);
 
   // Highlight the category whose heading most recently scrolled past the sticky nav.
   useEffect(() => {
@@ -389,7 +401,15 @@ function Menu({ categories, combos }: { categories: MenuCategory[]; combos: Publ
       { rootMargin: '-140px 0px -60% 0px' },
     );
     sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
+    // Back above the first category (scrolled to the top): nothing is "current" any more.
+    const onScroll = () => {
+      if (sections[0]!.getBoundingClientRect().top > window.innerHeight * 0.4) setActive(null);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [visible]);
 
   if (!sections.length) {
@@ -429,12 +449,13 @@ function Menu({ categories, combos }: { categories: MenuCategory[]; combos: Publ
       {!debounced.trim() && featured.length >= 3 ? (
         <section aria-labelledby="featured-title" className="flex flex-col gap-3">
           <h2 id="featured-title" className="text-h2 font-bold text-ink-900">
-            {t('customer.restaurant.featured')}
+            {isPopular ? t('customer.restaurant.popular') : t('customer.restaurant.featured')}
           </h2>
+          {isPopular ? <p className="-mt-2 text-caption text-ink-600">{t('customer.restaurant.popularHint')}</p> : null}
           <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
-            {featured.map((item) => (
+            {featured.map((item, i) => (
               <li key={item.id} className="w-44 shrink-0 snap-start sm:w-52">
-                <FeaturedCard item={item} onOpen={() => setOpenItem(item)} />
+                <FeaturedCard item={item} rank={isPopular ? i + 1 : undefined} onOpen={() => setOpenItem(item)} />
               </li>
             ))}
           </ul>
@@ -465,7 +486,7 @@ function Menu({ categories, combos }: { categories: MenuCategory[]; combos: Publ
               <ul className="mt-3 grid gap-3 md:grid-cols-2">
                 {c.combos.map((combo) => (
                   <li key={combo.id}>
-                    <ComboRow combo={combo} onOpen={() => setOpenCombo(combo)} />
+                    <ComboRow combo={combo} itemsById={itemsById} onOpen={() => setOpenCombo(combo)} />
                   </li>
                 ))}
                 {c.items.map((item) => (
@@ -523,7 +544,7 @@ function QuickAdd({ item, onOpen, className }: { item: MenuItem; onOpen: () => v
   );
 }
 
-function FeaturedCard({ item, onOpen }: { item: MenuItem; onOpen: () => void }) {
+function FeaturedCard({ item, rank, onOpen }: { item: MenuItem; rank?: number; onOpen: () => void }) {
   const t = useT();
   const locale = useLocale();
   const price = displayPrice(item);
@@ -537,6 +558,11 @@ function FeaturedCard({ item, onOpen }: { item: MenuItem; onOpen: () => void }) 
       >
         <span className="relative block aspect-[4/3] w-full shrink-0 overflow-hidden bg-surface-sunken">
           <ApiImage image={item.image} size="card" alt="" className="absolute inset-0 size-full" />
+          {rank ? (
+            <span className="absolute top-2 left-2 rounded-full bg-ink-900/85 px-2 py-0.5 text-caption font-bold text-white">
+              {t('customer.restaurant.popularRank', { rank })}
+            </span>
+          ) : null}
         </span>
         <span className="flex flex-1 flex-col gap-0.5 p-3">
           <span className="line-clamp-2 text-body font-semibold text-ink-900">{nameOf(locale, item)}</span>
@@ -593,11 +619,16 @@ function MenuItemRow({ item, onOpen }: { item: MenuItem; onOpen: () => void }) {
   );
 }
 
-function ComboRow({ combo, onOpen }: { combo: PublicCombo; onOpen: () => void }) {
+function ComboRow({ combo, itemsById, onOpen }: { combo: PublicCombo; itemsById: Map<string, MenuItem>; onOpen: () => void }) {
   const t = useT();
   const locale = useLocale();
   const description = descriptionOf(locale, combo);
   const parts = combo.slots.map((s) => nameOf(locale, s)).join(' · ');
+  // Combos have no photo of their own: show the first pictured choice of up to three slots.
+  const images = combo.slots
+    .map((slot) => slot.choices.map((c) => itemsById.get(c.itemId)?.image).find(Boolean))
+    .filter((img): img is NonNullable<MenuItem['image']> => !!img)
+    .slice(0, 3);
   return (
     <button
       type="button"
@@ -617,6 +648,21 @@ function ComboRow({ combo, onOpen }: { combo: PublicCombo; onOpen: () => void })
           {comboHasSupplements(combo) ? t('customer.restaurant.from', { price: formatMoney(combo.fromPriceOre, locale) }) : formatMoney(combo.priceOre, locale)}
         </span>
       </span>
+      {images.length ? (
+        <span aria-hidden className="relative size-24 shrink-0 overflow-hidden rounded-md bg-surface-sunken sm:size-28">
+          {images.length === 1 ? (
+            <ApiImage image={images[0]} size="thumb" alt="" className="absolute inset-0 size-full" />
+          ) : (
+            <span className={cn('grid size-full gap-0.5', images.length === 2 ? 'grid-cols-2' : 'grid-cols-2 grid-rows-2')}>
+              {images.map((img, i) => (
+                <span key={i} className={cn('relative overflow-hidden', images.length === 3 && i === 0 && 'row-span-2')}>
+                  <ApiImage image={img} size="thumb" alt="" className="absolute inset-0 size-full" />
+                </span>
+              ))}
+            </span>
+          )}
+        </span>
+      ) : null}
     </button>
   );
 }

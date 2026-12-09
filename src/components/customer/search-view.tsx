@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { Search, UtensilsCrossed } from 'lucide-react';
+import { Search, TrendingUp, UtensilsCrossed } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input, NativeSelect } from '@/components/ui/field';
 import { EmptyState, ErrorState } from '@/components/ui/states';
@@ -14,6 +14,8 @@ import { cn } from '@/lib/cn';
 import { formatMoney, formatNumber } from '@/lib/format';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { AddressSearch } from './address-search';
+import { CuisineRail } from './cuisine-rail';
+import { RecentRail } from './recent-rail';
 import { RestaurantCard, RestaurantCardSkeleton } from './restaurant-card';
 
 const SORTS: SearchSort[] = ['relevance', 'price_asc', 'price_desc'];
@@ -95,7 +97,43 @@ export function SearchView() {
           action={<AddressSearch className="w-full max-w-md text-left" onSelect={locationActions.setAddress} />}
         />
       ) : q.trim().length < 2 ? (
-        <EmptyState icon={<Search />} title={t('customer.search.startTitle')} body={q ? t('customer.search.minChars') : t('customer.search.startBody')} />
+        <div className="flex flex-col gap-8">
+          {q ? <p className="text-body text-ink-600">{t('customer.search.minChars')}</p> : null}
+          <section aria-labelledby="search-popular" className="flex flex-col gap-3">
+            <h2 id="search-popular" className="flex items-center gap-2 text-h3 font-bold text-ink-900">
+              <TrendingUp aria-hidden className="size-5 text-ink-500" />
+              {t('customer.search.popular')}
+            </h2>
+            <ul className="flex flex-wrap gap-2">
+              {t('customer.search.popularTerms')
+                .split(',')
+                .map((term) => term.trim())
+                .filter(Boolean)
+                .map((term) => (
+                  <li key={term}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDraft(term);
+                        go({ q: term });
+                      }}
+                      className="inline-flex h-10 items-center gap-2 rounded-full border border-border-subtle bg-surface px-4 text-body font-semibold text-ink-800 shadow-e1 hover:border-brand-300 hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-brand-600"
+                    >
+                      <Search aria-hidden className="size-4 text-ink-500" />
+                      {term}
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          </section>
+          <section aria-labelledby="search-cuisines" className="flex flex-col gap-3">
+            <h2 id="search-cuisines" className="text-h3 font-bold text-ink-900">
+              {t('customer.search.browseCuisines')}
+            </h2>
+            <CuisineRail onChange={(code) => router.push(href(code ? `/restaurants?cuisine=${encodeURIComponent(code)}` : '/restaurants'))} />
+          </section>
+          <RecentRail id="search-recent" />
+        </div>
       ) : search.isError ? (
         <ErrorState error={search.error} onRetry={() => search.refetch()} />
       ) : (

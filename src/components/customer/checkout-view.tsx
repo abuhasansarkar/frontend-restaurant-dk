@@ -240,7 +240,7 @@ export function CheckoutView() {
         </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
         <div className="flex flex-col gap-4">
           <Section id="contact-title" title={t('customer.checkout.contact')}>
             {!user ? (
@@ -627,7 +627,7 @@ function QuoteSummary({ quote: q }: { quote: QuoteGroup }) {
 
 function CheckoutSkeleton() {
   return (
-    <div aria-busy className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+    <div aria-busy className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
       <div className="flex flex-col gap-4">
         <Skeleton className="h-10 w-48" />
         <Skeleton className="h-40 rounded-lg" />

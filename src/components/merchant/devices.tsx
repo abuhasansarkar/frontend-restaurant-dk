@@ -18,6 +18,7 @@ import { formatPairingCode, usePosDevices, useStaff, useStaffActions, type Kitch
 import type { Schemas } from '@/lib/api/client';
 import type { MessageKey } from '@/i18n/translate';
 import { useLocale, useT } from '@/i18n/client';
+import { ReceiptPrinter } from './receipt-printer';
 import { SettingsTabs } from './settings-nav';
 
 const ERRORS: Partial<Record<string, MessageKey>> = {
@@ -35,7 +36,7 @@ const card = 'flex flex-col gap-4 rounded-lg border border-border-subtle bg-surf
 type PosDevice = Schemas['PosDevice'];
 type Pairing = { deviceId: string; name: string; code: string; expiresAt: string };
 
-/** `/merchant/[rid]/settings/devices` (M14): kitchen screens and POS terminals. */
+/** `/merchant/[rid]/settings/devices` (M14): kitchen screens, this device's receipt printer and POS terminals. */
 export function DevicesPage() {
   const t = useT();
   const { can } = useMerchant();
@@ -45,6 +46,7 @@ export function DevicesPage() {
       <SettingsTabs />
       <div className="flex max-w-4xl flex-col gap-6">
         <KitchenScreens />
+        <ReceiptPrinter className={card} />
         {can('merchant.settings.write') ? <Terminals /> : null}
       </div>
     </div>

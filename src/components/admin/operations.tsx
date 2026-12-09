@@ -38,6 +38,8 @@ import {
   useAdminUsers,
   useCheckoutDetail,
   useCheckouts,
+  CHECKOUT_STATES,
+  type CheckoutFilters,
   useComplaint,
   useComplaints,
   useCustomerDetail,
@@ -65,15 +67,38 @@ export function OrdersPage() {
   const href = useHref();
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
+  const [filters, setFilters] = useState<CheckoutFilters>({ state: 'all', from: '', to: '' });
   const debounced = useDebounced(q, 300);
-  const list = useCheckouts(debounced, page);
+  const list = useCheckouts(debounced, page, filters);
   const rows = list.data ?? [];
+  const setFilter = (next: Partial<CheckoutFilters>) => (setFilters((f) => ({ ...f, ...next })), setPage(1));
+  const dirty = filters.state !== 'all' || !!filters.from || !!filters.to || !!q;
 
   return (
     <Need perm="admin.order.read">
       <div className="flex flex-col gap-6">
         <PageHeader className="mb-0" title={t('nav.admin.orders')} description={t('admin.orders.intro')} />
-        <SearchBox value={q} onChange={(v) => (setQ(v), setPage(1))} label={t('admin.orders.search')} />
+        <FilterTabs
+          value={filters.state}
+          options={CHECKOUT_STATES}
+          onChange={(state) => setFilter({ state })}
+          label={t('admin.orders.stateLabel')}
+          render={(v) => t(`admin.orders.state.${v}`)}
+        />
+        <div className="flex flex-wrap items-end gap-3">
+          <SearchBox value={q} onChange={(v) => (setQ(v), setPage(1))} label={t('admin.orders.search')} />
+          <Field label={t('admin.orders.from')} className="w-44">
+            <Input type="date" value={filters.from} max={filters.to || undefined} onChange={(e) => setFilter({ from: e.target.value })} />
+          </Field>
+          <Field label={t('admin.orders.to')} className="w-44">
+            <Input type="date" value={filters.to} min={filters.from || undefined} onChange={(e) => setFilter({ to: e.target.value })} />
+          </Field>
+          {dirty ? (
+            <Button variant="ghost" onClick={() => (setQ(''), setFilters({ state: 'all', from: '', to: '' }), setPage(1))}>
+              {t('admin.orders.clearFilters')}
+            </Button>
+          ) : null}
+        </div>
         <ListState query={list} empty={rows.length === 0} emptyTitle={t('admin.common.noResults')}>
           <DataTable
             caption={t('nav.admin.orders')}
@@ -82,7 +107,7 @@ export function OrdersPage() {
           >
             {rows.map((c) => (
               <tr key={c.id} className="hover:bg-surface-sunken">
-                <th scope="row" className={td}>
+                <th scope="row" className={`${td} whitespace-nowrap`}>
                   <Link href={href(`/admin/orders/${c.id}`)} className={`${link} tnum`}>
                     {c.orders.map((o) => o.orderNumber).join(', ') || shortId(c.id)}
                   </Link>
@@ -90,7 +115,7 @@ export function OrdersPage() {
                 <td className={`${td} tnum whitespace-nowrap`}>{formatDateTime(c.createdAt, locale)}</td>
                 <td className={td}>
                   <span className="block">{c.contact.name}</span>
-                  <span className="tnum text-caption text-ink-600">{formatPhone(c.contact.phone)}</span>
+                  <span className="tnum text-caption whitespace-nowrap text-ink-600">{formatPhone(c.contact.phone)}</span>
                 </td>
                 <td className={td}>
                   <ul className="flex flex-col gap-1">
@@ -102,7 +127,7 @@ export function OrdersPage() {
                     ))}
                   </ul>
                 </td>
-                <td className={`${td} tnum text-right font-semibold`}>{formatMoney(c.totalOre, locale)}</td>
+                <td className={`${td} tnum text-right font-semibold whitespace-nowrap`}>{formatMoney(c.totalOre, locale)}</td>
               </tr>
             ))}
           </DataTable>

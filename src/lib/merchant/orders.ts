@@ -49,7 +49,7 @@ export const ACCEPT_WINDOW_MS = 8 * 60_000;
 export const ordersKey = (rid: string) => ['merchant', rid, 'orders'] as const;
 const activeKey = (rid: string) => [...ordersKey(rid), 'active'] as const;
 const scheduledKey = (rid: string) => [...ordersKey(rid), 'scheduled'] as const;
-const orderKey = (rid: string, oid: string) => [...ordersKey(rid), 'one', oid] as const;
+export const orderKey = (rid: string, oid: string) => [...ordersKey(rid), 'one', oid] as const;
 export const restaurantKey = (rid: string) => ['merchant', rid, 'restaurant'] as const;
 
 // ---- Reads -------------------------------------------------------------------------------------

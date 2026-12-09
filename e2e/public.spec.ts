@@ -152,6 +152,39 @@ test.describe('pickup nearby page', () => {
   });
 });
 
+test.describe('pickup map search area', () => {
+  test('panning the map offers "Søg i dette område" and lists around the centre', async ({ page }) => {
+    await setDemoAddress(page);
+    await page.goto('/pickup');
+    const map = page.getByRole('region', { name: 'Kort over restauranter til afhentning' }).last();
+    await expect(map.getByRole('button', { name: /^Demo Sushi, .* km væk$/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Søg i dette område' })).toHaveCount(0);
+    await map.focus();
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+    await page.getByRole('button', { name: 'Søg i dette område' }).click();
+    await expect(page.getByText('omkring kortets midte')).toBeVisible();
+    await page.getByRole('button', { name: 'Tilbage til min adresse' }).click();
+    await expect(page.getByText('omkring kortets midte')).toHaveCount(0);
+  });
+});
+
+test.describe('search start and recently viewed (C06)', () => {
+  test('popular searches run a search; a visited restaurant shows under "Senest set"', async ({ page }) => {
+    await setDemoAddress(page);
+    await page.goto(`/r/${DEMO.restaurantSlug}`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Demo Pizzeria' })).toBeVisible();
+    await page.goto('/search');
+    await expect(page.getByRole('heading', { name: 'Populære søgninger' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Udforsk køkkener' })).toBeVisible();
+    const recent = page.getByRole('region', { name: 'Senest set' });
+    await expect(recent.getByRole('link', { name: 'Demo Pizzeria' })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Pizza', exact: true }).first().click();
+    await expect(page).toHaveURL(/q=Pizza/);
+    await expect(page.getByRole('heading', { name: 'Restauranter' })).toBeVisible();
+  });
+});
+
 test.describe('SEO and install metadata', () => {
   test('sitemap lists cities and restaurants with alternates', async ({ request }) => {
     const xml = await (await request.get('/sitemap.xml')).text();

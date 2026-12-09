@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Clock, Pencil, Plus, Search, TriangleAlert, UtensilsCrossed } from 'lucide-react';
+import { ArrowDown, ArrowUp, Clock, ImageOff, Pencil, Plus, Search, TriangleAlert, UtensilsCrossed } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Checkbox, Switch } from '@/components/ui/checkbox';
 import { Dialog, DialogClose, DialogContent, Sheet, SheetContent } from '@/components/ui/dialog';
@@ -14,7 +14,9 @@ import { toast } from '@/components/ui/toast';
 import { FormError } from '@/components/auth/form-error';
 import { PageHeader } from '@/components/shell/page-header';
 import { useMerchant } from '@/components/shell/merchant-area';
+import type { Schemas } from '@/lib/api/client';
 import { isApiError } from '@/lib/api/errors';
+import { ApiImage } from '@/lib/customer/api-image';
 import { nameOf } from '@/lib/customer/localized';
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatMoney } from '@/lib/format';
@@ -213,7 +215,7 @@ function ItemsTab({
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <p aria-live="polite" className="sr-only">
         {announce}
       </p>
@@ -397,7 +399,14 @@ function ItemRow({ item, first, last, reorder, onMove }: { item: MenuItem; first
           </IconButton>
         </span>
       ) : null}
-      <div className="min-w-48 flex-1">
+      <span aria-hidden className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-sunken text-ink-400">
+        {item.image ? (
+          <ApiImage image={item.image as Schemas['Image']} size="thumb" alt="" className={cn('size-full object-cover', state !== 'available' && 'grayscale')} />
+        ) : (
+          <ImageOff className="size-5" />
+        )}
+      </span>
+      <div className="min-w-0 flex-1 basis-48">
         <p className="flex flex-wrap items-center gap-2">
           {can('menu.write') ? (
             <Link href={href(`/merchant/${rid}/menu/items/${item.id}`)} className="font-semibold text-ink-900 underline-offset-4 hover:underline">
@@ -429,20 +438,22 @@ function ItemRow({ item, first, last, reorder, onMove }: { item: MenuItem; first
             .join(' · ')}
         </p>
       </div>
-      <span className="tnum w-32 text-right font-semibold text-ink-900">
-        {min === max ? formatMoney(min, locale) : t('merchant.menu.from', { price: formatMoney(min, locale) })}
-      </span>
-      <StatusChip domain="menuItem" value={state} size="sm" className="w-28 justify-center" />
-      {can('menu.availability.write') ? (
-        <label className="w-48">
-          <span className="sr-only">{t('merchant.menu.availabilityFor', { name })}</span>
-          <NativeSelect value={current} onChange={(e) => setAvailability(e.target.value as 'available' | 'today' | 'hidden')}>
-            <option value="available">{t('merchant.menu.availability.available')}</option>
-            <option value="today">{t('merchant.menu.availability.today')}</option>
-            <option value="hidden">{t('merchant.menu.availability.hidden')}</option>
-          </NativeSelect>
-        </label>
-      ) : null}
+      <div className="ml-16 flex w-full flex-wrap items-center gap-x-4 gap-y-2 sm:ml-0 sm:w-auto">
+        <span className="tnum min-w-24 font-semibold text-ink-900 sm:text-right">
+          {min === max ? formatMoney(min, locale) : t('merchant.menu.from', { price: formatMoney(min, locale) })}
+        </span>
+        <StatusChip domain="menuItem" value={state} size="sm" className="w-28 justify-center" />
+        {can('menu.availability.write') ? (
+          <label className="w-40">
+            <span className="sr-only">{t('merchant.menu.availabilityFor', { name })}</span>
+            <NativeSelect value={current} onChange={(e) => setAvailability(e.target.value as 'available' | 'today' | 'hidden')}>
+              <option value="available">{t('merchant.menu.availability.available')}</option>
+              <option value="today">{t('merchant.menu.availability.today')}</option>
+              <option value="hidden">{t('merchant.menu.availability.hidden')}</option>
+            </NativeSelect>
+          </label>
+        ) : null}
+      </div>
     </li>
   );
 }

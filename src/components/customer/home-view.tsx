@@ -6,12 +6,16 @@ import { Map, MapPin } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSession } from '@/lib/auth/session';
 import { locationActions, useLocationState } from '@/lib/customer/location';
-import type { ListFilters } from '@/lib/customer/restaurants';
+import { useRestaurantList, type ListFilters } from '@/lib/customer/restaurants';
 import { useHref, useT } from '@/i18n/client';
 import { AddressSearch } from './address-search';
 import { BannerCarousel } from './banner-carousel';
 import { RestaurantBrowser } from './restaurant-browser';
+import { RecentRail } from './recent-rail';
 import { RestaurantRail } from './restaurant-rail';
+
+/** Rails (fastest, top rated) only pay off once the list is long enough to scroll past. */
+const RAILS_MIN_TOTAL = 12;
 
 /** C01 — hero with the address search until an address is chosen, then nearby restaurants. */
 export function HomeView() {
@@ -21,6 +25,8 @@ export function HomeView() {
   const session = useSession();
   const [filters, setFilters] = useState<ListFilters>({});
   const firstName = session.data?.user.firstName;
+  const all = useRestaurantList(location?.address, location?.mode ?? 'delivery', {});
+  const total = all.data?.pages[0]?.total ?? 0;
 
   return (
     <div className="flex flex-col gap-10">
@@ -69,7 +75,9 @@ export function HomeView() {
       ) : null}
       {location?.address ? <BannerCarousel city={location.address.city} /> : null}
       {/* Rails only while no filter is chosen: with one, the list below answers the question. */}
-      {location?.address && !filters.cuisine && !filters.openNow && !filters.freeDelivery && !filters.minRating ? (
+      {location?.address && !filters.cuisine && !filters.openNow && !filters.freeDelivery && !filters.minRating ? <RecentRail id="home-recent" /> : null}
+      {/* With only a handful of restaurants the rails would repeat the list below, so they wait until there are RAILS_MIN_TOTAL. */}
+      {location?.address && total >= RAILS_MIN_TOTAL && !filters.cuisine && !filters.openNow && !filters.freeDelivery && !filters.minRating ? (
         <>
           <RestaurantRail id="rail-fastest" title={t('customer.rails.fastest')} filters={{ sort: 'eta' }} seeAll="sort=eta" />
           <RestaurantRail id="rail-rated" title={t('customer.rails.topRated')} filters={{ sort: 'rating' }} seeAll="sort=rating" rated min={2} />

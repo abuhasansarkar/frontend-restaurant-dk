@@ -2786,6 +2786,14 @@
             },
             "description": "F28 (absent when there are none): combos whose every slot can be filled right now (sold-out or out-of-window parts are left out). Filters apply: a combo passes only if every possible part passes; the price range uses `fromPriceOre`."
           },
+          "popular": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Absent without sales data: ids of the items included in the most orders over the last 30 days (at least 3 orders each, at most 6), most ordered first. Only items currently on the returned menu."
+          },
           "notice": {
             "type": "object",
             "properties": {
@@ -8550,6 +8558,12 @@
                 "rating": {
                   "$ref": "#/components/schemas/Rating"
                 },
+                "logo": {
+                  "$ref": "#/components/schemas/Image"
+                },
+                "cover": {
+                  "$ref": "#/components/schemas/Image"
+                },
                 "addedAt": {
                   "type": "string",
                   "format": "date-time"
@@ -8561,6 +8575,8 @@
                 "name",
                 "status",
                 "rating",
+                "logo",
+                "cover",
                 "addedAt"
               ]
             }
@@ -29865,7 +29881,7 @@
         "tags": [
           "Admin"
         ],
-        "summary": "Checkouts (search by order number, phone, email or id)",
+        "summary": "Checkouts (search by order number, phone, email or id; filter by state and Copenhagen date range)",
         "x-permissions": [
           "admin.order.read"
         ],
@@ -29889,6 +29905,37 @@
             },
             "required": false,
             "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "done",
+                "cancelled"
+              ]
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "required": false,
+            "name": "to",
             "in": "query"
           }
         ],

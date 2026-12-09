@@ -27,7 +27,7 @@ export async function LegalPage({ doc, children }: { doc: LegalDoc; children?: R
         <p className="max-w-[72ch] text-body-lg text-ink-800">{brandify(doc.intro)}</p>
       </header>
       {!APPROVED ? <Alert tone="warning">{t('customer.legal.draft')}</Alert> : null}
-      <div className="grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">
         <nav aria-labelledby="toc-title" className="rounded-lg border border-border-subtle bg-surface p-4 lg:sticky lg:top-20">
           <p id="toc-title" className="mb-2 text-caption font-semibold tracking-wide text-ink-600 uppercase">
             {t('customer.legal.onThisPage')}

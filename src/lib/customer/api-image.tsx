@@ -19,6 +19,11 @@ function pick(image: ApiImageData, size: Size): Variant | undefined {
   return undefined;
 }
 
+/** A single WebP URL for an API image (for places that store a plain URL, e.g. recently viewed). */
+export function imageUrl(image: ApiImageData | null | undefined, size: Size = 'thumb'): string | null {
+  return (image && pick(image, size)?.webp) ?? null;
+}
+
 /** `<picture>` with AVIF → WebP → JPEG for an API image; renders nothing without one. */
 export function ApiImage({
   image,

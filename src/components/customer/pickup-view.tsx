@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { MapPinOff, Store } from 'lucide-react';
+import { LocateFixed, MapPinOff, Store } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/field';
 import { EmptyState, ErrorState } from '@/components/ui/states';
@@ -13,7 +13,7 @@ import { formatNumber } from '@/lib/format';
 import { useLocale, useT } from '@/i18n/client';
 import { AddressSearch } from './address-search';
 import { RestaurantCard, RestaurantCardSkeleton } from './restaurant-card';
-import { TileMap, type MapMarker } from './tile-map';
+import { TileMap, type LatLng, type MapMarker } from './tile-map';
 
 const SORTS: Sort[] = ['distance', 'rating', 'eta', 'recommended'];
 
@@ -43,7 +43,9 @@ export function PickupView() {
   const location = useLocationState();
   const [filters, setFilters] = useState<ListFilters>({ sort: 'distance' });
   const [selected, setSelected] = useState<string | null>(null);
-  const list = useRestaurantList(location?.address, 'pickup', filters);
+  // After "Søg i dette område": list around the map's centre instead of the address.
+  const [areaCenter, setAreaCenter] = useState<LatLng | null>(null);
+  const list = useRestaurantList(areaCenter ?? location?.address, 'pickup', filters);
   const area = useServiceArea(location?.address?.postcode);
 
   useEffect(() => {
@@ -64,6 +66,11 @@ export function PickupView() {
       dimmed: !r.status.open,
     }));
   const here = location?.address ? { lat: location.address.lat, lng: location.address.lng } : null;
+
+  function searchArea(center: LatLng) {
+    setSelected(null);
+    setAreaCenter(center);
+  }
 
   function pick(id: string) {
     setSelected(id);
@@ -107,14 +114,25 @@ export function PickupView() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
       <div className="flex min-w-0 flex-col gap-4">
         <div>
           {heading}
           {list.isSuccess ? (
             <p className="text-caption text-ink-600" aria-live="polite">
               {t('customer.list.count', { count: formatNumber(total, locale) })}
+              {areaCenter ? ` · ${t('customer.map.showingArea')}` : null}
             </p>
+          ) : null}
+          {areaCenter ? (
+            <button
+              type="button"
+              onClick={() => setAreaCenter(null)}
+              className="mt-1 inline-flex items-center gap-1 rounded-md text-caption font-semibold text-brand-800 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600"
+            >
+              <LocateFixed aria-hidden className="size-4" />
+              {t('customer.map.backToAddress')}
+            </button>
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -137,7 +155,16 @@ export function PickupView() {
         </div>
 
         {/* On small screens the map comes first, above the cards. */}
-        <TileMap label={t('customer.map.label')} markers={markers} here={here} selectedId={selected} onSelect={pick} className="h-72 sm:h-96 lg:hidden" />
+        <TileMap
+          label={t('customer.map.label')}
+          markers={markers}
+          here={here}
+          focus={areaCenter}
+          selectedId={selected}
+          onSelect={pick}
+          onSearchArea={searchArea}
+          className="h-72 sm:h-96 lg:hidden"
+        />
 
         {list.isPending ? (
           <div className="grid gap-4 sm:grid-cols-2">
@@ -178,8 +205,10 @@ export function PickupView() {
           label={t('customer.map.label')}
           markers={markers}
           here={here}
+          focus={areaCenter}
           selectedId={selected}
           onSelect={pick}
+          onSearchArea={searchArea}
           className="h-[calc(100dvh-6.5rem)] min-h-96"
         />
       </div>

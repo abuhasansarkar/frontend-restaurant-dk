@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus, Search } from 'lucide-react';
 import { IconButton } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { useT } from '@/i18n/client';
@@ -19,7 +19,7 @@ const MAX_ZOOM = 18;
 const TILE_URL = process.env.NEXT_PUBLIC_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const COPENHAGEN = { lat: 55.6761, lng: 12.5683 };
 
-interface LatLng {
+export interface LatLng {
   lat: number;
   lng: number;
 }
@@ -83,6 +83,8 @@ export function TileMap({
   onSelect,
   label,
   className,
+  onSearchArea,
+  focus,
 }: {
   markers: MapMarker[];
   /** The customer's address. */
@@ -91,19 +93,26 @@ export function TileMap({
   onSelect?: (id: string) => void;
   label: string;
   className?: string;
+  /** Shows "Search this area" once the user has panned or zoomed away; called with the map's centre. */
+  onSearchArea?: (center: LatLng) => void;
+  /** Fit around this point instead of `here` (after searching another area). */
+  focus?: LatLng | null;
 }) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; cx: number; cy: number; moved: boolean } | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [userView, setUserView] = useState<View | null>(null);
+  const [searched, setSearched] = useState<View | null>(null);
+  const anchorPoint = focus ?? here;
 
   // A new set of points re-fits the map (and forgets where the user had panned to).
-  const fitKey = [...markers.map((m) => `${m.id}:${m.lat},${m.lng}`), here ? `${here.lat},${here.lng}` : ''].join('|');
+  const fitKey = [...markers.map((m) => `${m.id}:${m.lat},${m.lng}`), anchorPoint ? `${anchorPoint.lat},${anchorPoint.lng}` : ''].join('|');
   const [seenKey, setSeenKey] = useState(fitKey);
   if (seenKey !== fitKey) {
     setSeenKey(fitKey);
     setUserView(null);
+    setSearched(null);
   }
 
   useEffect(() => {
@@ -117,13 +126,23 @@ export function TileMap({
   }, []);
 
   const fitted = useMemo(
-    () => (size.w ? fit([...markers, ...(here ? [here] : [])], size.w, size.h, size.w < 520 ? { x: 32, y: 40 } : undefined) : null),
+    () => (size.w ? fit([...markers, ...(anchorPoint ? [anchorPoint] : [])], size.w, size.h, size.w < 520 ? { x: 32, y: 40 } : undefined) : null),
     // fitKey stands for markers + here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [fitKey, size.w, size.h],
   );
   const view = userView ?? fitted;
   const compact = size.w > 0 && size.w < 520;
+
+  // "Search this area" appears after a zoom or a pan of more than ~a fifth of the map since the last fit or search.
+  const base = searched ?? fitted;
+  const awayFromBase = (() => {
+    if (!onSearchArea || !userView || !base) return false;
+    if (userView.z !== base.z) return true;
+    const a = project(userView, userView.z);
+    const b = project(base, userView.z);
+    return Math.hypot(a.x - b.x, a.y - b.y) > Math.min(size.w, size.h) / 5;
+  })();
 
   const zoomBy = (delta: number) => {
     if (!view) return;
@@ -306,6 +325,21 @@ export function TileMap({
             })()
           : null}
       </div>
+      {awayFromBase && view ? (
+        <div className="pointer-events-none absolute inset-x-0 top-3 z-30 flex justify-center">
+          <button
+            type="button"
+            onClick={() => {
+              setSearched(view);
+              onSearchArea?.({ lat: view.lat, lng: view.lng });
+            }}
+            className="pointer-events-auto inline-flex h-10 items-center gap-2 rounded-full bg-ink-900 px-4 text-caption font-semibold text-white shadow-e3 hover:bg-ink-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          >
+            <Search aria-hidden className="size-4" />
+            {t('customer.map.searchArea')}
+          </button>
+        </div>
+      ) : null}
       <div className="absolute top-3 right-3 z-30 flex flex-col overflow-hidden rounded-md border border-border-subtle bg-surface shadow-e2">
         <IconButton size="sm" label={t('customer.map.zoomIn')} onClick={() => zoomBy(1)} className="rounded-none">
           <Plus aria-hidden />

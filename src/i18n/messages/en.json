@@ -743,7 +743,17 @@
       "refundAmount": "Amount (DKK)",
       "refundMax": "At most {max}",
       "refundAmountInvalid": "Enter an amount between 0.01 kr. and what can be refunded.",
-      "refunded": "The refund is sent"
+      "refunded": "The refund is sent",
+      "stateLabel": "Filter by status",
+      "state": {
+        "all": "All",
+        "open": "In progress",
+        "done": "Delivered",
+        "cancelled": "Cancelled"
+      },
+      "from": "From date",
+      "to": "To date",
+      "clearFilters": "Clear filters"
     },
     "timeline": {
       "order": "Order: {to}",
@@ -1349,7 +1359,10 @@
       "ratingCount": "{count, plural, one {# review} other {# reviews}}",
       "metaDescription": "Order food from {name} in {city}: {cuisines}. Delivery or pickup, pay on delivery.",
       "featured": "Featured dishes",
-      "quickAdd": "Add {name} to basket"
+      "quickAdd": "Add {name} to basket",
+      "popular": "Popular dishes",
+      "popularHint": "Most ordered in the last 30 days",
+      "popularRank": "#{rank}"
     },
     "item": {
       "add": "Add to cart · {price}",
@@ -1403,7 +1416,8 @@
         "MODIFIER_INVALID": "An option no longer exists. Remove the item and add it again.",
         "PRICE_CHANGED": "A price changed since you added the item.",
         "NOT_IN_CART": "The restaurant is no longer in your cart."
-      }
+      },
+      "blockedTitle": "You can't check out yet:"
     },
     "checkout": {
       "title": "Checkout",
@@ -1585,7 +1599,10 @@
       "dishes": "Dishes",
       "dishAt": "at {name}",
       "startTitle": "What are you craving?",
-      "startBody": "Search for a dish like “pizza” or “butter chicken”, a restaurant or a cuisine."
+      "startBody": "Search for a dish like “pizza” or “butter chicken”, a restaurant or a cuisine.",
+      "popular": "Popular searches",
+      "popularTerms": "Pizza, Burger, Sushi, Smørrebrød, Kebab, Thai, Salad, Shawarma",
+      "browseCuisines": "Browse cuisines"
     },
     "favourites": {
       "title": "Favourites",
@@ -1836,7 +1853,10 @@
       "roleDescription": "map",
       "pin": "{name}, {km} km away",
       "zoomIn": "Zoom in",
-      "zoomOut": "Zoom out"
+      "zoomOut": "Zoom out",
+      "searchArea": "Search this area",
+      "showingArea": "around the map centre",
+      "backToAddress": "Back to my address"
     },
     "pickup": {
       "title": "Pickup nearby",
@@ -1844,6 +1864,10 @@
       "promoTitle": "Pick it up yourself – no delivery fee",
       "promoBody": "See nearby restaurants on the map.",
       "openMap": "Open large map"
+    },
+    "recent": {
+      "title": "Recently viewed",
+      "clear": "Clear"
     }
   },
   "merchant": {
@@ -3770,6 +3794,34 @@
       "errors": {
         "unavailable": "Online payment isn't available right now.",
         "provider": "The payment provider isn't responding. Try again shortly."
+      }
+    },
+    "printer": {
+      "title": "Receipt printer on this device",
+      "intro": "Choose how receipts and kitchen tickets print from this computer. With a thermal printer (ESC/POS) they print directly, without a print window.",
+      "mode": "Printing",
+      "modeBrowser": "Browser print window",
+      "modeEscpos": "Thermal printer (USB/serial, ESC/POS)",
+      "paper": "Paper width",
+      "baud": "Speed (baud)",
+      "baudHint": "Shown on the printer's self-test; often 9600 or 115200.",
+      "unsupported": "Direct printing needs Chrome or Edge on a computer. The print window works everywhere.",
+      "choose": "Choose printer",
+      "change": "Change printer",
+      "test": "Print test receipt",
+      "chosen": "Printer chosen",
+      "chosenPort": "Chosen printer: USB {id}",
+      "chosenSerial": "Chosen printer: serial/Bluetooth port",
+      "noPort": "No printer chosen yet",
+      "sent": "Sent to the printer",
+      "printThermal": "Print on thermal printer",
+      "testTitle": "TEST RECEIPT",
+      "testBody": "The printer works ({width} characters per line)",
+      "error": {
+        "unsupported": "This browser cannot print directly. Use Chrome or Edge.",
+        "no_port": "Printer not found. Plug it in and choose it again under Devices.",
+        "busy": "The printer is busy or in use by another program.",
+        "write_failed": "Could not send to the printer. Check the cable, power and speed."
       }
     }
   },

@@ -743,7 +743,17 @@
       "refundAmount": "Beløb (kr.)",
       "refundMax": "Højst {max}",
       "refundAmountInvalid": "Skriv et beløb mellem 0,01 kr. og det, der kan refunderes.",
-      "refunded": "Refusionen er sendt"
+      "refunded": "Refusionen er sendt",
+      "stateLabel": "Filtrér efter status",
+      "state": {
+        "all": "Alle",
+        "open": "I gang",
+        "done": "Leveret",
+        "cancelled": "Annulleret"
+      },
+      "from": "Fra dato",
+      "to": "Til dato",
+      "clearFilters": "Nulstil filtre"
     },
     "timeline": {
       "order": "Ordre: {to}",
@@ -1349,7 +1359,10 @@
       "ratingCount": "{count, plural, one {# anmeldelse} other {# anmeldelser}}",
       "metaDescription": "Bestil mad fra {name} i {city}: {cuisines}. Levering eller afhentning, betal ved levering.",
       "featured": "Udvalgte retter",
-      "quickAdd": "Læg {name} i kurven"
+      "quickAdd": "Læg {name} i kurven",
+      "popular": "Populære retter",
+      "popularHint": "Mest bestilt de seneste 30 dage",
+      "popularRank": "#{rank}"
     },
     "item": {
       "add": "Læg i kurv · {price}",
@@ -1403,7 +1416,8 @@
         "MODIFIER_INVALID": "Et tilvalg findes ikke længere. Fjern varen og læg den i igen.",
         "PRICE_CHANGED": "En pris er ændret siden du lagde varen i kurven.",
         "NOT_IN_CART": "Restauranten er ikke længere i kurven."
-      }
+      },
+      "blockedTitle": "Du kan ikke gå til kassen endnu:"
     },
     "checkout": {
       "title": "Kassen",
@@ -1585,7 +1599,10 @@
       "dishes": "Retter",
       "dishAt": "hos {name}",
       "startTitle": "Hvad har du lyst til?",
-      "startBody": "Søg på en ret som “pizza” eller “butter chicken”, en restaurant eller et køkken."
+      "startBody": "Søg på en ret som “pizza” eller “butter chicken”, en restaurant eller et køkken.",
+      "popular": "Populære søgninger",
+      "popularTerms": "Pizza, Burger, Sushi, Smørrebrød, Kebab, Thai, Salat, Shawarma",
+      "browseCuisines": "Udforsk køkkener"
     },
     "favourites": {
       "title": "Favoritter",
@@ -1836,7 +1853,10 @@
       "roleDescription": "kort",
       "pin": "{name}, {km} km væk",
       "zoomIn": "Zoom ind",
-      "zoomOut": "Zoom ud"
+      "zoomOut": "Zoom ud",
+      "searchArea": "Søg i dette område",
+      "showingArea": "omkring kortets midte",
+      "backToAddress": "Tilbage til min adresse"
     },
     "pickup": {
       "title": "Afhentning i nærheden",
@@ -1844,6 +1864,10 @@
       "promoTitle": "Hent selv – ingen leveringsgebyr",
       "promoBody": "Se restauranterne i nærheden på kortet.",
       "openMap": "Se stort kort"
+    },
+    "recent": {
+      "title": "Senest set",
+      "clear": "Ryd"
     }
   },
   "merchant": {
@@ -3770,6 +3794,34 @@
       "errors": {
         "unavailable": "Onlinebetaling er ikke tilgængelig lige nu.",
         "provider": "Betalingsudbyderen svarer ikke. Prøv igen om lidt."
+      }
+    },
+    "printer": {
+      "title": "Bonprinter på denne enhed",
+      "intro": "Vælg hvordan bonner og køkkensedler udskrives fra denne computer. Med en termoprinter (ESC/POS) udskrives der direkte uden printvindue.",
+      "mode": "Udskrivning",
+      "modeBrowser": "Browserens printvindue",
+      "modeEscpos": "Termoprinter (USB/seriel, ESC/POS)",
+      "paper": "Papirbredde",
+      "baud": "Hastighed (baud)",
+      "baudHint": "Står i printerens selvtest; ofte 9600 eller 115200.",
+      "unsupported": "Direkte udskrivning kræver Chrome eller Edge på en computer. Printvinduet virker overalt.",
+      "choose": "Vælg printer",
+      "change": "Skift printer",
+      "test": "Udskriv testbon",
+      "chosen": "Printeren er valgt",
+      "chosenPort": "Valgt printer: USB {id}",
+      "chosenSerial": "Valgt printer: seriel/Bluetooth-port",
+      "noPort": "Ingen printer valgt endnu",
+      "sent": "Sendt til printeren",
+      "printThermal": "Udskriv på termoprinter",
+      "testTitle": "TESTBON",
+      "testBody": "Printeren virker ({width} tegn pr. linje)",
+      "error": {
+        "unsupported": "Denne browser kan ikke udskrive direkte. Brug Chrome eller Edge.",
+        "no_port": "Printeren blev ikke fundet. Tilslut den, og vælg den igen under Enheder.",
+        "busy": "Printeren er optaget eller bruges af et andet program.",
+        "write_failed": "Kunne ikke sende til printeren. Tjek kabel, strøm og hastighed."
       }
     }
   },

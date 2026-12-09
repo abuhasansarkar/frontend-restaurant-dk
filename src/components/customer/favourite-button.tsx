@@ -11,7 +11,18 @@ import { cn } from '@/lib/cn';
 import { useHref, useT } from '@/i18n/client';
 
 /** Heart toggle (C04 header, C13). Signed out, it links to sign-in and back. */
-export function FavouriteButton({ restaurantId, name, className }: { restaurantId: string; name: string; className?: string }) {
+export function FavouriteButton({
+  restaurantId,
+  name,
+  className,
+  compact,
+}: {
+  restaurantId: string;
+  name: string;
+  className?: string;
+  /** Icon only at every width (on cards). */
+  compact?: boolean;
+}) {
   const t = useT();
   const href = useHref();
   const router = useRouter();
@@ -31,7 +42,7 @@ export function FavouriteButton({ restaurantId, name, className }: { restaurantI
         onClick={() => router.push(href(`/login?next=${encodeURIComponent(window.location.pathname.replace(/^\/en(?=\/|$)/, '') || '/')}`))}
       >
         <Heart aria-hidden />
-        <span className="sr-only md:not-sr-only">{t('customer.favourites.add')}</span>
+        <span className={compact ? 'sr-only' : 'sr-only md:not-sr-only'}>{t('customer.favourites.add')}</span>
       </Button>
     );
   }
@@ -52,7 +63,7 @@ export function FavouriteButton({ restaurantId, name, className }: { restaurantI
       }
     >
       <Heart aria-hidden className={cn(on && 'fill-brand-600 text-brand-600')} />
-      <span className="sr-only md:not-sr-only">{on ? t('customer.favourites.remove') : t('customer.favourites.add')}</span>
+      <span className={compact ? 'sr-only' : 'sr-only md:not-sr-only'}>{on ? t('customer.favourites.remove') : t('customer.favourites.add')}</span>
     </Button>
   );
 }

@@ -96,7 +96,7 @@ export function ModifierGroups() {
           action={<Button onClick={() => setSelected('new')}>{t('merchant.groups.new')}</Button>}
         />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
           {/* List: always on wide screens; on narrow ones only until a group is opened. */}
           <nav aria-label={t('merchant.groups.title')} className={cn('flex flex-col gap-3', current !== null && 'max-lg:hidden')}>
             <Input
