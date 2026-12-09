@@ -38,6 +38,8 @@ export const ADMIN_PERMISSIONS = {
   'admin.support.session': SUPPORT,
   'admin.review.moderate': SUPPORT,
   'admin.payment.refund': SUPPORT,
+  'admin.payment.read': SUPPORT,
+  'admin.statement.read': SUPER,
   'admin.export.dac7': SUPER,
   'admin.outbox.replay': SUPER,
 } as const satisfies Record<string, readonly AdminRole[]>;
@@ -243,6 +245,12 @@ export type AdminUser = NonNullable<Awaited<ReturnType<typeof fetchAdminUsers>>>
 export type AppSetting = Schemas['AppSetting'];
 export type OutboxEvent = Schemas['OutboxEvent'];
 export type AuditEntry = Schemas['AuditEntry'];
+export type AdminInvite = Schemas['AdminInvite'];
+export type PlatformTerminal = Schemas['AdminPosDevice'];
+export type PaymentSessionRow = Schemas['AdminPaymentSession'];
+export type PaymentAccountRow = Schemas['AdminPaymentAccount'];
+export type StatementRow = Schemas['AdminStatement'];
+export const COMPLAINT_SOURCES = ['support', 'customer'] as const;
 
 export interface ApplicationRow {
   id: string;
@@ -367,6 +375,11 @@ export const adminKeys = {
   template: (key: string, channel: string, locale: string) => ['admin', 'templates', key, channel, locale] as const,
   audit: ['admin', 'audit'] as const,
   outbox: ['admin', 'outbox'] as const,
+  adminInvites: ['admin', 'admin-invites'] as const,
+  terminals: ['admin', 'terminals'] as const,
+  paymentSessions: ['admin', 'payment-sessions'] as const,
+  paymentAccounts: ['admin', 'payment-accounts'] as const,
+  statements: ['admin', 'statements'] as const,
 };
 
 async function fetchMetrics() {
@@ -457,14 +470,21 @@ export function useCustomerDetail(id: string) {
   });
 }
 
-export function useComplaints(filter: { status: string; mine: boolean; page: number }) {
+export function useComplaints(filter: { status: string; mine: boolean; page: number; source?: string }) {
   return useQuery(
     paged<Complaint>(
       [...adminKeys.complaints, filter],
       async () =>
         (
           await api.GET('/api/v1/admin/complaints', {
-            params: { query: { status: (filter.status || undefined) as never, assignedTo: filter.mine ? 'me' : undefined, page: filter.page } },
+            params: {
+              query: {
+                status: (filter.status || undefined) as never,
+                source: (filter.source || undefined) as never,
+                assignedTo: filter.mine ? 'me' : undefined,
+                page: filter.page,
+              },
+            },
           })
         ).data,
     ),
@@ -554,6 +574,56 @@ async function fetchAdminUsers() {
 
 export function useAdminUsers() {
   return useQuery({ queryKey: adminKeys.adminUsers, queryFn: fetchAdminUsers });
+}
+
+/** SA02: pending invitations (super). */
+export function useAdminInvites() {
+  return useQuery({ queryKey: adminKeys.adminInvites, queryFn: async () => (await api.GET('/api/v1/admin/admin-invites')).data!.items });
+}
+
+/** Offset-paged lists with a total (AD12, SA08, SA09). */
+function totalPaged<T, X = object>(key: readonly unknown[], fetcher: () => Promise<({ items: T[]; total: number } & X) | undefined>) {
+  return { queryKey: key, queryFn: async () => (await fetcher())!, placeholderData: keepPreviousData };
+}
+
+/** AD12: every merchant's terminals. */
+export function usePlatformTerminals(q: string, status: string, page: number) {
+  return useQuery(
+    totalPaged<PlatformTerminal>(
+      [...adminKeys.terminals, { q: clean(q), status, page }],
+      async () => (await api.GET('/api/v1/admin/pos-devices', { params: { query: { q: clean(q), status: (status || undefined) as never, page } } })).data,
+    ),
+  );
+}
+
+/** SA08: hosted payment sessions, with the last 24 hours by status. */
+export function usePaymentSessions(status: string, page: number) {
+  return useQuery(
+    totalPaged<PaymentSessionRow, { last24h: Record<string, number> }>(
+      [...adminKeys.paymentSessions, { status, page }],
+      async () => (await api.GET('/api/v1/admin/payments/sessions', { params: { query: { status: (status || undefined) as never, page } } })).data,
+    ),
+  );
+}
+
+/** SA08: connected payment accounts. */
+export function usePaymentAccounts(status: string, page: number) {
+  return useQuery(
+    totalPaged<PaymentAccountRow>(
+      [...adminKeys.paymentAccounts, { status, page }],
+      async () => (await api.GET('/api/v1/admin/payments/accounts', { params: { query: { status: (status || undefined) as never, page } } })).data,
+    ),
+  );
+}
+
+/** SA09: every restaurant's monthly statements, with totals for the filter. */
+export function useStatements(period: string, page: number) {
+  return useQuery(
+    totalPaged<StatementRow, { totals: { grossOre: number; refundsOre: number; netOre: number; commissionOre: number; completedOrders: number } }>(
+      [...adminKeys.statements, { period, page }],
+      async () => (await api.GET('/api/v1/admin/statements', { params: { query: { period: period || undefined, page } } })).data,
+    ),
+  );
 }
 
 export function useSettings() {

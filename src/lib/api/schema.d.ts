@@ -1011,6 +1011,7 @@ export interface paths {
                     entityId?: string;
                     cursor?: string;
                     limit?: number;
+                    actor?: string;
                 };
                 header?: never;
                 path: {
@@ -1096,6 +1097,7 @@ export interface paths {
                     entityId?: string;
                     cursor?: string;
                     limit?: number;
+                    actor?: string;
                 };
                 header?: never;
                 path?: never;
@@ -7956,7 +7958,7 @@ export interface paths {
                         "application/problem+json": components["schemas"]["Problem"];
                     };
                 };
-                /** @description SERVICE_UNAVAILABLE (retry with the same key) */
+                /** @description SERVICE_UNAVAILABLE (retry with the same key), MAINTENANCE (ordering paused by the platform; `Retry-After` header, see GET /status) */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -7967,6 +7969,47 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Platform status for the customer apps (maintenance mode)
+         * @description While `maintenance` is true new checkouts answer 503 MAINTENANCE; browsing, carts, tracking, merchants and admin keep working. Cached 15 s.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Status */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            maintenance: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8091,7 +8134,7 @@ export interface paths {
         };
         /**
          * Orders of the restaurant: active, scheduled or completed
-         * @description active: unfinished and released, oldest first (complete list). scheduled: waiting for their alarm time (scheduled_for − prep − 10 min). completed: finished, newest first, 50 per page. Real-time: join `restaurant:{id}` on the /rt socket namespace and refetch this list on every (re)connect.
+         * @description active: unfinished and released, oldest first (complete list). scheduled: waiting for their alarm time (scheduled_for − prep − 10 min). completed: finished, newest first, 50 per page. Filters (any status, combined with AND): `from`/`to` (placement time), `q` (order number or customer name, partial and case-insensitive, or the exact phone in any Danish spelling), `fulfilment` and `payment` (comma-separated methods). Real-time: join `restaurant:{id}` on the /rt socket namespace and refetch this list on every (re)connect.
          */
         get: {
             parameters: {
@@ -8099,6 +8142,9 @@ export interface paths {
                     status?: "active" | "scheduled" | "completed";
                     from?: string | null;
                     to?: string | null;
+                    q?: string;
+                    fulfilment?: "delivery" | "pickup";
+                    payment?: string;
                     cursor?: string;
                 };
                 header?: never;
@@ -8218,7 +8264,9 @@ export interface paths {
                                 amountOre: number;
                                 reason: string;
                                 /** @enum {string} */
-                                handled: "offline";
+                                handled: "offline" | "provider";
+                                /** @enum {string|null} */
+                                method: "cash" | "terminal" | "mobilepay" | "bank_transfer" | "other" | null;
                                 /** Format: uuid */
                                 recordedBy: string | null;
                                 /** Format: date-time */
@@ -8339,7 +8387,9 @@ export interface paths {
                                 amountOre: number;
                                 reason: string;
                                 /** @enum {string} */
-                                handled: "offline";
+                                handled: "offline" | "provider";
+                                /** @enum {string|null} */
+                                method: "cash" | "terminal" | "mobilepay" | "bank_transfer" | "other" | null;
                                 /** Format: uuid */
                                 recordedBy: string | null;
                                 /** Format: date-time */
@@ -8469,7 +8519,9 @@ export interface paths {
                                 amountOre: number;
                                 reason: string;
                                 /** @enum {string} */
-                                handled: "offline";
+                                handled: "offline" | "provider";
+                                /** @enum {string|null} */
+                                method: "cash" | "terminal" | "mobilepay" | "bank_transfer" | "other" | null;
                                 /** Format: uuid */
                                 recordedBy: string | null;
                                 /** Format: date-time */
@@ -8601,7 +8653,9 @@ export interface paths {
                                 amountOre: number;
                                 reason: string;
                                 /** @enum {string} */
-                                handled: "offline";
+                                handled: "offline" | "provider";
+                                /** @enum {string|null} */
+                                method: "cash" | "terminal" | "mobilepay" | "bank_transfer" | "other" | null;
                                 /** Format: uuid */
                                 recordedBy: string | null;
                                 /** Format: date-time */
@@ -8807,7 +8861,9 @@ export interface paths {
                                 amountOre: number;
                                 reason: string;
                                 /** @enum {string} */
-                                handled: "offline";
+                                handled: "offline" | "provider";
+                                /** @enum {string|null} */
+                                method: "cash" | "terminal" | "mobilepay" | "bank_transfer" | "other" | null;
                                 /** Format: uuid */
                                 recordedBy: string | null;
                                 /** Format: date-time */
@@ -9655,7 +9711,67 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        patch?: never;
+        /** Rename a kitchen screen (it stays paired and signed in) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                    deviceId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        name: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Renamed */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, MERCHANT_SUSPENDED, OWNER_PROTECTED, MANAGER_PROTECTED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/api/v1/auth/staff/accept-invite": {
@@ -11178,6 +11294,8 @@ export interface paths {
                     "application/json": {
                         amountOre: number;
                         reason: string;
+                        /** @enum {string} */
+                        method?: "cash" | "terminal" | "mobilepay" | "bank_transfer" | "other";
                     };
                 };
             };
@@ -12507,6 +12625,102 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notification-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My alert switches
+         * @description Staff alerts only: customer order messages are transactional and cannot be switched off. The language follows the profile `locale`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Switches (defaults filled in) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NotificationPreferences"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        /**
+         * Change my alert switches
+         * @description Send only the switches to change.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        escalationSms?: boolean;
+                        newOrderPush?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description All switches after the change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NotificationPreferences"];
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -14840,6 +15054,7 @@ export interface paths {
             parameters: {
                 query?: {
                     status?: "open" | "in_progress" | "resolved";
+                    source?: "support" | "customer";
                     assignedTo?: "me" | string;
                     restaurantId?: string;
                     customerUserId?: string;
@@ -16157,7 +16372,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    key: "checkout.max_restaurants" | "checkout.cod_max_open_checkouts" | "checkout.first_order_max_ore" | "orders.ack_escalation_minutes" | "orders.auto_expire_minutes" | "discovery.pickup_radius_m" | "discovery.delivery_speed_kmh" | "payments.online_enabled" | "dac7.consideration_basis" | "dac7.period_date" | "dac7.exclusions";
+                    key: "checkout.max_restaurants" | "checkout.cod_max_open_checkouts" | "checkout.first_order_max_ore" | "orders.ack_escalation_minutes" | "orders.auto_expire_minutes" | "discovery.pickup_radius_m" | "discovery.delivery_speed_kmh" | "platform.maintenance" | "payments.online_enabled" | "dac7.consideration_basis" | "dac7.period_date" | "dac7.exclusions";
                 };
                 cookie?: never;
             };
@@ -16317,7 +16532,7 @@ export interface paths {
         head?: never;
         /**
          * Change an admin's role
-         * @description Their sessions end; the new role applies at the next sign-in. New admins are created with `npm run admin:create` (it prints the TOTP secret). Reason 10–500 characters; audited.
+         * @description Their sessions end; the new role applies at the next sign-in. New admins are invited (POST /admin-invites). Reason 10–500 characters; audited.
          */
         patch: {
             parameters: {
@@ -16485,6 +16700,478 @@ export interface paths {
                 };
                 /** @description CANNOT_CHANGE_SELF, LAST_SUPER_ADMIN */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/admin-invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pending admin invitations */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Newest first */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["AdminInvite"][];
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, ADMIN_IP_NOT_ALLOWED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Invite an admin by email
+         * @description The link works for 72 hours. The invitee sets up an authenticator app and a password themselves (POST /auth/admin-invite/enrol, then /accept), so the TOTP secret never reaches the inviting admin. An email that already has an account (e.g. a former admin) keeps its password. Reason 10–500 characters; audited.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** Format: email */
+                        email: string;
+                        /** @enum {string} */
+                        role: "super" | "support" | "sales";
+                        firstName?: string;
+                        lastName?: string;
+                        /** @enum {string} */
+                        locale?: "da" | "en";
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Invited (the email is sent by the worker) */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminInvite"];
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, ADMIN_IP_NOT_ALLOWED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description ALREADY_ADMIN, INVITE_PENDING */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/admin-invites/{id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the invitation again (the old link stops working) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Invitation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminInvite"];
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, ADMIN_IP_NOT_ALLOWED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description INVITE_NOT_PENDING */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/admin-invites/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw an invitation
+         * @description Reason 10–500 characters; audited.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Withdrawn */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, ADMIN_IP_NOT_ALLOWED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description INVITE_NOT_PENDING */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/admin-invite/enrol": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Admin invitation: get a TOTP secret for the authenticator app
+         * @description Public with the emailed token. Returns a new secret each time (until accepted); render `otpauthUrl` as a QR code. `existingAccount: true` means: accept with the current password of that account. Same IP allow-list as /admin.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        token: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Secret for the invitee only */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            email: string;
+                            /** @enum {string} */
+                            role: "super" | "support" | "sales";
+                            firstName: string | null;
+                            lastName: string | null;
+                            existingAccount: boolean;
+                            secret: string;
+                            otpauthUrl: string;
+                        };
+                    };
+                };
+                /** @description TOKEN_INVALID */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description ADMIN_IP_NOT_ALLOWED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/admin-invite/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Admin invitation: confirm a code, set the password, become an admin
+         * @description The 6-digit code from the authenticator app proves the enrolment. New accounts get `password` (same rules as registration); existing accounts must send their current password. Then sign in at /auth/login as usual (TOTP required).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        token: string;
+                        code: string;
+                        password: string;
+                        firstName?: string;
+                        lastName?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Admin created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            email: string;
+                            /** @enum {string} */
+                            role: "super" | "support" | "sales";
+                        };
+                    };
+                };
+                /** @description TOKEN_INVALID, TOTP_INVALID, WEAK_PASSWORD, VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description INVALID_CREDENTIALS (existing account, wrong password) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description ACCOUNT_BLOCKED, ADMIN_IP_NOT_ALLOWED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description TOTP_NOT_ENROLLED, ALREADY_ADMIN */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -17066,6 +17753,310 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pos-devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Terminals of every merchant (AD12)
+         * @description `q`: serial, vendor terminal id or invoice (partial), company name or restaurant (partial), or the exact CVR. Deactivate/reactivate with POST /pos-devices/{id}/deactivate|reactivate.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    status?: "pending" | "verified" | "rejected" | "inactive";
+                    provider?: string;
+                    page?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Newest first */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["AdminPosDevice"][];
+                            total: number;
+                            pageSize: number;
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, ADMIN_IP_NOT_ALLOWED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Online payment sessions (SA08)
+         * @description Ids and amounts only: card data never reaches the platform. Refund an order with POST /orders/{orderId}/refunds.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "open" | "completed" | "expired" | "failed";
+                    method?: "online_card" | "online_mobilepay";
+                    page?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Newest first */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["AdminPaymentSession"][];
+                            total: number;
+                            pageSize: number;
+                            /** @description Sessions of the last 24 hours by status (provider health at a glance) */
+                            last24h: {
+                                [key: string]: number;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, ADMIN_IP_NOT_ALLOWED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Restaurants' connected payment accounts (SA08) */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "pending" | "enabled" | "restricted" | "disabled";
+                    page?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Recently changed first */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["AdminPaymentAccount"][];
+                            total: number;
+                            pageSize: number;
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, ADMIN_IP_NOT_ALLOWED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Monthly statements of every restaurant (SA09)
+         * @description Closed months only (generated by the hourly housekeeping, then frozen). `totals` covers the whole filtered set, not just the page.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    period?: string;
+                    merchantId?: string;
+                    page?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Newest month first */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["AdminStatement"][];
+                            total: number;
+                            pageSize: number;
+                            totals: {
+                                grossOre: number;
+                                refundsOre: number;
+                                netOre: number;
+                                commissionOre: number;
+                                completedOrders: number;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, ADMIN_IP_NOT_ALLOWED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -18116,13 +19107,15 @@ export interface paths {
         };
         /**
          * Reviews of the restaurant
-         * @description Public, reported and hidden reviews (not those waiting for the automatic check), newest first, with the count and average. The restaurant can only reply: no route changes, hides or deletes a review.
+         * @description Public, reported and hidden reviews (not those waiting for the automatic check), newest first, with the count and average (always of the whole restaurant, not the filtered list). Filters: `rating=1,2` (stars), `unanswered=true|false`. The restaurant can only reply: no route changes, hides or deletes a review.
          */
         get: {
             parameters: {
                 query?: {
                     cursor?: string;
                     limit?: number;
+                    rating?: string;
+                    unanswered?: string;
                 };
                 header?: never;
                 path: {
@@ -18548,6 +19541,145 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{orderId}/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My problem reports about an order
+         * @description The signed-in customer of the order, or the guest of its checkout. Status only: support notes stay internal.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    orderId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Reports, newest first */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["CustomerComplaint"][];
+                        };
+                    };
+                };
+                /** @description UNAUTHORIZED (no customer session or guest checkout cookie) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND (not your order) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Report a problem with an order
+         * @description Opens a support case (admin complaints, `source: customer`) linked to the order, checkout, customer and restaurant. Up to 14 days after the order; one open report per order; message 10–2000 characters; 5 reports per hour per customer or guest phone.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    orderId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        category: "missing_item" | "wrong_order" | "late" | "quality" | "payment" | "driver" | "restaurant" | "other";
+                        message: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Reported */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CustomerComplaint"];
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED (no customer session or guest checkout cookie) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND (not your order) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description COMPLAINT_ALREADY_OPEN, COMPLAINT_WINDOW_CLOSED, ORDER_NOT_REPORTABLE */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/webhooks/pos/{provider}": {
         parameters: {
             query?: never;
@@ -18758,6 +19890,8 @@ export interface paths {
             parameters: {
                 query?: {
                     matched?: string;
+                    from?: string | null;
+                    to?: string | null;
                     cursor?: string;
                 };
                 header?: never;
@@ -21604,6 +22738,11 @@ export interface components {
              * @enum {string}
              */
             handled: "offline" | "provider";
+            /**
+             * @description How an offline refund was paid back (P07); null when not stated or provider
+             * @enum {string|null}
+             */
+            method: "cash" | "terminal" | "mobilepay" | "bank_transfer" | "other" | null;
             /** Format: uuid */
             recordedBy: string | null;
             /** Format: date-time */
@@ -21688,6 +22827,12 @@ export interface components {
                 /** Format: date-time */
                 updatedAt: string;
             } | null;
+        };
+        NotificationPreferences: {
+            /** @description SMS when an order is not accepted in time (owners/managers). If every recipient of a restaurant turned it off, they all get it anyway. */
+            escalationSms: boolean;
+            /** @description Browser push for new orders (staff) */
+            newOrderPush: boolean;
         };
         /** @description What the kitchen needs and nothing more: no customer name, phone or address, no prices. Also the print payload. */
         KitchenTicket: {
@@ -21871,6 +23016,11 @@ export interface components {
             category: "missing_item" | "wrong_order" | "late" | "quality" | "payment" | "driver" | "restaurant" | "other";
             /** @enum {string} */
             status: "open" | "in_progress" | "resolved";
+            /**
+             * @description support: opened by support · customer: reported from the order page (C11)
+             * @enum {string}
+             */
+            source: "support" | "customer";
             subject: string;
             /** Format: uuid */
             restaurantOrderId: string | null;
@@ -21928,7 +23078,7 @@ export interface components {
         };
         AppSetting: {
             /** @enum {string} */
-            key: "checkout.max_restaurants" | "checkout.cod_max_open_checkouts" | "checkout.first_order_max_ore" | "orders.ack_escalation_minutes" | "orders.auto_expire_minutes" | "discovery.pickup_radius_m" | "discovery.delivery_speed_kmh" | "payments.online_enabled" | "dac7.consideration_basis" | "dac7.period_date" | "dac7.exclusions";
+            key: "checkout.max_restaurants" | "checkout.cod_max_open_checkouts" | "checkout.first_order_max_ore" | "orders.ack_escalation_minutes" | "orders.auto_expire_minutes" | "discovery.pickup_radius_m" | "discovery.delivery_speed_kmh" | "platform.maintenance" | "payments.online_enabled" | "dac7.consideration_basis" | "dac7.period_date" | "dac7.exclusions";
             value: number;
             default: number;
             min: number;
@@ -21968,6 +23118,20 @@ export interface components {
                 value: string;
             };
         };
+        AdminInvite: {
+            /** Format: uuid */
+            id: string;
+            email: string;
+            /** @enum {string} */
+            role: "super" | "support" | "sales";
+            name: string | null;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            lastSentAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
         OutboxEvent: {
             id: number;
             aggregate: string;
@@ -21990,6 +23154,101 @@ export interface components {
             publishedAt: string | null;
             /** Format: date-time */
             deadAt: string | null;
+        };
+        AdminPosDevice: {
+            /** Format: uuid */
+            id: string;
+            provider: string;
+            serialNo: string;
+            invoiceNo: string;
+            terminalId: string | null;
+            status: string;
+            matchResult: string;
+            statusReason: string | null;
+            /** Format: date-time */
+            verifiedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            merchant: {
+                /** Format: uuid */
+                id: string;
+                legalName: string;
+                cvr: string;
+            };
+            restaurant: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            } | null;
+            /** Format: date-time */
+            lastTransactionAt: string | null;
+        };
+        AdminPaymentSession: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            checkoutId: string;
+            provider: string;
+            method: string;
+            status: string;
+            totalOre: number;
+            orderNumbers: string;
+            restaurants: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            confirmedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AdminPaymentAccount: {
+            /** Format: uuid */
+            id: string;
+            provider: string;
+            accountId: string;
+            status: string;
+            chargesEnabled: boolean;
+            payoutsEnabled: boolean;
+            restaurant: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            };
+            merchant: {
+                /** Format: uuid */
+                id: string;
+                legalName: string;
+            };
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AdminStatement: {
+            /** Format: uuid */
+            id: string;
+            period: string;
+            restaurant: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            };
+            merchant: {
+                /** Format: uuid */
+                id: string;
+                legalName: string;
+                cvr: string;
+            };
+            orders: number;
+            completedOrders: number;
+            grossOre: number;
+            refundsOre: number;
+            processingFeesOre: number;
+            /** @description Always 0 (zero commission) */
+            commissionOre: number;
+            netOre: number;
+            /** Format: date-time */
+            generatedAt: string;
         };
         Consents: {
             items: {
@@ -22110,6 +23369,20 @@ export interface components {
                 /** Format: date-time */
                 addedAt: string;
             }[];
+        };
+        CustomerComplaint: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orderId: string | null;
+            /** @enum {string} */
+            category: "missing_item" | "wrong_order" | "late" | "quality" | "payment" | "driver" | "restaurant" | "other";
+            /** @enum {string} */
+            status: "open" | "in_progress" | "resolved";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            resolvedAt: string | null;
         };
         TerminalTransaction: {
             /** Format: uuid */

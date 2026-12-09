@@ -18,6 +18,7 @@ const PAGES = [
   '/register',
   '/reset',
   '/admin/login',
+  '/admin-invite?token=e2e-not-a-real-token',
   '/delivery/login',
 ];
 
@@ -120,5 +121,13 @@ test.describe('SEO and install metadata', () => {
     await expect(page.locator('link[rel=alternate][hreflang=en]')).toHaveAttribute('href', new RegExp(`/en/r/${DEMO.restaurantSlug}$`));
     const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!);
     expect(ld).toMatchObject({ '@type': 'Restaurant', name: 'Demo Pizzeria' });
+  });
+
+  test('an admin invitation link without a valid token says so (SA02)', async ({ page }) => {
+    await page.goto('/admin-invite');
+    await expect(page.getByRole('heading', { name: 'Bliv administrator' })).toBeVisible();
+    await expect(page.getByText('Linket er ugyldigt eller udløbet. Bed en super-administrator')).toBeVisible();
+    await page.goto('/admin-invite?token=e2e-not-a-real-token');
+    await expect(page.getByText('Linket er ugyldigt eller udløbet.')).toBeVisible();
   });
 });

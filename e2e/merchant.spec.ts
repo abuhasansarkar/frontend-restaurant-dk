@@ -411,6 +411,41 @@ test.describe('team', () => {
   });
 });
 
+test.describe('devices and alerts', () => {
+  test('a kitchen screen is renamed (M14)', async ({ page }) => {
+    type Devices = { devices: { id: string; name: string }[] };
+    for (const d of (await api<Devices>('GET', `${R}/staff`)).devices) if (d.name.startsWith('E2E')) await api('DELETE', `${R}/devices/${d.id}`);
+    const created = await api<{ device: { id: string } }>('POST', `${R}/devices`, { name: 'E2E skærm' });
+    try {
+      await page.goto(`/merchant/${RID}/settings/devices`);
+      await page.getByRole('button', { name: 'Omdøb E2E skærm' }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByLabel('Navn').fill('E2E grill');
+      await dialog.getByRole('button', { name: 'Gem' }).click();
+      await expect(page.getByText('Skærmen hedder nu E2E grill')).toBeVisible();
+      const devices = (await api<Devices>('GET', `${R}/staff`)).devices;
+      expect(devices.find((d) => d.id === created.device.id)?.name).toBe('E2E grill');
+    } finally {
+      await api('DELETE', `${R}/devices/${created.device.id}`);
+    }
+  });
+
+  test('account alerts are saved on the server (M20)', async ({ page }) => {
+    type Prefs = { escalationSms: boolean; newOrderPush: boolean };
+    const before = await api<Prefs>('GET', '/me/notification-preferences');
+    try {
+      await page.goto(`/merchant/${RID}/settings/notifications`);
+      const push = page.getByRole('switch', { name: 'Push ved nye ordrer' });
+      await expect(push).toHaveAttribute('aria-checked', String(before.newOrderPush));
+      await push.click();
+      await expect(push).toHaveAttribute('aria-checked', String(!before.newOrderPush));
+      await expect.poll(async () => (await api<Prefs>('GET', '/me/notification-preferences')).newOrderPush).toBe(!before.newOrderPush);
+    } finally {
+      await api('PUT', '/me/notification-preferences', before);
+    }
+  });
+});
+
 test.describe('shell and payments', () => {
   test("the payment provider's return link opens the payment account page (M18)", async ({ page }) => {
     const account = await api<{ provider: string | null; platformEnabled: boolean }>('GET', `${R}/payment-account`);

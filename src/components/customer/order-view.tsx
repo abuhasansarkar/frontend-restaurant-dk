@@ -18,6 +18,7 @@ import { useSession } from '@/lib/auth/session';
 import { CART_KEY } from '@/lib/customer/cart';
 import { cancelOrder, FINAL_STATUSES, reorder, useCheckout, type CheckoutOrder } from '@/lib/customer/checkout';
 import { customerErrorMessage } from '@/lib/customer/errors';
+import { ReportProblem } from '@/components/customer/report-problem';
 import { comboPartsText } from '@/lib/customer/combo';
 import { nameOf } from '@/lib/customer/localized';
 import { ONLINE_METHODS, PAYMENT_POLL_LIMIT_MS, PAYMENT_POLL_MS, paymentOutcome, type PaymentStatus } from '@/lib/customer/payment';
@@ -430,6 +431,8 @@ export function OrderCard({
           </Button>
         ) : null}
       </div>
+
+      {o.status !== 'placed' ? <ReportProblem orderId={o.id} orderNumber={o.orderNumber} createdAt={o.createdAt} restaurantPhone={o.restaurant.phone} /> : null}
 
       <Dialog open={confirmCancel} onOpenChange={setConfirmCancel}>
         <DialogContent

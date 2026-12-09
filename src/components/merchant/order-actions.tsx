@@ -22,6 +22,7 @@ import { kroner, parseKroner } from '@/lib/merchant/money';
 import {
   CANCEL_REASONS,
   needsCounterPayment,
+  REFUND_METHODS,
   REJECT_REASONS,
   refreshOrders,
   runOrderAction,
@@ -29,6 +30,7 @@ import {
   type CancelReason,
   type MerchantOrder,
   type OrderAction,
+  type RefundMethod,
   type RejectReason,
 } from '@/lib/merchant/orders';
 import { autoPrintOn } from '@/lib/merchant/device-settings';
@@ -296,7 +298,9 @@ export function OrderActions({
         order={o}
         max={refundable}
         busy={busy === 'refund'}
-        onConfirm={(amountOre, reason) => run({ kind: 'refund', amountOre, reason }, t('merchant.refund.done', { amount: formatMoney(amountOre, locale) }))}
+        onConfirm={(amountOre, reason, method) =>
+          run({ kind: 'refund', amountOre, reason, method }, t('merchant.refund.done', { amount: formatMoney(amountOre, locale) }))
+        }
       />
     </>
   );
@@ -616,7 +620,7 @@ function RefundDialog({
   order: MerchantOrder;
   max: number;
   busy: boolean;
-  onConfirm: (amountOre: number, reason: string) => void;
+  onConfirm: (amountOre: number, reason: string, method: RefundMethod) => void;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -625,7 +629,7 @@ function RefundDialog({
   const [lines, setLines] = useState<string[]>([]);
   const [reason, setReason] = useState<(typeof REFUND_REASONS)[number] | ''>('');
   const [note, setNote] = useState('');
-  const [method, setMethod] = useState<'cash' | 'terminal'>('cash');
+  const [method, setMethod] = useState<RefundMethod>('cash');
   const [error, setError] = useState<string | null>(null);
   const paid = order.payment?.amountPaidOre ?? 0;
   const refunded = order.payment?.amountRefundedOre ?? 0;
@@ -654,10 +658,11 @@ function RefundDialog({
     if (ore > max) return setError(t('merchant.refund.tooMuch', { amount: formatMoney(max, locale) }));
     if (!reason) return setError(t('merchant.reason.required'));
     if (reason === 'other' && note.trim().length < 3) return setError(t('merchant.refund.noteRequired'));
-    const text = [t(`merchant.refund.reasons.${reason}`), note.trim()].filter(Boolean).join(': ') + ` (${t(`merchant.refund.methods.${method}`)})`;
+    // The method is stored as its own field (P07); the reason text stays readable on receipts.
+    const text = [t(`merchant.refund.reasons.${reason}`), note.trim()].filter(Boolean).join(': ');
     if (text.length > REFUND_TEXT_MAX) return setError(t('merchant.refund.tooLong'));
     setError(null);
-    onConfirm(ore, text);
+    onConfirm(ore, text, method);
   }
 
   return (
@@ -744,8 +749,8 @@ function RefundDialog({
             </Field>
             <fieldset>
               <legend className="mb-1.5 text-body font-semibold text-ink-900">{t('merchant.refund.how')}</legend>
-              <div className="flex min-h-11 items-center gap-4">
-                {(['cash', 'terminal'] as const).map((m) => (
+              <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
+                {REFUND_METHODS.map((m) => (
                   <label key={m} className="flex items-center gap-2">
                     <input type="radio" name="refund-method" checked={method === m} onChange={() => setMethod(m)} className="size-4 accent-brand-700" />
                     <span className="text-body text-ink-900">{t(`merchant.refund.methods.${m}`)}</span>

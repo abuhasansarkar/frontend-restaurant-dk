@@ -1,0 +1,80 @@
+'use client';
+
+import Link from 'next/link';
+import { useRef } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { IconButton } from '@/components/ui/button';
+import { useBanners } from '@/lib/customer/platform';
+import { useLocale, useT } from '@/i18n/client';
+
+/**
+ * C01 home banners: up to 5, swipe or arrow buttons, never auto-advancing (WCAG 2.2.2). Internal
+ * links stay in the app; external ones open normally. Nothing is rendered without banners.
+ */
+export function BannerCarousel({ city }: { city: string | undefined }) {
+  const t = useT();
+  const locale = useLocale();
+  const banners = useBanners(city);
+  const track = useRef<HTMLUListElement>(null);
+  const items = banners.data ?? [];
+  if (!items.length) return null;
+
+  const scroll = (dir: 1 | -1) => {
+    const el = track.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * el.clientWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+
+  return (
+    <section aria-roledescription={t('customer.banners.carousel')} aria-label={t('customer.banners.label')} className="relative">
+      <ul ref={track} className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none]">
+        {items.map((b, i) => {
+          const title = (locale === 'en' && b.titleEn) || b.title;
+          const content = (
+            <>
+              {/* Banner images are plain URLs chosen by admins (no API image variants). */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={b.imageUrl} alt="" loading={i === 0 ? 'eager' : 'lazy'} className="absolute inset-0 size-full object-cover" />
+              <span className="absolute inset-0 bg-linear-to-t from-ink-900/80 via-ink-900/30 to-transparent" aria-hidden />
+              <span className="relative mt-auto p-5 text-h3 font-bold text-white">{title}</span>
+            </>
+          );
+          const cls =
+            'relative flex aspect-[21/9] min-h-36 w-full overflow-hidden rounded-xl bg-ink-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:aspect-[3/1]';
+          return (
+            <li
+              key={b.id}
+              aria-roledescription={t('customer.banners.slide')}
+              aria-label={t('customer.banners.position', { n: i + 1, total: items.length })}
+              className="w-full shrink-0 snap-start"
+            >
+              {b.linkUrl ? (
+                b.linkUrl.startsWith('/') ? (
+                  <Link href={b.linkUrl} className={cls}>
+                    {content}
+                  </Link>
+                ) : (
+                  <a href={b.linkUrl} className={cls} rel="noopener">
+                    {content}
+                  </a>
+                )
+              ) : (
+                <div className={cls}>{content}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {items.length > 1 ? (
+        <div className="absolute top-3 right-3 flex gap-2">
+          <IconButton variant="secondary" label={t('customer.banners.previous')} onClick={() => scroll(-1)}>
+            <ChevronLeft aria-hidden />
+          </IconButton>
+          <IconButton variant="secondary" label={t('customer.banners.next')} onClick={() => scroll(1)}>
+            <ChevronRight aria-hidden />
+          </IconButton>
+        </div>
+      ) : null}
+    </section>
+  );
+}

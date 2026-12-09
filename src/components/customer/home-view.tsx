@@ -8,6 +8,7 @@ import { locationActions, useLocationState } from '@/lib/customer/location';
 import type { ListFilters } from '@/lib/customer/restaurants';
 import { useT } from '@/i18n/client';
 import { AddressSearch } from './address-search';
+import { BannerCarousel } from './banner-carousel';
 import { ModeToggle } from './address-pill';
 import { RestaurantBrowser } from './restaurant-browser';
 
@@ -50,6 +51,7 @@ export function HomeView() {
           <ModeToggle />
         </section>
       )}
+      {location?.address ? <BannerCarousel city={location.address.city} /> : null}
       <RestaurantBrowser title={t('customer.home.nearby')} filters={filters} onFiltersChange={setFilters} limit={9} />
     </div>
   );

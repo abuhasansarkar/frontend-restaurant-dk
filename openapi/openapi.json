@@ -6144,6 +6144,21 @@
             ],
             "description": "`offline`: paid back by the restaurant itself; `provider`: through the payment provider (online orders, F25)"
           },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "cash",
+              "terminal",
+              "mobilepay",
+              "bank_transfer",
+              "other",
+              null
+            ],
+            "description": "How an offline refund was paid back (P07); null when not stated or provider"
+          },
           "recordedBy": {
             "type": [
               "string",
@@ -6162,6 +6177,7 @@
           "amountOre",
           "reason",
           "handled",
+          "method",
           "recordedBy",
           "createdAt"
         ]
@@ -6461,6 +6477,23 @@
           "sample",
           "default",
           "override"
+        ]
+      },
+      "NotificationPreferences": {
+        "type": "object",
+        "properties": {
+          "escalationSms": {
+            "type": "boolean",
+            "description": "SMS when an order is not accepted in time (owners/managers). If every recipient of a restaurant turned it off, they all get it anyway."
+          },
+          "newOrderPush": {
+            "type": "boolean",
+            "description": "Browser push for new orders (staff)"
+          }
+        },
+        "required": [
+          "escalationSms",
+          "newOrderPush"
         ]
       },
       "KitchenTicket": {
@@ -7168,6 +7201,14 @@
               "resolved"
             ]
           },
+          "source": {
+            "type": "string",
+            "enum": [
+              "support",
+              "customer"
+            ],
+            "description": "support: opened by support · customer: reported from the order page (C11)"
+          },
           "subject": {
             "type": "string"
           },
@@ -7277,6 +7318,7 @@
           "id",
           "category",
           "status",
+          "source",
           "subject",
           "restaurantOrderId",
           "checkoutId",
@@ -7399,6 +7441,7 @@
               "orders.auto_expire_minutes",
               "discovery.pickup_radius_m",
               "discovery.delivery_speed_kmh",
+              "platform.maintenance",
               "payments.online_enabled",
               "dac7.consideration_basis",
               "dac7.period_date",
@@ -7540,6 +7583,56 @@
           "header"
         ]
       },
+      "AdminInvite": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "super",
+              "support",
+              "sales"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastSentAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "role",
+          "name",
+          "expiresAt",
+          "lastSentAt",
+          "createdAt"
+        ]
+      },
       "OutboxEvent": {
         "type": "object",
         "properties": {
@@ -7620,6 +7713,337 @@
           "lastFailedAt",
           "publishedAt",
           "deadAt"
+        ]
+      },
+      "AdminPosDevice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "serialNo": {
+            "type": "string"
+          },
+          "invoiceNo": {
+            "type": "string"
+          },
+          "terminalId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "matchResult": {
+            "type": "string"
+          },
+          "statusReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verifiedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "merchant": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "legalName": {
+                "type": "string"
+              },
+              "cvr": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "legalName",
+              "cvr"
+            ]
+          },
+          "restaurant": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "lastTransactionAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "serialNo",
+          "invoiceNo",
+          "terminalId",
+          "status",
+          "matchResult",
+          "statusReason",
+          "verifiedAt",
+          "createdAt",
+          "merchant",
+          "restaurant",
+          "lastTransactionAt"
+        ]
+      },
+      "AdminPaymentSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "checkoutId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "totalOre": {
+            "type": "integer"
+          },
+          "orderNumbers": {
+            "type": "string"
+          },
+          "restaurants": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confirmedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "checkoutId",
+          "provider",
+          "method",
+          "status",
+          "totalOre",
+          "orderNumbers",
+          "restaurants",
+          "expiresAt",
+          "confirmedAt",
+          "createdAt"
+        ]
+      },
+      "AdminPaymentAccount": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "chargesEnabled": {
+            "type": "boolean"
+          },
+          "payoutsEnabled": {
+            "type": "boolean"
+          },
+          "restaurant": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "merchant": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "legalName": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "legalName"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "accountId",
+          "status",
+          "chargesEnabled",
+          "payoutsEnabled",
+          "restaurant",
+          "merchant",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AdminStatement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "period": {
+            "type": "string"
+          },
+          "restaurant": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "merchant": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "legalName": {
+                "type": "string"
+              },
+              "cvr": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "legalName",
+              "cvr"
+            ]
+          },
+          "orders": {
+            "type": "integer"
+          },
+          "completedOrders": {
+            "type": "integer"
+          },
+          "grossOre": {
+            "type": "integer"
+          },
+          "refundsOre": {
+            "type": "integer"
+          },
+          "processingFeesOre": {
+            "type": "integer"
+          },
+          "commissionOre": {
+            "type": "integer",
+            "description": "Always 0 (zero commission)"
+          },
+          "netOre": {
+            "type": "integer"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "period",
+          "restaurant",
+          "merchant",
+          "orders",
+          "completedOrders",
+          "grossOre",
+          "refundsOre",
+          "processingFeesOre",
+          "commissionOre",
+          "netOre",
+          "generatedAt"
         ]
       },
       "Consents": {
@@ -8113,6 +8537,62 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "CustomerComplaint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "missing_item",
+              "wrong_order",
+              "late",
+              "quality",
+              "payment",
+              "driver",
+              "restaurant",
+              "other"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "in_progress",
+              "resolved"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolvedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "category",
+          "status",
+          "createdAt",
+          "resolvedAt"
         ]
       },
       "TerminalTransaction": {
@@ -9532,6 +10012,15 @@
             "required": false,
             "name": "limit",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "actor",
+            "in": "query"
           }
         ],
         "responses": {
@@ -9680,6 +10169,15 @@
             },
             "required": false,
             "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "actor",
             "in": "query"
           }
         ],
@@ -19588,11 +20086,40 @@
             }
           },
           "503": {
-            "description": "SERVICE_UNAVAILABLE (retry with the same key)",
+            "description": "SERVICE_UNAVAILABLE (retry with the same key), MAINTENANCE (ordering paused by the platform; `Retry-After` header, see GET /status)",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/status": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Platform status for the customer apps (maintenance mode)",
+        "description": "While `maintenance` is true new checkouts answer 503 MAINTENANCE; browsing, carts, tracking, merchants and admin keep working. Cached 15 s.",
+        "responses": {
+          "200": {
+            "description": "Status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "maintenance": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "maintenance"
+                  ]
                 }
               }
             }
@@ -19721,7 +20248,7 @@
         ],
         "x-tenant-scope": "restaurant",
         "summary": "Orders of the restaurant: active, scheduled or completed",
-        "description": "active: unfinished and released, oldest first (complete list). scheduled: waiting for their alarm time (scheduled_for − prep − 10 min). completed: finished, newest first, 50 per page. Real-time: join `restaurant:{id}` on the /rt socket namespace and refetch this list on every (re)connect.",
+        "description": "active: unfinished and released, oldest first (complete list). scheduled: waiting for their alarm time (scheduled_for − prep − 10 min). completed: finished, newest first, 50 per page. Filters (any status, combined with AND): `from`/`to` (placement time), `q` (order number or customer name, partial and case-insensitive, or the exact phone in any Danish spelling), `fulfilment` and `payment` (comma-separated methods). Real-time: join `restaurant:{id}` on the /rt socket namespace and refetch this list on every (re)connect.",
         "parameters": [
           {
             "schema": {
@@ -19768,6 +20295,37 @@
             },
             "required": false,
             "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 80
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "delivery",
+                "pickup"
+              ]
+            },
+            "required": false,
+            "name": "fulfilment",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "payment",
             "in": "query"
           },
           {
@@ -20039,7 +20597,22 @@
                               "handled": {
                                 "type": "string",
                                 "enum": [
-                                  "offline"
+                                  "offline",
+                                  "provider"
+                                ]
+                              },
+                              "method": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "enum": [
+                                  "cash",
+                                  "terminal",
+                                  "mobilepay",
+                                  "bank_transfer",
+                                  "other",
+                                  null
                                 ]
                               },
                               "recordedBy": {
@@ -20059,6 +20632,7 @@
                               "amountOre",
                               "reason",
                               "handled",
+                              "method",
                               "recordedBy",
                               "createdAt"
                             ]
@@ -20345,7 +20919,22 @@
                               "handled": {
                                 "type": "string",
                                 "enum": [
-                                  "offline"
+                                  "offline",
+                                  "provider"
+                                ]
+                              },
+                              "method": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "enum": [
+                                  "cash",
+                                  "terminal",
+                                  "mobilepay",
+                                  "bank_transfer",
+                                  "other",
+                                  null
                                 ]
                               },
                               "recordedBy": {
@@ -20365,6 +20954,7 @@
                               "amountOre",
                               "reason",
                               "handled",
+                              "method",
                               "recordedBy",
                               "createdAt"
                             ]
@@ -20673,7 +21263,22 @@
                               "handled": {
                                 "type": "string",
                                 "enum": [
-                                  "offline"
+                                  "offline",
+                                  "provider"
+                                ]
+                              },
+                              "method": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "enum": [
+                                  "cash",
+                                  "terminal",
+                                  "mobilepay",
+                                  "bank_transfer",
+                                  "other",
+                                  null
                                 ]
                               },
                               "recordedBy": {
@@ -20693,6 +21298,7 @@
                               "amountOre",
                               "reason",
                               "handled",
+                              "method",
                               "recordedBy",
                               "createdAt"
                             ]
@@ -21009,7 +21615,22 @@
                               "handled": {
                                 "type": "string",
                                 "enum": [
-                                  "offline"
+                                  "offline",
+                                  "provider"
+                                ]
+                              },
+                              "method": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "enum": [
+                                  "cash",
+                                  "terminal",
+                                  "mobilepay",
+                                  "bank_transfer",
+                                  "other",
+                                  null
                                 ]
                               },
                               "recordedBy": {
@@ -21029,6 +21650,7 @@
                               "amountOre",
                               "reason",
                               "handled",
+                              "method",
                               "recordedBy",
                               "createdAt"
                             ]
@@ -21390,7 +22012,22 @@
                               "handled": {
                                 "type": "string",
                                 "enum": [
-                                  "offline"
+                                  "offline",
+                                  "provider"
+                                ]
+                              },
+                              "method": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "enum": [
+                                  "cash",
+                                  "terminal",
+                                  "mobilepay",
+                                  "bank_transfer",
+                                  "other",
+                                  null
                                 ]
                               },
                               "recordedBy": {
@@ -21410,6 +22047,7 @@
                               "amountOre",
                               "reason",
                               "handled",
+                              "method",
                               "recordedBy",
                               "createdAt"
                             ]
@@ -22290,6 +22928,110 @@
       }
     },
     "/api/v1/merchant/restaurants/{restaurantId}/devices/{deviceId}": {
+      "patch": {
+        "tags": [
+          "Merchant"
+        ],
+        "x-permissions": [
+          "staff.write"
+        ],
+        "x-tenant-scope": "restaurant",
+        "summary": "Rename a kitchen screen (it stays paired and signed in)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "restaurantId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "deviceId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Renamed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, MERCHANT_SUSPENDED, OWNER_PROTECTED, MANAGER_PROTECTED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "Merchant"
@@ -24390,6 +25132,16 @@
                     "type": "string",
                     "minLength": 3,
                     "maxLength": 300
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "cash",
+                      "terminal",
+                      "mobilepay",
+                      "bank_transfer",
+                      "other"
+                    ]
                   }
                 },
                 "required": [
@@ -26459,6 +27211,94 @@
           },
           "409": {
             "description": "NO_TEST_RECIPIENT",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/notification-preferences": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "My alert switches",
+        "description": "Staff alerts only: customer order messages are transactional and cannot be switched off. The language follows the profile `locale`.",
+        "responses": {
+          "200": {
+            "description": "Switches (defaults filled in)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferences"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Change my alert switches",
+        "description": "Send only the switches to change.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "escalationSms": {
+                    "type": "boolean"
+                  },
+                  "newOrderPush": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "All switches after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferences"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -29642,6 +30482,18 @@
           },
           {
             "schema": {
+              "type": "string",
+              "enum": [
+                "support",
+                "customer"
+              ]
+            },
+            "required": false,
+            "name": "source",
+            "in": "query"
+          },
+          {
+            "schema": {
               "anyOf": [
                 {
                   "type": "string",
@@ -31414,6 +32266,7 @@
                 "orders.auto_expire_minutes",
                 "discovery.pickup_radius_m",
                 "discovery.delivery_speed_kmh",
+                "platform.maintenance",
                 "payments.online_enabled",
                 "dac7.consideration_basis",
                 "dac7.period_date",
@@ -31630,7 +32483,7 @@
           "Admin"
         ],
         "summary": "Change an admin's role",
-        "description": "Their sessions end; the new role applies at the next sign-in. New admins are created with `npm run admin:create` (it prints the TOTP secret). Reason 10–500 characters; audited.",
+        "description": "Their sessions end; the new role applies at the next sign-in. New admins are invited (POST /admin-invites). Reason 10–500 characters; audited.",
         "x-permissions": [
           "admin.user.manage"
         ],
@@ -31885,6 +32738,589 @@
           },
           "409": {
             "description": "CANNOT_CHANGE_SELF, LAST_SUPER_ADMIN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/admin-invites": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Pending admin invitations",
+        "x-permissions": [
+          "admin.user.manage"
+        ],
+        "responses": {
+          "200": {
+            "description": "Newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminInvite"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, ADMIN_IP_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Invite an admin by email",
+        "description": "The link works for 72 hours. The invitee sets up an authenticator app and a password themselves (POST /auth/admin-invite/enrol, then /accept), so the TOTP secret never reaches the inviting admin. An email that already has an account (e.g. a former admin) keeps its password. Reason 10–500 characters; audited.",
+        "x-permissions": [
+          "admin.user.manage"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "super",
+                      "support",
+                      "sales"
+                    ]
+                  },
+                  "firstName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "locale": {
+                    "type": "string",
+                    "enum": [
+                      "da",
+                      "en"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "email",
+                  "role",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Invited (the email is sent by the worker)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminInvite"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, ADMIN_IP_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ALREADY_ADMIN, INVITE_PENDING",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/admin-invites/{id}/resend": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Send the invitation again (the old link stops working)",
+        "x-permissions": [
+          "admin.user.manage"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Invitation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminInvite"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, ADMIN_IP_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVITE_NOT_PENDING",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/admin-invites/{id}/revoke": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Withdraw an invitation",
+        "description": "Reason 10–500 characters; audited.",
+        "x-permissions": [
+          "admin.user.manage"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Withdrawn"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, ADMIN_IP_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVITE_NOT_PENDING",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/admin-invite/enrol": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Admin invitation: get a TOTP secret for the authenticator app",
+        "description": "Public with the emailed token. Returns a new secret each time (until accepted); render `otpauthUrl` as a QR code. `existingAccount: true` means: accept with the current password of that account. Same IP allow-list as /admin.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Secret for the invitee only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "super",
+                        "support",
+                        "sales"
+                      ]
+                    },
+                    "firstName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "lastName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "existingAccount": {
+                      "type": "boolean"
+                    },
+                    "secret": {
+                      "type": "string"
+                    },
+                    "otpauthUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "email",
+                    "role",
+                    "firstName",
+                    "lastName",
+                    "existingAccount",
+                    "secret",
+                    "otpauthUrl"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "TOKEN_INVALID",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ADMIN_IP_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/admin-invite/accept": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Admin invitation: confirm a code, set the password, become an admin",
+        "description": "The 6-digit code from the authenticator app proves the enrolment. New accounts get `password` (same rules as registration); existing accounts must send their current password. Then sign in at /auth/login as usual (TOTP required).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 200
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "firstName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "token",
+                  "code",
+                  "password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Admin created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "super",
+                        "support",
+                        "sales"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "email",
+                    "role"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "TOKEN_INVALID, TOTP_INVALID, WEAK_PASSWORD, VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS (existing account, wrong password)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACCOUNT_BLOCKED, ADMIN_IP_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TOTP_NOT_ENROLLED, ALREADY_ADMIN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -32601,6 +34037,477 @@
           },
           "409": {
             "description": "OUTBOX_NOT_DEAD",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/pos-devices": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Terminals of every merchant (AD12)",
+        "description": "`q`: serial, vendor terminal id or invoice (partial), company name or restaurant (partial), or the exact CVR. Deactivate/reactivate with POST /pos-devices/{id}/deactivate|reactivate.",
+        "x-permissions": [
+          "admin.merchant.read"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "verified",
+                "rejected",
+                "inactive"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50
+            },
+            "required": false,
+            "name": "provider",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminPosDevice"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "pageSize": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "pageSize"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, ADMIN_IP_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/payments/sessions": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Online payment sessions (SA08)",
+        "description": "Ids and amounts only: card data never reaches the platform. Refund an order with POST /orders/{orderId}/refunds.",
+        "x-permissions": [
+          "admin.payment.read"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "completed",
+                "expired",
+                "failed"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "online_card",
+                "online_mobilepay"
+              ]
+            },
+            "required": false,
+            "name": "method",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminPaymentSession"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "pageSize": {
+                      "type": "integer"
+                    },
+                    "last24h": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "integer"
+                      },
+                      "description": "Sessions of the last 24 hours by status (provider health at a glance)"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "pageSize",
+                    "last24h"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, ADMIN_IP_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/payments/accounts": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Restaurants' connected payment accounts (SA08)",
+        "x-permissions": [
+          "admin.payment.read"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "enabled",
+                "restricted",
+                "disabled"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recently changed first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminPaymentAccount"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "pageSize": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "pageSize"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, ADMIN_IP_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/statements": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Monthly statements of every restaurant (SA09)",
+        "description": "Closed months only (generated by the hourly housekeeping, then frozen). `totals` covers the whole filtered set, not just the page.",
+        "x-permissions": [
+          "admin.statement.read"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "required": false,
+            "name": "period",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "merchantId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Newest month first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminStatement"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "pageSize": {
+                      "type": "integer"
+                    },
+                    "totals": {
+                      "type": "object",
+                      "properties": {
+                        "grossOre": {
+                          "type": "integer"
+                        },
+                        "refundsOre": {
+                          "type": "integer"
+                        },
+                        "netOre": {
+                          "type": "integer"
+                        },
+                        "commissionOre": {
+                          "type": "integer"
+                        },
+                        "completedOrders": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "grossOre",
+                        "refundsOre",
+                        "netOre",
+                        "commissionOre",
+                        "completedOrders"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "pageSize",
+                    "totals"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, ADMIN_IP_NOT_ALLOWED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -33719,7 +35626,7 @@
         ],
         "x-tenant-scope": "restaurant",
         "summary": "Reviews of the restaurant",
-        "description": "Public, reported and hidden reviews (not those waiting for the automatic check), newest first, with the count and average. The restaurant can only reply: no route changes, hides or deletes a review.",
+        "description": "Public, reported and hidden reviews (not those waiting for the automatic check), newest first, with the count and average (always of the whole restaurant, not the filtered list). Filters: `rating=1,2` (stars), `unanswered=true|false`. The restaurant can only reply: no route changes, hides or deletes a review.",
         "parameters": [
           {
             "schema": {
@@ -33748,6 +35655,23 @@
             },
             "required": false,
             "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "required": false,
+            "name": "rating",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "unanswered",
             "in": "query"
           }
         ],
@@ -34275,6 +36199,183 @@
         }
       }
     },
+    "/api/v1/orders/{orderId}/complaints": {
+      "get": {
+        "tags": [
+          "Checkout"
+        ],
+        "summary": "My problem reports about an order",
+        "description": "The signed-in customer of the order, or the guest of its checkout. Status only: support notes stay internal.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "orderId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reports, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CustomerComplaint"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED (no customer session or guest checkout cookie)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (not your order)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Checkout"
+        ],
+        "summary": "Report a problem with an order",
+        "description": "Opens a support case (admin complaints, `source: customer`) linked to the order, checkout, customer and restaurant. Up to 14 days after the order; one open report per order; message 10–2000 characters; 5 reports per hour per customer or guest phone.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "orderId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "missing_item",
+                      "wrong_order",
+                      "late",
+                      "quality",
+                      "payment",
+                      "driver",
+                      "restaurant",
+                      "other"
+                    ]
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "category",
+                  "message"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerComplaint"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED (no customer session or guest checkout cookie)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (not your order)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "COMPLAINT_ALREADY_OPEN, COMPLAINT_WINDOW_CLOSED, ORDER_NOT_REPORTABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/webhooks/pos/{provider}": {
       "post": {
         "tags": [
@@ -34578,6 +36679,30 @@
             },
             "required": false,
             "name": "matched",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "required": false,
+            "name": "to",
             "in": "query"
           },
           {

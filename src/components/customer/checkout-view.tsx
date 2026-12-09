@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, ArrowLeft, Lock, MapPin, ShoppingBag } from 'lucide-react';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field, Input, NativeSelect, Textarea } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -19,6 +20,7 @@ import { guestPhone, placeCheckout, useQuote, useSlots, type PaymentMethod, type
 import { alignOnlineMethod, effectiveMethod } from '@/lib/customer/payment';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { useLocationState } from '@/lib/customer/location';
+import { usePlatformStatus } from '@/lib/customer/platform';
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatEtaRange, formatMoney } from '@/lib/format';
 import type { MessageKey } from '@/i18n/translate';
@@ -56,6 +58,7 @@ const PLACE_ERRORS: Partial<Record<string, MessageKey>> = {
   CART_EMPTY: 'customer.checkout.emptyTitle',
   ONLINE_PAYMENT_UNAVAILABLE: 'customer.checkout.onlineUnavailable',
   PAYMENT_PROVIDER_ERROR: 'customer.checkout.providerDown',
+  MAINTENANCE: 'customer.maintenance.checkout',
 };
 
 /** Keep the idempotency key for these: the same attempt may still go through. */
@@ -95,6 +98,7 @@ export function CheckoutView() {
   const location = useLocationState();
   useSyncCartAddress(cart.data, location?.address);
   const couponText = useCouponText();
+  const platform = usePlatformStatus();
 
   const [name, setName] = useState<string | null>(null);
   const [guestVerified, setGuestVerified] = useState<string | null>(() => guestPhone.get());
@@ -160,7 +164,8 @@ export function CheckoutView() {
       return next;
     });
   const hasDelivery = groups.some((g) => g.fulfilment === 'delivery');
-  const ready = !!quote.data?.orderable && !quote.isFetching && !!contactName && !!verifiedPhone;
+  const maintenance = !!platform.data?.maintenance;
+  const ready = !!quote.data?.orderable && !quote.isFetching && !!contactName && !!verifiedPhone && !maintenance;
 
   async function place() {
     setFormError(null);
@@ -304,6 +309,7 @@ export function CheckoutView() {
               </p>
             </div>
           )}
+          {maintenance ? <Alert tone="warning">{t('customer.maintenance.checkout')}</Alert> : null}
           <FormError message={formError} />
           <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border-subtle bg-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:static lg:border-0 lg:p-0">
             <Button size="xl" block loading={placing} disabled={!ready} onClick={place}>

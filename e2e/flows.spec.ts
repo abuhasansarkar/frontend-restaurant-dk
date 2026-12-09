@@ -236,6 +236,7 @@ test.describe.serial('pickup order paid at the counter, and a rejected order', (
   let customer: { context: BrowserContext; page: Page; api: Call };
   let owner: { context: BrowserContext; page: Page; api: Call };
   let paid: Order;
+  let paidCheckout: string;
   let rejected: Order;
   let rejectedCheckout: string;
 
@@ -262,7 +263,7 @@ test.describe.serial('pickup order paid at the counter, and a rejected order', (
   test('a new order appears on the live board without a reload', async () => {
     await owner.page.goto(`/merchant/${RID}/orders`);
     await expect(owner.page.locator('#col-new')).toBeVisible();
-    ({ order: paid } = await placePickupOrder(customer.context, customer.api));
+    ({ order: paid, checkoutId: paidCheckout } = await placePickupOrder(customer.context, customer.api));
     await expect(owner.page.locator('#col-new').getByText(paid.orderNumber)).toBeVisible({ timeout: 15_000 });
   });
 
@@ -282,6 +283,39 @@ test.describe.serial('pickup order paid at the counter, and a rejected order', (
     const detail = await api<{ status: string; payment: { status: string } }>('GET', `/merchant/restaurants/${RID}/orders/${paid.id}`);
     expect(detail.status).toBe('completed');
     expect(detail.payment.status).toBe('paid');
+  });
+
+  test('a refund records how the money went back (P07)', async () => {
+    const { page, api } = owner;
+    await page.goto(`/merchant/${RID}/orders/${paid.id}`);
+    await page.getByRole('button', { name: 'Refundér' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Årsag').selectOption('quality');
+    await dialog.getByLabel('MobilePay').check();
+    await dialog.getByRole('button', { name: 'Registrér refundering' }).click();
+    await expect(page.getByText('er registreret som refunderet')).toBeVisible();
+
+    const detail = await api<{ refunds: { method: string | null; reason: string }[] }>('GET', `/merchant/restaurants/${RID}/orders/${paid.id}`);
+    expect(detail.refunds.at(-1)).toMatchObject({ method: 'mobilepay', reason: 'Kvalitet' });
+  });
+
+  test('the customer reports a problem with the order (C11)', async () => {
+    const { page, api } = customer;
+    await page.goto(`/orders/${paidCheckout}`);
+    await page.getByRole('button', { name: 'Rapportér et problem' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('link', { name: /\d/ })).toBeVisible(); // the restaurant's phone comes first
+    await dialog.getByRole('button', { name: 'Send' }).click();
+    await expect(dialog).toContainText('Vælg en kategori.');
+    await dialog.getByRole('radio', { name: 'Kvalitet' }).click();
+    await dialog.getByLabel('Beskriv problemet').fill('E2E: pizzaen var kold.');
+    await dialog.getByRole('button', { name: 'Send' }).click();
+    await expect(page.getByText('Tak, vi har modtaget din henvendelse')).toBeVisible();
+    await expect(page.getByText('Du rapporterede et problem')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Rapportér et problem' })).toHaveCount(0);
+
+    const reports = await api<{ items: { category: string; status: string }[] }>('GET', `/orders/${paid.id}/complaints`);
+    expect(reports.items[0]).toMatchObject({ category: 'quality', status: 'open' });
   });
 
   test('a rejection needs a reason, and the customer is told', async () => {

@@ -144,6 +144,13 @@ export const STATUS_MAP = {
     expired: s('neutral', TimerOff),
     failed: s('danger', CircleX),
   },
+  /** A restaurant's connected PSP account (M18, SA08). */
+  paymentAccount: {
+    pending: s('warning', Clock),
+    enabled: s('success', CircleCheck),
+    restricted: s('danger', TriangleAlert),
+    disabled: s('neutral', Circle),
+  },
   menuItem: {
     available: s('success', CircleCheck),
     sold_out: s('warning', Clock),

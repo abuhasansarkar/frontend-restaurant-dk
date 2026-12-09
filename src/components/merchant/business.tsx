@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Bell, Building2, Play, Printer, Volume2 } from 'lucide-react';
+import { Bell, Building2, MessageSquare, Play, Printer, Volume2 } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/checkbox';
@@ -14,6 +14,8 @@ import { PageHeader } from '@/components/shell/page-header';
 import { useMerchant } from '@/components/shell/merchant-area';
 import { LanguageSwitch } from '@/components/shell/language-switch';
 import { cn } from '@/lib/cn';
+import { merchantErrorMessage } from '@/lib/merchant/errors';
+import { useNotificationPreferences, useSetNotificationPreference, type NotificationPreferences } from '@/lib/notification-preferences';
 import { testChime, useSoundSetting } from '@/lib/merchant/alarm';
 import { useAutoPrint, useVolume } from '@/lib/merchant/device-settings';
 import { useMyApplication } from '@/lib/merchant/onboarding';
@@ -178,6 +180,7 @@ export function NotificationsPage() {
       ) : null}
 
       <PushSection />
+      <AccountAlerts manager={can('order.reject')} />
 
       <section aria-labelledby="language" className={cn(card, 'flex flex-col gap-3')}>
         <h2 id="language" className="text-h3 font-bold text-ink-900">
@@ -188,13 +191,55 @@ export function NotificationsPage() {
           <LanguageSwitch />
         </div>
       </section>
-
-      {can('order.reject') ? (
-        <Alert tone="info" title={t('merchant.notify.smsTitle')}>
-          {t('merchant.notify.smsBody')}
-        </Alert>
-      ) : null}
     </div>
+  );
+}
+
+/** Account-wide alert choices (M20): stored on the server, so they follow the person to every device. */
+function AccountAlerts({ manager }: { manager: boolean }) {
+  const t = useT();
+  const prefs = useNotificationPreferences();
+  const save = useSetNotificationPreference();
+
+  function set(patch: Partial<NotificationPreferences>) {
+    save.mutate(patch, {
+      onSuccess: () => toast.success({ title: t('merchant.notify.saved') }),
+      onError: (e) => toast.error({ title: merchantErrorMessage(t, e) }),
+    });
+  }
+
+  return (
+    <section aria-labelledby="account-alerts" className={cn(card, 'flex flex-col gap-4')}>
+      <div>
+        <h2 id="account-alerts" className="flex items-center gap-2 text-h3 font-bold text-ink-900">
+          <MessageSquare aria-hidden className="size-5 text-ink-600" />
+          {t('merchant.notify.accountTitle')}
+        </h2>
+        <p className="text-body text-ink-700">{t('merchant.notify.accountBody')}</p>
+      </div>
+      {prefs.isPending ? (
+        <Skeleton className="h-20 rounded-md" />
+      ) : prefs.isError ? (
+        <ErrorState error={prefs.error} onRetry={() => void prefs.refetch()} />
+      ) : (
+        <>
+          <Switch
+            label={t('merchant.notify.newOrderPush')}
+            description={t('merchant.notify.newOrderPushBody')}
+            checked={prefs.data.newOrderPush}
+            onCheckedChange={(v) => set({ newOrderPush: v })}
+          />
+          {manager ? (
+            <Switch
+              label={t('merchant.notify.smsTitle')}
+              description={t('merchant.notify.smsBody')}
+              checked={prefs.data.escalationSms}
+              onCheckedChange={(v) => set({ escalationSms: v })}
+            />
+          ) : null}
+        </>
+      )}
+    </section>
   );
 }
 

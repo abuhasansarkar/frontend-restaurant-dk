@@ -30,6 +30,7 @@ import {
   useApplications,
   useMerchantDetail,
   useMerchants,
+  usePlatformTerminals,
   useRestaurantDetail,
   useRestaurants,
   type AdminPosDevice,
@@ -42,6 +43,83 @@ import { useHref, useLocale, useT } from '@/i18n/client';
 import { card, DataTable, Facts, FilterTabs, ListState, LoadMore, Need, Pager, ReasonDialog, SearchBox, Section, td } from './common';
 
 const link = 'font-semibold text-brand-800 underline-offset-4 hover:underline';
+
+// ---- AD12 all terminals ------------------------------------------------------------------------
+
+const TERMINAL_TABS = ['', 'pending', 'verified', 'rejected', 'inactive'] as const;
+
+/** AD12: every merchant's claimed terminals, searchable; actions live on the company page. */
+function AllTerminals() {
+  const t = useT();
+  const locale = useLocale();
+  const href = useHref();
+  const [q, setQ] = useState('');
+  const [status, setStatus] = useState<(typeof TERMINAL_TABS)[number]>('');
+  const [page, setPage] = useState(1);
+  const debounced = useDebounced(q, 300);
+  const list = usePlatformTerminals(debounced, status, page);
+  const rows = list.data?.items ?? [];
+  return (
+    <Section title={t('admin.terminals.allTitle')}>
+      <p className="text-body text-ink-700">{t('admin.terminals.allIntro')}</p>
+      <SearchBox
+        value={q}
+        onChange={(v) => {
+          setQ(v);
+          setPage(1);
+        }}
+        label={t('admin.terminals.search')}
+      />
+      <FilterTabs
+        value={status}
+        options={TERMINAL_TABS}
+        onChange={(v) => {
+          setStatus(v);
+          setPage(1);
+        }}
+        label={t('admin.common.status')}
+        render={(v) => (v ? t(`status.posDevice.${v}`) : t('admin.common.all'))}
+      />
+      <ListState query={list} empty={rows.length === 0} emptyTitle={t('admin.terminals.none')}>
+        <DataTable
+          caption={t('admin.terminals.allTitle')}
+          columns={[
+            t('admin.terminals.serial'),
+            t('admin.terminals.company'),
+            t('admin.terminals.restaurant'),
+            t('admin.terminals.connected'),
+            t('admin.col.status'),
+            t('admin.terminals.lastTx'),
+          ]}
+        >
+          {rows.map((d) => (
+            <tr key={d.id}>
+              <th scope="row" className={`${td} font-normal`}>
+                <span className="tnum font-semibold text-ink-900">{d.serialNo}</span>
+                <span className="block text-caption text-ink-600">
+                  {d.provider} · {d.invoiceNo}
+                </span>
+              </th>
+              <td className={td}>
+                <Link href={href(`/admin/merchants/${d.merchant.id}`)} className={link}>
+                  {d.merchant.legalName}
+                </Link>
+                <span className="tnum block text-caption text-ink-600">CVR {d.merchant.cvr}</span>
+              </td>
+              <td className={td}>{d.restaurant?.name ?? '—'}</td>
+              <td className={td}>{d.terminalId ? t('admin.terminals.yes', { id: d.terminalId }) : t('admin.terminals.no')}</td>
+              <td className={td}>
+                <StatusChip domain="posDevice" value={d.status} size="sm" />
+              </td>
+              <td className={`${td} tnum whitespace-nowrap`}>{d.lastTransactionAt ? formatDateTime(d.lastTransactionAt, locale) : '—'}</td>
+            </tr>
+          ))}
+        </DataTable>
+        <Pager page={page} count={rows.length} onPage={setPage} />
+      </ListState>
+    </Section>
+  );
+}
 
 // ---- AD03 merchant applications ------------------------------------------------------------------
 
@@ -784,6 +862,7 @@ export function RestaurantDetailPage() {
 /** `/admin/terminals` (AD12): import the list of terminals we sold (CSV); terminals per merchant are on the merchant page. */
 export function TerminalsPage() {
   const t = useT();
+  const { can } = useAdmin();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<{ name: string; text: string } | null>(null);
   const [report, setReport] = useState<SoldTerminalReport | null>(null);
@@ -827,87 +906,92 @@ export function TerminalsPage() {
   }
 
   return (
-    <Need perm="admin.merchant.review">
-      <div className="flex max-w-4xl flex-col gap-6">
+    <Need perm="admin.merchant.read">
+      <div className="flex max-w-5xl flex-col gap-6">
         <PageHeader className="mb-0" title={t('nav.admin.terminals')} description={t('admin.terminals.intro')} />
-        <Section title={t('admin.terminals.importTitle')}>
-          <p className="text-body text-ink-700">{t('admin.terminals.format')}</p>
-          <code className="rounded-md bg-surface-sunken p-3 text-caption text-ink-800">serial_no,invoice_no,sold_to_cvr,sold_at,provider</code>
-          <div className="flex flex-wrap items-center gap-3">
-            <input
-              ref={inputRef}
-              type="file"
-              accept=".csv,text/csv"
-              className="sr-only"
-              tabIndex={-1}
-              aria-label={t('admin.terminals.choose')}
-              id="terminals-file"
-              onChange={(e) => void load(e.target.files?.[0])}
-            />
-            <Button variant="outline" onClick={() => inputRef.current?.click()}>
-              <FileUp aria-hidden />
-              {t('admin.terminals.choose')}
-            </Button>
-            <span className="text-body text-ink-700">{file?.name ?? t('admin.terminals.noFile')}</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" disabled={!file} loading={busy && !report} onClick={() => void send(true)}>
-              {t('admin.terminals.check')}
-            </Button>
-            <Button
-              disabled={!report?.dryRun || report.totals.errors > 0 || report.totals.created + report.totals.updated === 0}
-              loading={busy && !!report}
-              onClick={() => void send(false)}
-            >
-              {t('admin.terminals.import')}
-            </Button>
-          </div>
-          <FormError message={error} />
-        </Section>
-        {report ? (
-          <Section title={report.dryRun ? t('admin.terminals.preview') : t('admin.terminals.done')}>
-            <Facts
-              className="sm:grid-cols-5"
-              items={[
-                [t('admin.terminals.rows'), report.totals.rows],
-                [t('admin.terminals.created'), report.totals.created],
-                [t('admin.terminals.updated'), report.totals.updated],
-                [t('admin.terminals.unchanged'), report.totals.unchanged],
-                [t('admin.terminals.errors'), report.totals.errors],
-              ]}
-            />
-            {report.errors.length ? (
-              <Alert tone="danger" title={t('admin.terminals.fix')}>
-                <ul className="list-disc pl-5">
-                  {report.errors.map((e) => (
-                    <li key={e.line}>{t('admin.terminals.line', { line: e.line, message: e.message })}</li>
-                  ))}
-                </ul>
-              </Alert>
+        <AllTerminals />
+        {can('admin.merchant.review') ? (
+          <>
+            <Section title={t('admin.terminals.importTitle')}>
+              <p className="text-body text-ink-700">{t('admin.terminals.format')}</p>
+              <code className="rounded-md bg-surface-sunken p-3 text-caption text-ink-800">serial_no,invoice_no,sold_to_cvr,sold_at,provider</code>
+              <div className="flex flex-wrap items-center gap-3">
+                <input
+                  ref={inputRef}
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="sr-only"
+                  tabIndex={-1}
+                  aria-label={t('admin.terminals.choose')}
+                  id="terminals-file"
+                  onChange={(e) => void load(e.target.files?.[0])}
+                />
+                <Button variant="outline" onClick={() => inputRef.current?.click()}>
+                  <FileUp aria-hidden />
+                  {t('admin.terminals.choose')}
+                </Button>
+                <span className="text-body text-ink-700">{file?.name ?? t('admin.terminals.noFile')}</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" disabled={!file} loading={busy && !report} onClick={() => void send(true)}>
+                  {t('admin.terminals.check')}
+                </Button>
+                <Button
+                  disabled={!report?.dryRun || report.totals.errors > 0 || report.totals.created + report.totals.updated === 0}
+                  loading={busy && !!report}
+                  onClick={() => void send(false)}
+                >
+                  {t('admin.terminals.import')}
+                </Button>
+              </div>
+              <FormError message={error} />
+            </Section>
+            {report ? (
+              <Section title={report.dryRun ? t('admin.terminals.preview') : t('admin.terminals.done')}>
+                <Facts
+                  className="sm:grid-cols-5"
+                  items={[
+                    [t('admin.terminals.rows'), report.totals.rows],
+                    [t('admin.terminals.created'), report.totals.created],
+                    [t('admin.terminals.updated'), report.totals.updated],
+                    [t('admin.terminals.unchanged'), report.totals.unchanged],
+                    [t('admin.terminals.errors'), report.totals.errors],
+                  ]}
+                />
+                {report.errors.length ? (
+                  <Alert tone="danger" title={t('admin.terminals.fix')}>
+                    <ul className="list-disc pl-5">
+                      {report.errors.map((e) => (
+                        <li key={e.line}>{t('admin.terminals.line', { line: e.line, message: e.message })}</li>
+                      ))}
+                    </ul>
+                  </Alert>
+                ) : null}
+                {report.changes.length ? (
+                  <DataTable
+                    caption={t('admin.terminals.preview')}
+                    columns={[t('admin.terminals.lineCol'), t('admin.col.serial'), t('admin.terminals.change'), t('admin.col.invoice'), t('admin.col.cvr')]}
+                  >
+                    {report.changes.map((c) => (
+                      <tr key={c.line}>
+                        <td className={`${td} tnum`}>{c.line}</td>
+                        <th scope="row" className={`${td} tnum font-semibold`}>
+                          {c.serialNo}
+                        </th>
+                        <td className={td}>
+                          <Badge tone={c.change === 'created' ? 'success' : 'warning'}>{t(`admin.terminals.${c.change}`)}</Badge>
+                        </td>
+                        <td className={`${td} tnum`}>{c.after.invoiceNo}</td>
+                        <td className={`${td} tnum`}>{c.after.soldToCvr ?? '—'}</td>
+                      </tr>
+                    ))}
+                  </DataTable>
+                ) : null}
+              </Section>
             ) : null}
-            {report.changes.length ? (
-              <DataTable
-                caption={t('admin.terminals.preview')}
-                columns={[t('admin.terminals.lineCol'), t('admin.col.serial'), t('admin.terminals.change'), t('admin.col.invoice'), t('admin.col.cvr')]}
-              >
-                {report.changes.map((c) => (
-                  <tr key={c.line}>
-                    <td className={`${td} tnum`}>{c.line}</td>
-                    <th scope="row" className={`${td} tnum font-semibold`}>
-                      {c.serialNo}
-                    </th>
-                    <td className={td}>
-                      <Badge tone={c.change === 'created' ? 'success' : 'warning'}>{t(`admin.terminals.${c.change}`)}</Badge>
-                    </td>
-                    <td className={`${td} tnum`}>{c.after.invoiceNo}</td>
-                    <td className={`${td} tnum`}>{c.after.soldToCvr ?? '—'}</td>
-                  </tr>
-                ))}
-              </DataTable>
-            ) : null}
-          </Section>
+            <Alert tone="info">{t('admin.terminals.perMerchant')}</Alert>
+          </>
         ) : null}
-        <Alert tone="info">{t('admin.terminals.perMerchant')}</Alert>
       </div>
     </Need>
   );

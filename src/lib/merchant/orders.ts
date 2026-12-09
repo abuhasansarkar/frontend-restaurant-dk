@@ -54,7 +54,14 @@ export const restaurantKey = (rid: string) => ['merchant', rid, 'restaurant'] as
 
 // ---- Reads -------------------------------------------------------------------------------------
 
-async function listOrders(rid: string, query: { status: 'active' | 'scheduled' | 'completed'; from?: string; to?: string; cursor?: string }) {
+/** Server-side filters of the order list (P03): order number, name or exact phone; fulfilment; payment methods. */
+export interface OrderFilters {
+  q?: string;
+  fulfilment?: 'delivery' | 'pickup';
+  payment?: string;
+}
+
+async function listOrders(rid: string, query: { status: 'active' | 'scheduled' | 'completed'; from?: string; to?: string; cursor?: string } & OrderFilters) {
   const { data } = await api.GET('/api/v1/merchant/restaurants/{restaurantId}/orders', {
     params: { path: { restaurantId: rid }, query },
   });
@@ -93,17 +100,17 @@ export function copenhagenParts(iso: string): { day: string; time: string } {
   return { day: day!, time: time! };
 }
 
-const nextDay = (day: string) => new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+export const nextDay = (day: string) => new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
 
 /**
  * Finished orders placed on the business days `from`..`to` (inclusive), newest first, 50 per page.
  * The API compares instants, so the days are sent as Copenhagen midnights.
  */
-export function useCompletedOrders(rid: string, from: string, to: string) {
+export function useCompletedOrders(rid: string, from: string, to: string, filters: OrderFilters = {}) {
   return useInfiniteQuery({
-    queryKey: [...ordersKey(rid), 'completed', from, to],
+    queryKey: [...ordersKey(rid), 'completed', from, to, filters],
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) => listOrders(rid, { status: 'completed', from: dayStart(from), to: dayStart(nextDay(to)), cursor: pageParam }),
+    queryFn: ({ pageParam }) => listOrders(rid, { status: 'completed', from: dayStart(from), to: dayStart(nextDay(to)), cursor: pageParam, ...filters }),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     placeholderData: keepPreviousData,
   });
@@ -204,6 +211,10 @@ export function useRestaurantRoom(rid: string, onPlaced?: (payload: unknown) => 
 
 const path = (rid: string, oid: string) => ({ params: { path: { restaurantId: rid, orderId: oid } } });
 
+/** How the restaurant paid the money back (P07); mirrors the backend's REFUND_METHODS. */
+export const REFUND_METHODS = ['cash', 'terminal', 'mobilepay', 'bank_transfer', 'other'] as const;
+export type RefundMethod = (typeof REFUND_METHODS)[number];
+
 export type OrderAction =
   | { kind: 'accept'; prepMinutes: number }
   | { kind: 'reject'; reason: RejectReason; note?: string }
@@ -214,7 +225,7 @@ export type OrderAction =
   | { kind: 'unassign' }
   | { kind: 'retry' }
   | { kind: 'close' }
-  | { kind: 'refund'; amountOre: number; reason: string };
+  | { kind: 'refund'; amountOre: number; reason: string; method?: RefundMethod };
 
 /** Run one action on an order; the caller refreshes (and the socket echoes it to other screens). */
 export async function runOrderAction(
@@ -265,7 +276,7 @@ export async function runOrderAction(
     case 'refund':
       await api.POST('/api/v1/merchant/restaurants/{restaurantId}/orders/{orderId}/refunds', {
         ...p,
-        body: { amountOre: action.amountOre, reason: action.reason },
+        body: { amountOre: action.amountOre, reason: action.reason, ...(action.method ? { method: action.method } : {}) },
       });
       return;
   }

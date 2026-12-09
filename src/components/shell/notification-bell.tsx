@@ -1,12 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Bell } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { SheetContent, Sheet } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
-import { useMarkRead, useNotifications } from '@/lib/customer/account';
+import { NOTIFICATIONS_KEY, useMarkRead, useNotifications } from '@/lib/customer/account';
+import { getSocket, useSocketConnected } from '@/lib/realtime';
 import { useT } from '@/i18n/client';
 import { NotificationRow } from './notification-row';
 
@@ -14,7 +16,21 @@ import { NotificationRow } from './notification-row';
 export function NotificationBell() {
   const t = useT();
   const [open, setOpen] = useState(false);
-  const notifications = useNotifications(true, 60_000);
+  const queryClient = useQueryClient();
+  const connected = useSocketConnected();
+  // Live: the server pushes `notification.created` to the personal room it joins on connect.
+  // Poll only while the socket is down.
+  const notifications = useNotifications(true, connected ? undefined : 60_000);
+  useEffect(() => {
+    const socket = getSocket();
+    const refresh = () => void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY });
+    socket.on('notification.created', refresh);
+    socket.on('connect', refresh);
+    return () => {
+      socket.off('notification.created', refresh);
+      socket.off('connect', refresh);
+    };
+  }, [queryClient]);
   const markRead = useMarkRead();
   const items = notifications.data?.pages.flatMap((p) => p.items) ?? [];
   const unread = notifications.data?.pages[0]?.unread ?? 0;

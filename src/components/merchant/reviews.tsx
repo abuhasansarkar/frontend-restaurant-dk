@@ -2,9 +2,10 @@
 
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { MessageSquareReply, Star } from 'lucide-react';
+import { Flag, MessageSquareReply, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/field';
+import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog';
+import { Field, NativeSelect, Textarea } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { StatusChip } from '@/components/ui/status-chip';
@@ -24,6 +25,15 @@ type Filter = 'all' | 'unanswered' | 'low' | 'mid' | 'high';
 const FILTERS: Filter[] = ['all', 'unanswered', 'low', 'mid', 'high'];
 const matches = (r: Review, f: Filter) =>
   f === 'all' || (f === 'unanswered' ? !r.reply : f === 'low' ? r.rating <= 2 : f === 'mid' ? r.rating === 3 : r.rating >= 4);
+/** The filters as API query (M15): filtered on the server, so every matching review is reachable. */
+const FILTER_QUERY: Record<Filter, { rating?: string; unanswered?: 'true' }> = {
+  all: {},
+  unanswered: { unanswered: 'true' },
+  low: { rating: '1,2' },
+  mid: { rating: '3' },
+  high: { rating: '4,5' },
+};
+const REPORT_REASONS = ['spam', 'offensive', 'personal_data', 'fake', 'other'] as const;
 
 /** Backend config/reviews.ts. */
 const REPLY_MAX = 1000;
@@ -31,14 +41,14 @@ const MIN_REVIEWS = 5;
 
 const reviewsKey = (rid: string) => ['merchant', rid, 'reviews'] as const;
 
-function useReviews(rid: string) {
+function useReviews(rid: string, filter: Filter = 'all') {
   return useInfiniteQuery({
-    queryKey: reviewsKey(rid),
+    queryKey: [...reviewsKey(rid), filter],
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ pageParam }) =>
       (
         await api.GET('/api/v1/merchant/restaurants/{restaurantId}/reviews', {
-          params: { path: { restaurantId: rid }, query: { limit: 50, ...(pageParam ? { cursor: pageParam } : {}) } },
+          params: { path: { restaurantId: rid }, query: { limit: 50, ...FILTER_QUERY[filter], ...(pageParam ? { cursor: pageParam } : {}) } },
         })
       ).data!,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
@@ -66,9 +76,11 @@ export function ReviewsPage() {
   const { rid } = useMerchant();
   const reviews = useReviews(rid);
   const [filter, setFilter] = useState<Filter>('all');
+  const filtered = useReviews(rid, filter);
+  const list = filter === 'all' ? reviews : filtered;
   const all = useMemo(() => reviews.data?.pages.flatMap((p) => p.items) ?? [], [reviews.data]);
   const first = reviews.data?.pages[0];
-  const shown = all.filter((r) => matches(r, filter));
+  const shown = useMemo(() => list.data?.pages.flatMap((p) => p.items).filter((r) => matches(r, filter)) ?? [], [list.data, filter]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -92,7 +104,9 @@ export function ReviewsPage() {
               <TabsList aria-label={t('merchant.reviews.filter')}>
                 {FILTERS.map((f) => (
                   <TabsTrigger noPanel key={f} value={f}>
-                    {t(`merchant.reviews.filters.${f}`)} ({all.filter((r) => matches(r, f)).length})
+                    {t(`merchant.reviews.filters.${f}`)}
+                    {/* Exact counts only once every review is loaded. */}
+                    {reviews.hasNextPage ? '' : ` (${all.filter((r) => matches(r, f)).length})`}
                   </TabsTrigger>
                 ))}
               </TabsList>
@@ -102,14 +116,13 @@ export function ReviewsPage() {
                 <ReviewCard key={r.id} review={r} />
               ))}
             </ul>
-            {shown.length === 0 ? <p className="text-body text-ink-600">{t('merchant.reviews.noneInFilter')}</p> : null}
-            {reviews.hasNextPage ? (
-              <Button variant="outline" className="self-center" loading={reviews.isFetchingNextPage} onClick={() => void reviews.fetchNextPage()}>
+            {list.isPending ? <Skeleton className="h-40 rounded-lg" /> : null}
+            {list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : null}
+            {list.isSuccess && shown.length === 0 ? <p className="text-body text-ink-600">{t('merchant.reviews.noneInFilter')}</p> : null}
+            {list.hasNextPage ? (
+              <Button variant="outline" className="self-center" loading={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>
                 {t('merchant.reviews.loadMore')}
               </Button>
-            ) : null}
-            {reviews.hasNextPage && filter !== 'all' ? (
-              <p className="text-center text-caption text-ink-600">{t('merchant.reviews.filterLoaded', { count: all.length })}</p>
             ) : null}
           </div>
         </div>
@@ -171,6 +184,7 @@ function ReviewCard({ review: r }: { review: Review }) {
   const { rid, can } = useMerchant();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [text, setText] = useState(r.reply?.text ?? '');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -230,18 +244,23 @@ function ReviewCard({ review: r }: { review: Review }) {
         </div>
       ) : null}
 
-      {canReply && !r.reply && !editing ? (
-        <Button
-          size="sm"
-          variant="outline"
-          className="self-start"
-          onClick={() => setEditing(true)}
-          aria-label={t('merchant.reviews.replyTo', { author: r.author })}
-        >
-          <MessageSquareReply aria-hidden className="size-4" />
-          {t('merchant.reviews.reply')}
-        </Button>
+      {!editing ? (
+        <div className="flex flex-wrap gap-2">
+          {canReply && !r.reply ? (
+            <Button size="sm" variant="outline" onClick={() => setEditing(true)} aria-label={t('merchant.reviews.replyTo', { author: r.author })}>
+              <MessageSquareReply aria-hidden className="size-4" />
+              {t('merchant.reviews.reply')}
+            </Button>
+          ) : null}
+          <Button size="sm" variant="ghost" onClick={() => setReporting(true)} aria-label={t('merchant.reviews.reportFor', { author: r.author })}>
+            <Flag aria-hidden className="size-4" />
+            {t('merchant.reviews.report')}
+          </Button>
+        </div>
       ) : null}
+      <Dialog open={reporting} onOpenChange={setReporting}>
+        {reporting ? <ReportReview review={r} onDone={() => setReporting(false)} /> : null}
+      </Dialog>
 
       {editing ? (
         <form
@@ -291,5 +310,64 @@ function ReviewCard({ review: r }: { review: Review }) {
         </form>
       ) : null}
     </li>
+  );
+}
+
+/** Flag a review for the platform's moderators (once per review; it stays visible until they decide). */
+function ReportReview({ review, onDone }: { review: Review; onDone: () => void }) {
+  const t = useT();
+  const [reason, setReason] = useState<(typeof REPORT_REASONS)[number] | ''>('');
+  const [note, setNote] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function send() {
+    if (!reason) return setError(t('merchant.reviews.reportReasonRequired'));
+    if (reason === 'other' && note.trim().length < 3) return setError(t('merchant.reviews.reportNoteRequired'));
+    setBusy(true);
+    setError(null);
+    try {
+      await api.POST('/api/v1/reviews/{id}/report', { params: { path: { id: review.id } }, body: { reason, ...(note.trim() ? { note: note.trim() } : {}) } });
+      toast.success({ title: t('merchant.reviews.reported') });
+      onDone();
+    } catch (e) {
+      setError(merchantErrorMessage(t, e, { ALREADY_REPORTED: 'merchant.reviews.alreadyReported' }));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <DialogContent
+      size="sm"
+      title={t('merchant.reviews.reportTitle', { author: review.author })}
+      description={t('merchant.reviews.reportNote')}
+      footer={
+        <>
+          <DialogClose asChild>
+            <Button variant="outline">{t('common.cancel')}</Button>
+          </DialogClose>
+          <Button loading={busy} onClick={() => void send()}>
+            {t('merchant.reviews.reportSubmit')}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <FormError message={error} />
+        <Field label={t('merchant.reviews.reportReason')} required>
+          <NativeSelect value={reason} onChange={(e) => setReason(e.target.value as typeof reason)}>
+            <option value="">{t('merchant.reviews.reportChoose')}</option>
+            {REPORT_REASONS.map((r) => (
+              <option key={r} value={r}>
+                {t(`merchant.reviews.reportReasons.${r}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+        <Field label={t('merchant.reviews.reportDetails')} required={reason === 'other'} optionalText={reason === 'other' ? undefined : t('common.optional')}>
+          <Textarea rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
+        </Field>
+      </div>
+    </DialogContent>
   );
 }

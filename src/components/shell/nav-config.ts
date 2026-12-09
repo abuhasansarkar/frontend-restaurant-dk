@@ -139,7 +139,7 @@ export const ADMIN_NAV: NavGroup[] = [
       { label: 'nav.admin.applications', href: '/admin/applications', icon: FileText, roles: SALES },
       { label: 'nav.admin.merchants', href: '/admin/merchants', icon: Store, roles: ALL },
       { label: 'nav.admin.restaurants', href: '/admin/restaurants', icon: UtensilsCrossed, roles: ALL },
-      { label: 'nav.admin.terminals', href: '/admin/terminals', icon: CreditCard, roles: SALES },
+      { label: 'nav.admin.terminals', href: '/admin/terminals', icon: CreditCard, roles: ALL },
     ],
   },
   {

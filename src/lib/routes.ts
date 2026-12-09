@@ -8,6 +8,7 @@ export const TOP_LEVEL_SEGMENTS = [
   '404',
   'account',
   'admin',
+  'admin-invite',
   'allergens-info',
   'cart',
   'checkout',

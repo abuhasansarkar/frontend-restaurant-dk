@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Store } from 'lucide-react';
+import { MapPinOff, Store } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import { NativeSelect } from '@/components/ui/field';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { cn } from '@/lib/cn';
 import { locationActions, useLocationState } from '@/lib/customer/location';
+import { useServiceArea } from '@/lib/customer/platform';
 import { useRestaurantList, type ListFilters, type Sort } from '@/lib/customer/restaurants';
 import { formatNumber } from '@/lib/format';
 import { useHref, useLocale, useT } from '@/i18n/client';
@@ -69,6 +70,7 @@ export function RestaurantBrowser({
   const href = useHref();
   const location = useLocationState();
   const list = useRestaurantList(location?.address, location?.mode ?? 'delivery', filters);
+  const area = useServiceArea(location?.address?.postcode);
   const set = (patch: Partial<ListFilters>) => onFiltersChange({ ...filters, ...patch });
 
   if (location === undefined) return <RestaurantGridSkeleton />;
@@ -79,6 +81,18 @@ export function RestaurantBrowser({
         icon={<Store />}
         title={t('customer.list.needAddressTitle')}
         body={t('customer.list.needAddressBody')}
+        action={<AddressSearch className="w-full max-w-md text-left" onSelect={locationActions.setAddress} />}
+      />
+    );
+  }
+
+  // C01: not open at this postcode yet (only once service areas are configured).
+  if (area.data && !area.data.available) {
+    return (
+      <EmptyState
+        icon={<MapPinOff />}
+        title={t('customer.area.title', { postcode: area.data.postcode })}
+        body={t('customer.area.body')}
         action={<AddressSearch className="w-full max-w-md text-left" onSelect={locationActions.setAddress} />}
       />
     );

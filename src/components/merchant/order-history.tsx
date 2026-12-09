@@ -12,6 +12,7 @@ import { StatusChip } from '@/components/ui/status-chip';
 import { PageHeader } from '@/components/shell/page-header';
 import { useMerchant } from '@/components/shell/merchant-area';
 import { cn } from '@/lib/cn';
+import { useDebounced } from '@/lib/use-debounced';
 import { formatDate, formatMoney, formatTime } from '@/lib/format';
 import {
   businessDay,
@@ -27,6 +28,12 @@ import { useHref, useLocale, useT } from '@/i18n/client';
 import { FulfilmentTag } from './order-ticket';
 
 type Range = 'today' | 'yesterday' | 'week' | 'month';
+type Payment = 'all' | 'cash' | 'online';
+/** Payment filter groups → the API's `payment` method list. */
+const PAYMENT_GROUPS: Record<Exclude<Payment, 'all'>, string> = {
+  cash: 'pay_on_delivery,pay_at_pickup',
+  online: 'online_card,online_mobilepay',
+};
 type Tab = 'all' | 'active' | 'done' | 'cancelled';
 const PAGE_SIZE = 20;
 const MAX_PAGES = 20; // 1 000 orders; the API pages by 50
@@ -56,10 +63,17 @@ export function OrderHistory() {
   const [range, setRange] = useState<Range>('today');
   const [tab, setTab] = useState<Tab>('all');
   const [type, setType] = useState<'all' | 'delivery' | 'pickup'>('all');
+  const [payment, setPayment] = useState<Payment>('all');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const { from, to } = rangeDays(range);
-  const completed = useCompletedOrders(rid, from, to);
+  // Finished orders are searched on the server (no 1 000-order cap); open ones are filtered here.
+  const term = useDebounced(query.trim(), 300);
+  const completed = useCompletedOrders(rid, from, to, {
+    ...(term.length >= 2 ? { q: term.slice(0, 80) } : {}),
+    ...(type !== 'all' ? { fulfilment: type } : {}),
+    ...(payment !== 'all' ? { payment: PAYMENT_GROUPS[payment] } : {}),
+  });
   const active = useActiveOrders(rid);
   useRestaurantRoom(rid);
 
@@ -79,12 +93,13 @@ export function OrderHistory() {
       (o) =>
         (tab === 'all' || (tab === 'active' && !FINAL_STATUSES.has(o.status)) || (tab === 'done' && isDone(o)) || (tab === 'cancelled' && isLost(o))) &&
         (type === 'all' || o.fulfilment === type) &&
+        (payment === 'all' || !o.payment || PAYMENT_GROUPS[payment].split(',').includes(o.payment.method)) &&
         (!q ||
           o.orderNumber.toLowerCase().includes(q) ||
           o.contact.name.toLowerCase().includes(q) ||
           o.contact.phone.replace(/\s/g, '').includes(q.replace(/\s/g, ''))),
     );
-  }, [all, tab, type, query]);
+  }, [all, tab, type, payment, query]);
   const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const uncollected = finished.filter((o) => isDone(o) && o.payment?.status === 'unpaid').length;
   const reset =
@@ -145,6 +160,16 @@ export function OrderHistory() {
             {(['all', 'delivery', 'pickup'] as const).map((f) => (
               <option key={f} value={f}>
                 {t(`merchant.board.filter.${f}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </label>
+        <label className="flex flex-col gap-1 text-caption font-semibold text-ink-800">
+          {t('merchant.history.payment')}
+          <NativeSelect value={payment} onChange={(e) => reset(setPayment)(e.target.value as Payment)}>
+            {(['all', 'cash', 'online'] as const).map((p) => (
+              <option key={p} value={p}>
+                {t(`merchant.history.paymentFilter.${p}`)}
               </option>
             ))}
           </NativeSelect>

@@ -43,6 +43,12 @@ export function authErrorView(t: Translate, error: unknown): AuthErrorView {
       return { message: t('auth.errors.alreadyStaff') };
     case 'MEMBER_OF_OTHER_MERCHANT':
       return { message: t('auth.errors.memberOfOtherMerchant') };
+    case 'ALREADY_ADMIN':
+      return { message: t('auth.adminInvite.errors.alreadyAdmin') };
+    case 'TOTP_NOT_ENROLLED':
+      return { message: t('auth.adminInvite.errors.notEnrolled') };
+    case 'ADMIN_IP_NOT_ALLOWED':
+      return { message: t('auth.adminInvite.errors.ipNotAllowed') };
     case 'INVITE_NOT_PENDING':
       return { message: t('auth.invite.invalid') };
     case 'PAIRING_CODE_INVALID':

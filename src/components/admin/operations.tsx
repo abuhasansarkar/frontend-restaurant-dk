@@ -28,6 +28,7 @@ import {
   adminErrorMessage,
   adminKeys,
   COMPLAINT_CATEGORIES,
+  COMPLAINT_SOURCES,
   COMPLAINT_MESSAGE_MAX,
   COMPLAINT_STATUSES,
   COMPLAINT_SUBJECT_MAX,
@@ -562,9 +563,10 @@ export function ComplaintsPage({ prefill }: { prefill: { open: boolean; checkout
   const href = useHref();
   const [status, setStatus] = useState<(typeof COMPLAINT_TABS)[number]>('open');
   const [mine, setMine] = useState(false);
+  const [source, setSource] = useState<'' | (typeof COMPLAINT_SOURCES)[number]>('');
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(prefill.open);
-  const list = useComplaints({ status, mine, page });
+  const list = useComplaints({ status, mine, page, source });
   const rows = list.data ?? [];
 
   return (
@@ -582,7 +584,19 @@ export function ComplaintsPage({ prefill }: { prefill: { open: boolean; checkout
           label={t('admin.common.status')}
           render={(s) => (s ? t(`status.complaint.${s}`) : t('admin.common.all'))}
         />
-        <Switch label={t('admin.complaints.mine')} checked={mine} onCheckedChange={(v) => (setMine(v), setPage(1))} />
+        <div className="flex flex-wrap items-end gap-4">
+          <Field label={t('admin.complaints.source')} className="w-56">
+            <NativeSelect value={source} onChange={(e) => (setSource(e.target.value as typeof source), setPage(1))}>
+              <option value="">{t('admin.common.all')}</option>
+              {COMPLAINT_SOURCES.map((s) => (
+                <option key={s} value={s}>
+                  {t(`admin.complaints.sources.${s}`)}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+          <Switch label={t('admin.complaints.mine')} checked={mine} onCheckedChange={(v) => (setMine(v), setPage(1))} />
+        </div>
         <ListState query={list} empty={rows.length === 0} emptyTitle={t('admin.complaints.empty')}>
           <DataTable
             caption={t('nav.admin.complaints')}
@@ -600,6 +614,11 @@ export function ComplaintsPage({ prefill }: { prefill: { open: boolean; checkout
                   <Link href={href(`/admin/complaints/${c.id}`)} className={link}>
                     {c.subject}
                   </Link>
+                  {c.source === 'customer' ? (
+                    <Badge tone="transit" className="ml-2">
+                      {t('admin.complaints.sources.customer')}
+                    </Badge>
+                  ) : null}
                 </th>
                 <td className={td}>{t(`admin.complaints.categories.${c.category}`)}</td>
                 <td className={`${td} tnum whitespace-nowrap`}>{formatDateTime(c.createdAt, locale)}</td>

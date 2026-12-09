@@ -38,9 +38,10 @@ const AREAS = {
 type Area = 'all' | keyof typeof AREAS;
 const areaOf = (action: string): Area => (Object.keys(AREAS) as (keyof typeof AREAS)[]).find((a) => AREAS[a].some((p) => action.startsWith(p))) ?? 'all';
 
-function useActivity(rid: string, period: Period) {
+/** `actor`: one staff member's entries, filtered on the server (M19), so older ones are reachable too. */
+function useActivity(rid: string, period: Period, actor?: string) {
   return useInfiniteQuery({
-    queryKey: ['merchant', rid, 'activity', period],
+    queryKey: ['merchant', rid, 'activity', period, actor ?? null],
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ pageParam }) => {
       const to = new Date();
@@ -49,7 +50,7 @@ function useActivity(rid: string, period: Period) {
         await api.GET('/api/v1/merchant/restaurants/{restaurantId}/activity', {
           params: {
             path: { restaurantId: rid },
-            query: { from: from.toISOString(), to: to.toISOString(), limit: PAGE, ...(pageParam ? { cursor: pageParam } : {}) },
+            query: { from: from.toISOString(), to: to.toISOString(), limit: PAGE, ...(actor ? { actor } : {}), ...(pageParam ? { cursor: pageParam } : {}) },
           },
         })
       ).data!;
@@ -125,13 +126,18 @@ export function ActivityPage() {
   const [area, setArea] = useState<Area>('all');
   const [person, setPerson] = useState('all');
   const [open, setOpen] = useState<Entry | null>(null);
-  const feed = useActivity(rid, period);
+  const everyone = useActivity(rid, period);
+  // People are user ids; system/role actors ("role:…") stay a filter over the loaded entries.
+  const actor = person !== 'all' && !person.startsWith('role:') ? person : undefined;
+  const single = useActivity(rid, period, actor);
+  const feed = actor ? single : everyone;
+  const loaded = useMemo(() => everyone.data?.pages.flatMap((p) => p.items) ?? [], [everyone.data]);
   const all = useMemo(() => feed.data?.pages.flatMap((p) => p.items) ?? [], [feed.data]);
   const people = useMemo(() => {
     const m = new Map<string, string>();
-    for (const e of all) m.set(e.actor.userId ?? `role:${e.actor.role}`, e.actor.name ?? roleText(t, e.actor.role));
+    for (const e of loaded) m.set(e.actor.userId ?? `role:${e.actor.role}`, e.actor.name ?? roleText(t, e.actor.role));
     return [...m].sort((a, b) => a[1].localeCompare(b[1], locale));
-  }, [all, t, locale]);
+  }, [loaded, t, locale]);
   const shown = all.filter((e) => (area === 'all' || areaOf(e.action) === area) && (person === 'all' || (e.actor.userId ?? `role:${e.actor.role}`) === person));
   const days = useMemo(() => {
     const out: { day: string; items: Entry[] }[] = [];

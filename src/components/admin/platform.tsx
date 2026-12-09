@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Fragment, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Download, RotateCcw, Send } from 'lucide-react';
+import { Download, RotateCcw, Send, UserPlus } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,12 +25,17 @@ import {
   adminKeys,
   shortId,
   useAdmin,
+  useAdminInvites,
   useAdminUsers,
   useAuditLog,
   useOutbox,
+  usePaymentAccounts,
+  usePaymentSessions,
   useSettings,
+  useStatements,
   useTemplate,
   useTemplates,
+  type AdminInvite,
   type AdminUser,
   type AppSetting,
   type AuditFilter,
@@ -38,7 +43,7 @@ import {
   type OutboxEvent,
 } from '@/lib/admin/admin';
 import { useHref, useLocale, useT } from '@/i18n/client';
-import { card, DataTable, FilterTabs, ListState, LoadMore, Need, ReasonDialog, Section, td } from './common';
+import { card, DataTable, FilterTabs, InputError, ListState, LoadMore, Need, Pager, ReasonDialog, Section, td } from './common';
 
 // ---- SA02 admin users ----------------------------------------------------------------------------
 
@@ -54,6 +59,7 @@ export function AdminUsersPage() {
   const rows = list.data ?? [];
   const [change, setChange] = useState<{ user: AdminUser; role: AdminRole } | null>(null);
   const [revoke, setRevoke] = useState<AdminUser | null>(null);
+  const [inviting, setInviting] = useState(false);
   const errors = { CANNOT_CHANGE_SELF: 'admin.admins.self', LAST_SUPER_ADMIN: 'admin.admins.lastSuper', ROLE_UNCHANGED: 'admin.admins.sameRole' } as const;
 
   async function setRole(reason: string) {
@@ -76,8 +82,18 @@ export function AdminUsersPage() {
   return (
     <Need perm="admin.user.manage">
       <div className="flex max-w-5xl flex-col gap-6">
-        <PageHeader className="mb-0" title={t('nav.admin.admins')} description={t('admin.admins.intro')} />
-        <Alert tone="info">{t('admin.admins.inviteGap')}</Alert>
+        <PageHeader
+          className="mb-0"
+          title={t('nav.admin.admins')}
+          description={t('admin.admins.intro')}
+          actions={
+            <Button onClick={() => setInviting(true)}>
+              <UserPlus aria-hidden />
+              {t('admin.admins.invite')}
+            </Button>
+          }
+        />
+        <PendingInvites />
         <ListState query={list} empty={rows.length === 0} emptyTitle={t('admin.common.noResults')}>
           <DataTable
             caption={t('nav.admin.admins')}
@@ -148,8 +164,162 @@ export function AdminUsersPage() {
           onConfirm={remove}
           errors={errors}
         />
+        <InviteDialog open={inviting} onOpenChange={setInviting} />
       </div>
     </Need>
+  );
+}
+
+const INVITE_ERRORS = {
+  ALREADY_ADMIN: 'admin.admins.alreadyAdmin',
+  INVITE_PENDING: 'admin.admins.invitePending',
+  INVITE_NOT_PENDING: 'admin.admins.inviteNotPending',
+} as const;
+
+/** SA02: invite by email. The invitee sets up TOTP and a password from the emailed link. */
+function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const t = useT();
+  const queryClient = useQueryClient();
+  const [email, setEmail] = useState('');
+  const [role, setRole] = useState<AdminRole>('support');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [lang, setLang] = useState<'da' | 'en'>('da');
+
+  function change(o: boolean) {
+    if (!o) {
+      setEmail('');
+      setRole('support');
+      setFirstName('');
+      setLastName('');
+      setLang('da');
+    }
+    onOpenChange(o);
+  }
+
+  async function send(reason: string) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) throw new InputError(t('admin.admins.emailInvalid'));
+    await api.POST('/api/v1/admin/admin-invites', {
+      body: {
+        email: email.trim(),
+        role,
+        locale: lang,
+        reason,
+        ...(firstName.trim() ? { firstName: firstName.trim() } : {}),
+        ...(lastName.trim() ? { lastName: lastName.trim() } : {}),
+      },
+    });
+    void queryClient.invalidateQueries({ queryKey: adminKeys.adminInvites });
+    toast.success({ title: t('admin.admins.invited', { email: email.trim() }) });
+  }
+
+  return (
+    <ReasonDialog
+      open={open}
+      onOpenChange={change}
+      title={t('admin.admins.inviteTitle')}
+      body={t('admin.admins.inviteBody')}
+      confirmLabel={t('admin.admins.sendInvite')}
+      onConfirm={send}
+      errors={INVITE_ERRORS}
+    >
+      <Field label={t('admin.applications.email')} required>
+        <Input type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={t('admin.admins.firstName')}>
+          <Input value={firstName} maxLength={100} onChange={(e) => setFirstName(e.target.value)} />
+        </Field>
+        <Field label={t('admin.admins.lastName')}>
+          <Input value={lastName} maxLength={100} onChange={(e) => setLastName(e.target.value)} />
+        </Field>
+        <Field label={t('admin.admins.role')}>
+          <NativeSelect value={role} onChange={(e) => setRole(e.target.value as AdminRole)}>
+            {ROLES.map((r) => (
+              <option key={r} value={r}>
+                {t(`role.${r}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+        <Field label={t('admin.admins.emailLanguage')}>
+          <NativeSelect value={lang} onChange={(e) => setLang(e.target.value as 'da' | 'en')}>
+            <option value="da">Dansk</option>
+            <option value="en">English</option>
+          </NativeSelect>
+        </Field>
+      </div>
+    </ReasonDialog>
+  );
+}
+
+/** SA02: invitations not accepted yet; send again or withdraw. */
+function PendingInvites() {
+  const t = useT();
+  const locale = useLocale();
+  const queryClient = useQueryClient();
+  const list = useAdminInvites();
+  const [withdraw, setWithdraw] = useState<AdminInvite | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const rows = list.data ?? [];
+  if (list.isPending || rows.length === 0) return null;
+
+  async function resend(inv: AdminInvite) {
+    setBusy(inv.id);
+    try {
+      await api.POST('/api/v1/admin/admin-invites/{id}/resend', { params: { path: { id: inv.id } } });
+      toast.success({ title: t('admin.admins.resent', { email: inv.email }) });
+      void queryClient.invalidateQueries({ queryKey: adminKeys.adminInvites });
+    } catch (e) {
+      toast.error({ title: adminErrorMessage(t, e, INVITE_ERRORS) });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function revoke(reason: string) {
+    if (!withdraw) return;
+    await api.POST('/api/v1/admin/admin-invites/{id}/revoke', { params: { path: { id: withdraw.id } }, body: { reason } });
+    void queryClient.invalidateQueries({ queryKey: adminKeys.adminInvites });
+    toast.success({ title: t('admin.admins.withdrawn') });
+  }
+
+  return (
+    <Section title={t('admin.admins.pendingTitle', { count: rows.length })}>
+      <ul className="divide-y divide-border-subtle">
+        {rows.map((inv) => (
+          <li key={inv.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <span className="flex flex-col">
+              <span className="font-semibold text-ink-900">
+                {inv.name ? `${inv.name} · ` : ''}
+                {inv.email}
+              </span>
+              <span className="tnum text-caption text-ink-600">
+                {t(`role.${inv.role}`)} · {t('admin.admins.expires', { at: formatDateTime(inv.expiresAt, locale) })}
+              </span>
+            </span>
+            <span className="flex gap-2">
+              <Button size="sm" variant="outline" loading={busy === inv.id} onClick={() => void resend(inv)}>
+                <Send aria-hidden />
+                {t('admin.admins.resend')}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setWithdraw(inv)}>
+                {t('admin.admins.withdraw')}
+              </Button>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <ReasonDialog
+        open={withdraw !== null}
+        onOpenChange={(o) => !o && setWithdraw(null)}
+        title={t('admin.admins.withdrawTitle', { email: withdraw?.email ?? '' })}
+        confirmLabel={t('admin.admins.withdraw')}
+        danger
+        onConfirm={revoke}
+        errors={INVITE_ERRORS}
+      />
+    </Section>
   );
 }
 
@@ -778,40 +948,251 @@ export function SystemPage() {
   );
 }
 
-// ---- SA08 / SA09 (no backend yet) ------------------------------------------------------------------
+// ---- SA08 payments / SA09 statements -------------------------------------------------------------
 
-/** `/admin/payments` (SA08): online payments are not live; refunds of online orders are done per order. */
+const SESSION_TABS = ['', 'open', 'completed', 'expired', 'failed'] as const;
+const ACCOUNT_TABS = ['', 'pending', 'enabled', 'restricted', 'disabled'] as const;
+
+/** `/admin/payments` (SA08): hosted payment sessions and restaurants' payment accounts. */
 export function PaymentsMonitorPage() {
   const t = useT();
   const href = useHref();
+  const [view, setView] = useState<'sessions' | 'accounts'>('sessions');
   return (
-    <Need perm="admin.payment.refund">
-      <div className="flex max-w-3xl flex-col gap-6">
-        <PageHeader className="mb-0" title={t('nav.admin.payments')} />
-        <Alert tone="info" title={t('admin.payments.futureTitle')}>
-          {t('admin.payments.future')}
-        </Alert>
-        <Button asChild variant="outline" className="self-start">
-          <Link href={href('/admin/orders')}>{t('admin.payments.toOrders')}</Link>
-        </Button>
+    <Need perm="admin.payment.read">
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          className="mb-0"
+          title={t('nav.admin.payments')}
+          description={t('admin.payments.intro')}
+          actions={
+            <Button asChild variant="outline">
+              <Link href={href('/admin/orders')}>{t('admin.payments.toOrders')}</Link>
+            </Button>
+          }
+        />
+        <FilterTabs
+          value={view}
+          options={['sessions', 'accounts'] as const}
+          onChange={setView}
+          label={t('nav.admin.payments')}
+          render={(v) => t(`admin.payments.${v}`)}
+        />
+        {view === 'sessions' ? <PaymentSessions /> : <PaymentAccounts />}
       </div>
     </Need>
   );
 }
 
-/** `/admin/fees` (SA09, super): 0 % commission — nothing to bill per order yet. */
+function PaymentSessions() {
+  const t = useT();
+  const locale = useLocale();
+  const href = useHref();
+  const [status, setStatus] = useState<(typeof SESSION_TABS)[number]>('');
+  const [page, setPage] = useState(1);
+  const list = usePaymentSessions(status, page);
+  const rows = list.data?.items ?? [];
+  const last24h = list.data?.last24h ?? {};
+  return (
+    <div className="flex flex-col gap-4">
+      <section aria-labelledby="last24h" className={cn(card, 'flex flex-wrap items-center gap-x-6 gap-y-2')}>
+        <h2 id="last24h" className="text-body font-semibold text-ink-900">
+          {t('admin.payments.last24h')}
+        </h2>
+        {(['completed', 'open', 'expired', 'failed'] as const).map((k) => (
+          <span key={k} className="flex items-center gap-2">
+            <StatusChip domain="paymentSession" value={k} size="sm" />
+            <span className="tnum font-semibold text-ink-900">{last24h[k] ?? 0}</span>
+          </span>
+        ))}
+      </section>
+      <FilterTabs
+        value={status}
+        options={SESSION_TABS}
+        onChange={(v) => {
+          setStatus(v);
+          setPage(1);
+        }}
+        label={t('admin.common.status')}
+        render={(v) => (v ? t(`status.paymentSession.${v}`) : t('admin.common.all'))}
+      />
+      <ListState query={list} empty={rows.length === 0} emptyTitle={t('admin.payments.noSessions')}>
+        <DataTable
+          caption={t('admin.payments.sessions')}
+          columns={[t('admin.col.time'), t('admin.payments.orders'), t('admin.payments.method'), t('admin.payments.amount'), t('admin.col.status'), '']}
+          numeric={[3]}
+        >
+          {rows.map((p) => (
+            <tr key={p.id}>
+              <td className={`${td} tnum whitespace-nowrap`}>{formatDateTime(p.createdAt, locale)}</td>
+              <th scope="row" className={`${td} font-normal`}>
+                <span className="tnum font-semibold text-ink-900">{p.orderNumbers || '—'}</span>
+                <span className="block text-caption text-ink-600">{p.restaurants}</span>
+              </th>
+              <td className={td}>{t(`admin.payments.methods.${p.method}` as never)}</td>
+              <td className={`${td} tnum text-right`}>{formatMoney(p.totalOre, locale)}</td>
+              <td className={td}>
+                <StatusChip domain="paymentSession" value={p.status} size="sm" />
+              </td>
+              <td className={`${td} text-right`}>
+                <Button asChild size="sm" variant="ghost">
+                  <Link href={href(`/admin/orders/${p.checkoutId}`)}>{t('admin.payments.open')}</Link>
+                </Button>
+              </td>
+            </tr>
+          ))}
+        </DataTable>
+        <Pager page={page} count={rows.length} onPage={setPage} />
+      </ListState>
+    </div>
+  );
+}
+
+function PaymentAccounts() {
+  const t = useT();
+  const locale = useLocale();
+  const href = useHref();
+  const [status, setStatus] = useState<(typeof ACCOUNT_TABS)[number]>('');
+  const [page, setPage] = useState(1);
+  const list = usePaymentAccounts(status, page);
+  const rows = list.data?.items ?? [];
+  return (
+    <div className="flex flex-col gap-4">
+      <FilterTabs
+        value={status}
+        options={ACCOUNT_TABS}
+        onChange={(v) => {
+          setStatus(v);
+          setPage(1);
+        }}
+        label={t('admin.common.status')}
+        render={(v) => (v ? t(`status.paymentAccount.${v}`) : t('admin.common.all'))}
+      />
+      <ListState query={list} empty={rows.length === 0} emptyTitle={t('admin.payments.noAccounts')}>
+        <DataTable
+          caption={t('admin.payments.accounts')}
+          columns={[
+            t('admin.terminals.restaurant'),
+            t('admin.payments.provider'),
+            t('admin.col.status'),
+            t('admin.payments.charges'),
+            t('admin.payments.payouts'),
+            t('admin.payments.changed'),
+          ]}
+        >
+          {rows.map((a) => (
+            <tr key={a.id}>
+              <th scope="row" className={`${td} font-normal`}>
+                <Link href={href(`/admin/restaurants/${a.restaurant.id}`)} className="font-semibold text-brand-800 underline-offset-4 hover:underline">
+                  {a.restaurant.name}
+                </Link>
+                <span className="block text-caption text-ink-600">{a.merchant.legalName}</span>
+              </th>
+              <td className={td}>
+                {a.provider} <span className="font-mono text-caption text-ink-600">{a.accountId}</span>
+              </td>
+              <td className={td}>
+                <StatusChip domain="paymentAccount" value={a.status} size="sm" />
+              </td>
+              <td className={td}>{a.chargesEnabled ? t('common.yes') : t('common.no')}</td>
+              <td className={td}>{a.payoutsEnabled ? t('common.yes') : t('common.no')}</td>
+              <td className={`${td} tnum whitespace-nowrap`}>{formatDateTime(a.updatedAt, locale)}</td>
+            </tr>
+          ))}
+        </DataTable>
+        <Pager page={page} count={rows.length} onPage={setPage} />
+      </ListState>
+    </div>
+  );
+}
+
+/** The previous calendar month as YYYY-MM (statements exist for closed months only). */
+function lastMonth(now = new Date()) {
+  const d = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+/** `/admin/fees` (SA09, super): 0 % commission, and every restaurant's monthly statement. */
 export function FeesPage() {
   const t = useT();
+  const locale = useLocale();
+  const href = useHref();
+  const [period, setPeriod] = useState(lastMonth);
+  const [page, setPage] = useState(1);
+  const list = useStatements(period, page);
+  const rows = list.data?.items ?? [];
+  const totals = list.data?.totals;
   return (
-    <Need perm="admin.settings.write">
-      <div className="flex max-w-3xl flex-col gap-6">
-        <PageHeader className="mb-0" title={t('nav.admin.fees')} />
+    <Need perm="admin.statement.read">
+      <div className="flex flex-col gap-6">
+        <PageHeader className="mb-0" title={t('nav.admin.fees')} description={t('admin.fees.intro')} />
         <Section title={t('admin.fees.zeroTitle')}>
           <p className="text-body text-ink-800">{t('admin.fees.zero')}</p>
         </Section>
-        <Alert tone="info" title={t('admin.payments.futureTitle')}>
-          {t('admin.fees.future')}
-        </Alert>
+        <div className="flex flex-wrap items-end gap-4">
+          <Field label={t('admin.fees.month')} className="w-48">
+            <Input
+              type="month"
+              value={period}
+              max={lastMonth()}
+              onChange={(e) => {
+                setPeriod(e.target.value);
+                setPage(1);
+              }}
+            />
+          </Field>
+          {totals ? (
+            <dl className="flex flex-wrap gap-x-6 gap-y-2 text-body">
+              {(
+                [
+                  ['admin.fees.gross', formatMoney(totals.grossOre, locale)],
+                  ['admin.fees.refunds', formatMoney(totals.refundsOre, locale)],
+                  ['admin.fees.commission', formatMoney(totals.commissionOre, locale)],
+                  ['admin.fees.net', formatMoney(totals.netOre, locale)],
+                  ['admin.fees.completed', String(totals.completedOrders)],
+                ] as const
+              ).map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-caption text-ink-600">{t(k)}</dt>
+                  <dd className="tnum font-semibold text-ink-900">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+        </div>
+        <ListState query={list} empty={rows.length === 0} emptyTitle={t('admin.fees.none')} emptyBody={t('admin.fees.noneBody')}>
+          <DataTable
+            caption={t('admin.fees.statements')}
+            columns={[
+              t('admin.terminals.restaurant'),
+              t('admin.fees.orders'),
+              t('admin.fees.gross'),
+              t('admin.fees.refunds'),
+              t('admin.fees.commission'),
+              t('admin.fees.net'),
+            ]}
+            numeric={[1, 2, 3, 4, 5]}
+          >
+            {rows.map((r) => (
+              <tr key={r.id}>
+                <th scope="row" className={`${td} font-normal`}>
+                  <Link href={href(`/admin/restaurants/${r.restaurant.id}`)} className="font-semibold text-brand-800 underline-offset-4 hover:underline">
+                    {r.restaurant.name}
+                  </Link>
+                  <span className="block text-caption text-ink-600">
+                    {r.merchant.legalName} · CVR {r.merchant.cvr}
+                  </span>
+                </th>
+                <td className={`${td} tnum text-right`}>{r.completedOrders}</td>
+                <td className={`${td} tnum text-right`}>{formatMoney(r.grossOre, locale)}</td>
+                <td className={`${td} tnum text-right`}>{formatMoney(r.refundsOre, locale)}</td>
+                <td className={`${td} tnum text-right`}>{formatMoney(r.commissionOre, locale)}</td>
+                <td className={`${td} tnum text-right font-semibold`}>{formatMoney(r.netOre, locale)}</td>
+              </tr>
+            ))}
+          </DataTable>
+          <Pager page={page} count={rows.length} onPage={setPage} />
+        </ListState>
       </div>
     </Need>
   );

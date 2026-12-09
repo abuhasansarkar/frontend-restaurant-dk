@@ -91,6 +91,15 @@ export function useStaffActions(rid: string) {
       await api.POST('/api/v1/merchant/pos-devices', { body });
       await queryClient.invalidateQueries({ queryKey: posKey });
     },
+    async renameDevice(deviceId: string, name: string) {
+      await api.PATCH('/api/v1/merchant/restaurants/{restaurantId}/devices/{deviceId}', { ...dev(deviceId), body: { name } });
+      await refresh();
+    },
+    /** Owner only: route the vendor's transactions for this terminal to this restaurant (F24). */
+    async connectPos(posDeviceId: string, body: { terminalId: string; credentials?: Record<string, string> }) {
+      await api.POST('/api/v1/merchant/pos-devices/{posDeviceId}/connect', { params: { path: { posDeviceId } }, body: { ...body, restaurantId: rid } });
+      await queryClient.invalidateQueries({ queryKey: posKey });
+    },
   };
 }
 

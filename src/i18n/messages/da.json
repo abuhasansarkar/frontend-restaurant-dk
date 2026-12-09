@@ -39,7 +39,9 @@
     "reconnecting": "Forbindelse mistet — prøver igen",
     "edit": "Redigér",
     "opensInNewTab": "(åbner i en ny fane)",
-    "actions": "Handlinger"
+    "actions": "Handlinger",
+    "yes": "Ja",
+    "no": "Nej"
   },
   "nav": {
     "home": "Hjem",
@@ -261,6 +263,12 @@
       "cvr_mismatch": "Andet CVR",
       "invoice_mismatch": "Anden faktura",
       "not_found": "Ikke solgt af os"
+    },
+    "paymentAccount": {
+      "pending": "Afventer",
+      "enabled": "Aktiv",
+      "restricted": "Begrænset",
+      "disabled": "Slået fra"
     }
   },
   "method": {
@@ -687,7 +695,14 @@
       "deactivateBody": "Brug det, når terminalen er returneret eller ikke bruges. Var det den sidste, starter en frist på 30 dage.",
       "reactivateTitle": "Genaktivér terminal {serial}?",
       "deactivated": "Terminalen er deaktiveret",
-      "reactivated": "Terminalen er genaktiveret"
+      "reactivated": "Terminalen er genaktiveret",
+      "allTitle": "Alle terminaler",
+      "allIntro": "Terminaler, som virksomhederne har tilknyttet. Søg på serienummer, terminal-id, faktura, virksomhed, CVR eller restaurant.",
+      "search": "Søg terminaler",
+      "serial": "Serienummer",
+      "company": "Virksomhed",
+      "lastTx": "Seneste transaktion",
+      "none": "Ingen terminaler"
     },
     "menuImport": {
       "intro": "Importér en menu for en restaurant, fx under onboarding.",
@@ -810,6 +825,11 @@
         "driver": "Chauffør",
         "restaurant": "Restaurant",
         "other": "Andet"
+      },
+      "source": "Kilde",
+      "sources": {
+        "support": "Oprettet af support",
+        "customer": "Fra kunden"
       }
     },
     "reviews": {
@@ -897,7 +917,6 @@
     },
     "admins": {
       "intro": "Hvem har adgang til admin, og med hvilken rolle.",
-      "inviteGap": "Nye admins oprettes stadig af udviklerne. Her kan du ændre roller og fjerne adgang.",
       "role": "Rolle",
       "roleFor": "Rolle for {name}",
       "revoke": "Fjern adgang",
@@ -915,7 +934,26 @@
         "super": "alt, inkl. indstillinger, admins, skabeloner, DAC7 og outbox.",
         "support": "ordrer, kunder, klager, anmeldelser, refusioner, supportsessioner og revisionslog.",
         "sales": "ansøgninger, terminaler og menuimport; kan se virksomheder og restauranter."
-      }
+      },
+      "invite": "Invitér administrator",
+      "inviteTitle": "Invitér en administrator",
+      "inviteBody": "Personen får en e-mail med et link (72 timer). Vedkommende sætter selv en godkendelsesapp og en adgangskode op — du ser aldrig koden.",
+      "sendInvite": "Send invitation",
+      "firstName": "Fornavn",
+      "lastName": "Efternavn",
+      "emailLanguage": "Sprog i e-mailen",
+      "emailInvalid": "Skriv en gyldig e-mailadresse.",
+      "invited": "Invitationen er sendt til {email}",
+      "alreadyAdmin": "Personen er allerede administrator.",
+      "invitePending": "Der er allerede en åben invitation til denne e-mail.",
+      "inviteNotPending": "Invitationen er allerede accepteret, trukket tilbage eller udløbet.",
+      "pendingTitle": "{count, plural, one {# åben invitation} other {# åbne invitationer}}",
+      "expires": "udløber {at}",
+      "resend": "Send igen",
+      "resent": "Invitationen er sendt igen til {email}",
+      "withdraw": "Træk tilbage",
+      "withdrawTitle": "Træk invitationen til {email} tilbage?",
+      "withdrawn": "Invitationen er trukket tilbage"
     },
     "settings": {
       "intro": "Grænser og kontakter for hele platformen. Hver ændring får en version og logges med begrundelse.",
@@ -924,7 +962,8 @@
         "orders": "Ordrer",
         "discovery": "Søgning og levering",
         "payments": "Betaling",
-        "dac7": "DAC7"
+        "dac7": "DAC7",
+        "platform": "Platform"
       },
       "default": "Standard: {value}",
       "changed": "ændret {date}",
@@ -1005,14 +1044,40 @@
       "replayed": "Hændelsen er sat i kø igen"
     },
     "payments": {
-      "futureTitle": "Kommer senere",
-      "future": "Onlinebetaling er ikke slået til endnu — alle ordrer betales ved levering eller afhentning. Refusion af en onlinebetalt ordre sker fra ordrens side.",
-      "toOrders": "Gå til ordrer"
+      "toOrders": "Gå til ordrer",
+      "intro": "Online betalinger: betalingssider og restauranternes betalingskonti. Kortdata når aldrig platformen.",
+      "sessions": "Betalingssider",
+      "accounts": "Betalingskonti",
+      "last24h": "Seneste 24 timer",
+      "orders": "Ordrer",
+      "method": "Metode",
+      "amount": "Beløb",
+      "open": "Åbn",
+      "methods": {
+        "online_card": "Kort",
+        "online_mobilepay": "MobilePay"
+      },
+      "noSessions": "Ingen betalingssider",
+      "noAccounts": "Ingen betalingskonti",
+      "provider": "Udbyder",
+      "charges": "Kan modtage betalinger",
+      "payouts": "Udbetalinger",
+      "changed": "Ændret"
     },
     "fees": {
       "zeroTitle": "0 % kommission",
       "zero": "Restauranterne betaler ingen kommission pr. ordre. De betaler kun for POS-terminalen, som faktureres uden for platformen.",
-      "future": "Opgørelser over abonnement og terminalgebyrer kommer, når faktureringen flyttes ind i platformen."
+      "intro": "Restauranternes månedsopgørelser. En måned låses, når den er afsluttet.",
+      "month": "Måned",
+      "statements": "Månedsopgørelser",
+      "orders": "Gennemførte ordrer",
+      "gross": "Brutto",
+      "refunds": "Refunderet",
+      "commission": "Kommission",
+      "net": "Netto",
+      "completed": "Gennemførte ordrer",
+      "none": "Ingen opgørelser for måneden",
+      "noneBody": "Opgørelser laves for afsluttede måneder, senest en time efter månedsskiftet."
     }
   },
   "auth": {
@@ -1141,6 +1206,31 @@
       "pairingInvalid": "Koden er ugyldig eller udløbet.",
       "totpInvalid": "Koden er forkert. Prøv igen.",
       "challengeExpired": "Det tog for lang tid. Log ind igen."
+    },
+    "adminInvite": {
+      "title": "Bliv administrator",
+      "invalid": "Linket er ugyldigt eller udløbet. Bed en super-administrator om en ny invitation.",
+      "intro": "{email} er inviteret som {role}. Opsæt to-faktor og vælg din adgangskode.",
+      "step1": "1. Tilføj kontoen i din authenticator-app",
+      "step1Body": "Åbn fx Google Authenticator, Microsoft Authenticator eller 1Password, og indtast nøglen herunder. På telefonen kan du åbne den direkte.",
+      "secret": "Opsætningsnøgle",
+      "copy": "Kopiér nøgle",
+      "copied": "Nøglen er kopieret",
+      "openApp": "Åbn i authenticator-app",
+      "step2New": "2. Opret din adgang",
+      "step2Existing": "2. Bekræft din eksisterende konto",
+      "existingBody": "Der findes allerede en konto med denne e-mail. Bekræft med dens nuværende adgangskode.",
+      "currentPassword": "Nuværende adgangskode",
+      "code": "6-cifret kode fra appen",
+      "submit": "Bliv administrator",
+      "doneTitle": "Du er nu administrator",
+      "doneBody": "{email} har rollen {role}. Log ind med adgangskode og kode fra appen.",
+      "signIn": "Gå til admin log ind",
+      "errors": {
+        "alreadyAdmin": "Denne konto er allerede administrator.",
+        "notEnrolled": "Opsætningen er udløbet. Genindlæs siden og tilføj den nye nøgle i appen.",
+        "ipNotAllowed": "Administration er ikke tilgængelig fra dette netværk."
+      }
     }
   },
   "customer": {
@@ -1680,6 +1770,52 @@
       "expiredBody": "Bestillingen blev ikke betalt i tide, så den er annulleret. Der er ikke trukket penge — bestil igen nedenfor.",
       "unpaidTitle": "Bestillingen er ikke betalt endnu",
       "unpaidBody": "Restauranten får først bestillingen, når den er betalt. Ubetalte bestillinger annulleres efter 30 minutter."
+    },
+    "banners": {
+      "carousel": "karrusel",
+      "label": "Tilbud og nyheder",
+      "slide": "dias",
+      "position": "{n} af {total}",
+      "previous": "Forrige",
+      "next": "Næste"
+    },
+    "area": {
+      "title": "Vi leverer ikke til {postcode} endnu",
+      "body": "Ingen restauranter dækker dette postnummer lige nu. Prøv en anden adresse."
+    },
+    "maintenance": {
+      "title": "Bestilling er midlertidigt lukket.",
+      "body": "Vi laver vedligeholdelse. Du kan stadig se menuer og din kurv.",
+      "checkout": "Bestilling er midlertidigt lukket på grund af vedligeholdelse. Din kurv er gemt – prøv igen om et par minutter."
+    },
+    "report": {
+      "open": "Rapportér et problem",
+      "title": "Problem med ordre #{no}",
+      "description": "Fortæl os, hvad der gik galt. Vores support svarer på e-mail eller sms.",
+      "callFirst": "Haster det? Ring til restauranten:",
+      "category": "Hvad drejer det sig om?",
+      "categoryRequired": "Vælg en kategori.",
+      "categories": {
+        "missing_item": "Manglende vare",
+        "wrong_order": "Forkert ordre",
+        "late": "Forsinket",
+        "quality": "Kvalitet",
+        "payment": "Betaling",
+        "driver": "Chauffør",
+        "restaurant": "Restaurant",
+        "other": "Andet"
+      },
+      "message": "Beskriv problemet",
+      "messageTooShort": "Skriv mindst {n} tegn.",
+      "submit": "Send",
+      "sent": "Tak, vi har modtaget din henvendelse",
+      "sentBody": "Vi vender tilbage hurtigst muligt.",
+      "existing": "Du rapporterede et problem {date}",
+      "errors": {
+        "alreadyOpen": "Du har allerede en åben sag om denne ordre.",
+        "windowClosed": "Det er for længe siden til at rapportere denne ordre. Kontakt restauranten direkte.",
+        "notReportable": "Denne ordre kan ikke rapporteres."
+      }
     }
   },
   "merchant": {
@@ -1801,7 +1937,10 @@
       "how": "Sådan",
       "methods": {
         "cash": "Kontant",
-        "terminal": "Terminal"
+        "terminal": "Terminal",
+        "mobilepay": "MobilePay",
+        "bank_transfer": "Bankoverførsel",
+        "other": "Andet"
       },
       "note": "Note",
       "noteRequired": "Skriv kort, hvorfor der refunderes.",
@@ -1935,7 +2074,13 @@
         "status": "Status"
       },
       "emptyTitle": "Ingen ordrer",
-      "emptyBody": "Der er ingen ordrer, der passer til filtrene i perioden."
+      "emptyBody": "Der er ingen ordrer, der passer til filtrene i perioden.",
+      "payment": "Betaling",
+      "paymentFilter": {
+        "all": "Alle",
+        "cash": "Ved levering/afhentning",
+        "online": "Online"
+      }
     },
     "dashboard": {
       "period": {
@@ -2690,8 +2835,30 @@
         "nameRequired": "Giv skærmen et navn.",
         "claimFields": "Skriv serienummer (mindst 4 tegn) og fakturanummer.",
         "POS_SERIAL_INVALID": "Serienummeret har ikke det rigtige format.",
-        "POS_SERIAL_CLAIMED": "Terminalen er allerede tilknyttet en anden virksomhed."
-      }
+        "POS_SERIAL_CLAIMED": "Terminalen er allerede tilknyttet en anden virksomhed.",
+        "TERMINAL_ID_TAKEN": "Dette terminal-id er allerede forbundet til en anden terminal.",
+        "POS_CREDENTIALS_INVALID": "Udbyderen afviste API-nøglen.",
+        "POS_DEVICE_NOT_VERIFIED": "Terminalen skal være godkendt, før den kan forbindes.",
+        "POS_PROVIDER_UNSUPPORTED": "Denne terminaludbyder understøttes ikke endnu.",
+        "ownerOnly": "Kun ejeren kan forbinde terminaler."
+      },
+      "rename": "Omdøb",
+      "renameFor": "Omdøb {name}",
+      "renameTitle": "Omdøb skærm",
+      "renamed": "Skærmen hedder nu {name}",
+      "nameRequired": "Skriv et navn.",
+      "connect": "Forbind",
+      "reconnect": "Skift forbindelse",
+      "connectFor": "Forbind terminal {serial}",
+      "connectTitle": "Forbind terminal {serial}",
+      "connectNote": "Så hentes terminalens betalinger automatisk og matches med ordrer i denne restaurant. Kun ejeren kan forbinde.",
+      "connected": "Terminal {serial} er forbundet",
+      "connectedAs": "Terminal-id {id}",
+      "terminalId": "Terminal-id hos udbyderen",
+      "terminalIdHint": "Står i udbyderens portal eller på terminalens kvittering.",
+      "terminalIdRequired": "Skriv terminal-id'et.",
+      "apiKey": "API-nøgle",
+      "apiKeyHint": "Kun hvis udbyderen kræver det. Gemmes krypteret og vises aldrig igen."
     },
     "coupons": {
       "title": "Rabatkoder",
@@ -2796,7 +2963,6 @@
       },
       "noneInFilter": "Ingen anmeldelser her.",
       "loadMore": "Indlæs flere",
-      "filterLoaded": "Filteret gælder de {count} indlæste anmeldelser.",
       "stars": "{rating} ud af 5 stjerner",
       "summary": "Bedømmelse",
       "count": "{count, plural, one {# anmeldelse} other {# anmeldelser}}",
@@ -2815,7 +2981,26 @@
       "guidance": "Tak, beklag og forklar — del ikke kundens personlige oplysninger.",
       "publish": "Udgiv svar",
       "replyRequired": "Skriv et svar.",
-      "replySaved": "Svaret er udgivet."
+      "replySaved": "Svaret er udgivet.",
+      "report": "Anmeld",
+      "reportFor": "Anmeld anmeldelsen fra {author}",
+      "reportTitle": "Anmeld anmeldelse fra {author}",
+      "reportNote": "Platformens moderatorer ser på den. Den er synlig, indtil de har besluttet sig.",
+      "reportReason": "Årsag",
+      "reportChoose": "Vælg årsag",
+      "reportReasonRequired": "Vælg en årsag.",
+      "reportDetails": "Uddyb",
+      "reportNoteRequired": "Skriv kort, hvad der er galt.",
+      "reportSubmit": "Send anmeldelse",
+      "reported": "Tak – moderatorerne kigger på den",
+      "alreadyReported": "Du har allerede anmeldt denne anmeldelse.",
+      "reportReasons": {
+        "spam": "Spam",
+        "offensive": "Krænkende",
+        "personal_data": "Indeholder persondata",
+        "fake": "Falsk anmeldelse",
+        "other": "Andet"
+      }
     },
     "reports": {
       "title": "Rapporter",
@@ -3362,7 +3547,11 @@
         "exceeds": "Transaktionen er større end det, der mangler at blive bekræftet på ordren.",
         "notMatched": "Transaktionen er ikke matchet.",
         "notFound": "Ordren eller transaktionen findes ikke."
-      }
+      },
+      "from": "Fra",
+      "to": "Til",
+      "clearDates": "Ryd datoer",
+      "badRange": "Fra-datoen skal være før til-datoen."
     },
     "apply": {
       "title": "Bliv partner",
@@ -3512,7 +3701,12 @@
       "language": "Sprog",
       "languageBody": "Sproget på skærmen. E-mails følger sproget på din konto.",
       "smsTitle": "SMS ved ventende ordrer",
-      "smsBody": "Ejere og ledere får en SMS, hvis en ordre ikke er accepteret efter 3 minutter. Det kan ikke slås fra endnu."
+      "smsBody": "Du får en SMS, hvis en ordre ikke er accepteret efter 3 minutter. Slår alle ejere og ledere det fra, får de den alligevel.",
+      "accountTitle": "Mine beskeder",
+      "accountBody": "Gælder din konto på alle enheder.",
+      "newOrderPush": "Push ved nye ordrer",
+      "newOrderPushBody": "En besked i browseren, når der kommer en ny ordre – også når fanen er lukket.",
+      "saved": "Gemt"
     },
     "paymentAccount": {
       "tab": "Onlinebetaling",

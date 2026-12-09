@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CheckCircle2, CreditCard, Monitor, Plus } from 'lucide-react';
+import { CheckCircle2, CreditCard, Monitor, Pencil, Plug, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog';
 import { Field, Input } from '@/components/ui/field';
@@ -15,6 +15,7 @@ import { useMerchant } from '@/components/shell/merchant-area';
 import { formatDate, formatRelative } from '@/lib/format';
 import { merchantErrorMessage } from '@/lib/merchant/errors';
 import { formatPairingCode, usePosDevices, useStaff, useStaffActions, type KitchenDevice } from '@/lib/merchant/staff';
+import type { Schemas } from '@/lib/api/client';
 import type { MessageKey } from '@/i18n/translate';
 import { useLocale, useT } from '@/i18n/client';
 import { SettingsTabs } from './settings-nav';
@@ -22,10 +23,16 @@ import { SettingsTabs } from './settings-nav';
 const ERRORS: Partial<Record<string, MessageKey>> = {
   POS_SERIAL_INVALID: 'merchant.devices.errors.POS_SERIAL_INVALID',
   POS_SERIAL_CLAIMED: 'merchant.devices.errors.POS_SERIAL_CLAIMED',
+  TERMINAL_ID_TAKEN: 'merchant.devices.errors.TERMINAL_ID_TAKEN',
+  POS_CREDENTIALS_INVALID: 'merchant.devices.errors.POS_CREDENTIALS_INVALID',
+  POS_DEVICE_NOT_VERIFIED: 'merchant.devices.errors.POS_DEVICE_NOT_VERIFIED',
+  POS_PROVIDER_UNSUPPORTED: 'merchant.devices.errors.POS_PROVIDER_UNSUPPORTED',
+  FORBIDDEN: 'merchant.devices.errors.ownerOnly',
 };
 
 const card = 'flex flex-col gap-4 rounded-lg border border-border-subtle bg-surface p-5 shadow-e1';
 
+type PosDevice = Schemas['PosDevice'];
 type Pairing = { deviceId: string; name: string; code: string; expiresAt: string };
 
 /** `/merchant/[rid]/settings/devices` (M14): kitchen screens and POS terminals. */
@@ -54,6 +61,7 @@ function KitchenScreens() {
   const writable = can('staff.write');
   const [adding, setAdding] = useState(false);
   const [revoking, setRevoking] = useState<KitchenDevice | null>(null);
+  const [renaming, setRenaming] = useState<KitchenDevice | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   async function newCode(device: KitchenDevice) {
@@ -129,6 +137,10 @@ function KitchenScreens() {
               </div>
               {writable ? (
                 <div className="flex gap-2">
+                  <Button size="sm" variant="ghost" onClick={() => setRenaming(d)} aria-label={t('merchant.devices.renameFor', { name: d.name })}>
+                    <Pencil aria-hidden />
+                    {t('merchant.devices.rename')}
+                  </Button>
                   <Button
                     size="sm"
                     variant="outline"
@@ -176,6 +188,10 @@ function KitchenScreens() {
             }}
           />
         ) : null}
+      </Dialog>
+
+      <Dialog open={renaming !== null} onOpenChange={(open) => !open && setRenaming(null)}>
+        {renaming ? <RenameScreen device={renaming} onDone={() => setRenaming(null)} rename={actions.renameDevice} /> : null}
       </Dialog>
 
       <Dialog open={revoking !== null} onOpenChange={(open) => !open && setRevoking(null)}>
@@ -335,6 +351,7 @@ function Terminals() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const verified = pos.data?.filter((d) => d.status === 'verified') ?? [];
+  const [connecting, setConnecting] = useState<PosDevice | null>(null);
 
   async function claim() {
     if (form.serialNo.trim().length < 4 || !form.invoiceNo.trim()) {
@@ -390,7 +407,14 @@ function Terminals() {
                       : t('merchant.devices.addedAt', { date: formatDate(d.createdAt, locale) })}
                 </p>
               </div>
+              {d.connected ? <span className="tnum text-caption text-ink-700">{t('merchant.devices.connectedAs', { id: d.terminalId ?? '' })}</span> : null}
               <StatusChip domain="posDevice" value={d.status} size="sm" />
+              {d.status === 'verified' ? (
+                <Button size="sm" variant="outline" onClick={() => setConnecting(d)} aria-label={t('merchant.devices.connectFor', { serial: d.serialNo })}>
+                  <Plug aria-hidden />
+                  {d.connected ? t('merchant.devices.reconnect') : t('merchant.devices.connect')}
+                </Button>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -434,6 +458,131 @@ function Terminals() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={connecting !== null} onOpenChange={(o) => !o && setConnecting(null)}>
+        {connecting ? <ConnectTerminal device={connecting} onDone={() => setConnecting(null)} connect={actions.connectPos} /> : null}
+      </Dialog>
     </section>
+  );
+}
+
+function RenameScreen({ device, rename, onDone }: { device: KitchenDevice; rename: (id: string, name: string) => Promise<void>; onDone: () => void }) {
+  const t = useT();
+  const [name, setName] = useState(device.name);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function save() {
+    const next = name.trim();
+    if (!next) return setError(t('merchant.devices.nameRequired'));
+    if (next === device.name) return onDone();
+    setBusy(true);
+    setError(null);
+    try {
+      await rename(device.id, next);
+      toast.success({ title: t('merchant.devices.renamed', { name: next }) });
+      onDone();
+    } catch (e) {
+      setError(merchantErrorMessage(t, e));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <DialogContent
+      size="sm"
+      title={t('merchant.devices.renameTitle')}
+      footer={
+        <>
+          <DialogClose asChild>
+            <Button variant="outline">{t('common.cancel')}</Button>
+          </DialogClose>
+          <Button loading={busy} onClick={() => void save()}>
+            {t('common.save')}
+          </Button>
+        </>
+      }
+    >
+      <form
+        noValidate
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+      >
+        <FormError message={error} />
+        <Field label={t('merchant.devices.name')} hint={t('merchant.devices.nameHint')} required>
+          <Input value={name} maxLength={60} autoFocus onChange={(e) => setName(e.target.value)} />
+        </Field>
+        <button type="submit" hidden />
+      </form>
+    </DialogContent>
+  );
+}
+
+function ConnectTerminal({
+  device,
+  connect,
+  onDone,
+}: {
+  device: PosDevice;
+  connect: (id: string, body: { terminalId: string; credentials?: Record<string, string> }) => Promise<void>;
+  onDone: () => void;
+}) {
+  const t = useT();
+  const [terminalId, setTerminalId] = useState(device.terminalId ?? '');
+  const [apiKey, setApiKey] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function save() {
+    if (!terminalId.trim()) return setError(t('merchant.devices.terminalIdRequired'));
+    setBusy(true);
+    setError(null);
+    try {
+      await connect(device.id, { terminalId: terminalId.trim(), ...(apiKey.trim() ? { credentials: { apiKey: apiKey.trim() } } : {}) });
+      toast.success({ title: t('merchant.devices.connected', { serial: device.serialNo }) });
+      onDone();
+    } catch (e) {
+      setError(merchantErrorMessage(t, e, ERRORS));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <DialogContent
+      size="sm"
+      title={t('merchant.devices.connectTitle', { serial: device.serialNo })}
+      description={t('merchant.devices.connectNote')}
+      footer={
+        <>
+          <DialogClose asChild>
+            <Button variant="outline">{t('common.cancel')}</Button>
+          </DialogClose>
+          <Button loading={busy} onClick={() => void save()}>
+            {t('merchant.devices.connect')}
+          </Button>
+        </>
+      }
+    >
+      <form
+        noValidate
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+      >
+        <FormError message={error} />
+        <Field label={t('merchant.devices.terminalId')} hint={t('merchant.devices.terminalIdHint')} required>
+          <Input value={terminalId} maxLength={80} autoComplete="off" onChange={(e) => setTerminalId(e.target.value)} />
+        </Field>
+        <Field label={t('merchant.devices.apiKey')} hint={t('merchant.devices.apiKeyHint')} optionalText={t('common.optional')}>
+          <Input type="password" value={apiKey} maxLength={200} autoComplete="off" onChange={(e) => setApiKey(e.target.value)} />
+        </Field>
+        <button type="submit" hidden />
+      </form>
+    </DialogContent>
   );
 }

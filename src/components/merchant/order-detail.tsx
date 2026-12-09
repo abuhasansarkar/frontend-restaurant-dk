@@ -276,6 +276,7 @@ function Payment({ order: o }: { order: MerchantOrderDetail }) {
             <li key={r.id} className="flex justify-between gap-2">
               <span>
                 {t('merchant.order.refunded')}: {r.reason}
+                {r.method ? ` (${t(`merchant.refund.methods.${r.method}`)})` : ''}
               </span>
               <span>−{formatMoney(r.amountOre, locale)}</span>
             </li>

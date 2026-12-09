@@ -39,7 +39,9 @@
     "reconnecting": "Connection lost — retrying",
     "edit": "Edit",
     "opensInNewTab": "(opens in a new tab)",
-    "actions": "Actions"
+    "actions": "Actions",
+    "yes": "Yes",
+    "no": "No"
   },
   "nav": {
     "home": "Home",
@@ -261,6 +263,12 @@
       "cvr_mismatch": "Other CVR",
       "invoice_mismatch": "Other invoice",
       "not_found": "Not sold by us"
+    },
+    "paymentAccount": {
+      "pending": "Pending",
+      "enabled": "Active",
+      "restricted": "Restricted",
+      "disabled": "Switched off"
     }
   },
   "method": {
@@ -687,7 +695,14 @@
       "deactivateBody": "Use this when the terminal is returned or unused. If it was the last one, a 30-day grace period starts.",
       "reactivateTitle": "Reactivate terminal {serial}?",
       "deactivated": "The terminal is deactivated",
-      "reactivated": "The terminal is reactivated"
+      "reactivated": "The terminal is reactivated",
+      "allTitle": "All terminals",
+      "allIntro": "Terminals the companies have claimed. Search by serial, terminal id, invoice, company, CVR or restaurant.",
+      "search": "Search terminals",
+      "serial": "Serial",
+      "company": "Company",
+      "lastTx": "Last transaction",
+      "none": "No terminals"
     },
     "menuImport": {
       "intro": "Import a menu for a restaurant, e.g. during onboarding.",
@@ -810,6 +825,11 @@
         "driver": "Driver",
         "restaurant": "Restaurant",
         "other": "Other"
+      },
+      "source": "Source",
+      "sources": {
+        "support": "Opened by support",
+        "customer": "From the customer"
       }
     },
     "reviews": {
@@ -897,7 +917,6 @@
     },
     "admins": {
       "intro": "Who has admin access, and with which role.",
-      "inviteGap": "New admins are still created by the developers. Here you can change roles and remove access.",
       "role": "Role",
       "roleFor": "Role for {name}",
       "revoke": "Remove access",
@@ -915,7 +934,26 @@
         "super": "everything, including settings, admins, templates, DAC7 and the outbox.",
         "support": "orders, customers, complaints, reviews, refunds, support sessions and the audit log.",
         "sales": "applications, terminals and menu import; can view companies and restaurants."
-      }
+      },
+      "invite": "Invite admin",
+      "inviteTitle": "Invite an admin",
+      "inviteBody": "They get an email with a link (72 hours) and set up an authenticator app and a password themselves — you never see the code.",
+      "sendInvite": "Send invitation",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "emailLanguage": "Email language",
+      "emailInvalid": "Enter a valid email address.",
+      "invited": "The invitation is sent to {email}",
+      "alreadyAdmin": "This person is already an admin.",
+      "invitePending": "This email already has an open invitation.",
+      "inviteNotPending": "The invitation was already accepted, withdrawn or has expired.",
+      "pendingTitle": "{count, plural, one {# open invitation} other {# open invitations}}",
+      "expires": "expires {at}",
+      "resend": "Send again",
+      "resent": "The invitation is sent again to {email}",
+      "withdraw": "Withdraw",
+      "withdrawTitle": "Withdraw the invitation to {email}?",
+      "withdrawn": "The invitation is withdrawn"
     },
     "settings": {
       "intro": "Limits and switches for the whole platform. Each change is versioned and logged with a reason.",
@@ -924,7 +962,8 @@
         "orders": "Orders",
         "discovery": "Search and delivery",
         "payments": "Payments",
-        "dac7": "DAC7"
+        "dac7": "DAC7",
+        "platform": "Platform"
       },
       "default": "Default: {value}",
       "changed": "changed {date}",
@@ -1005,14 +1044,40 @@
       "replayed": "The event is queued again"
     },
     "payments": {
-      "futureTitle": "Coming later",
-      "future": "Online payment isn't switched on yet — every order is paid on delivery or at pickup. Refunds of online-paid orders are done from the order's page.",
-      "toOrders": "Go to orders"
+      "toOrders": "Go to orders",
+      "intro": "Online payments: payment pages and the restaurants' payment accounts. Card data never reaches the platform.",
+      "sessions": "Payment pages",
+      "accounts": "Payment accounts",
+      "last24h": "Last 24 hours",
+      "orders": "Orders",
+      "method": "Method",
+      "amount": "Amount",
+      "open": "Open",
+      "methods": {
+        "online_card": "Card",
+        "online_mobilepay": "MobilePay"
+      },
+      "noSessions": "No payment pages",
+      "noAccounts": "No payment accounts",
+      "provider": "Provider",
+      "charges": "Can take payments",
+      "payouts": "Payouts",
+      "changed": "Changed"
     },
     "fees": {
       "zeroTitle": "0 % commission",
       "zero": "Restaurants pay no commission per order. They pay only for the POS terminal, which is invoiced outside the platform.",
-      "future": "Statements for subscriptions and terminal fees come when invoicing moves into the platform."
+      "intro": "The restaurants' monthly statements. A month is frozen once it has ended.",
+      "month": "Month",
+      "statements": "Monthly statements",
+      "orders": "Completed orders",
+      "gross": "Gross",
+      "refunds": "Refunded",
+      "commission": "Commission",
+      "net": "Net",
+      "completed": "Completed orders",
+      "none": "No statements for this month",
+      "noneBody": "Statements are made for months that have ended, within an hour after the month changes."
     }
   },
   "auth": {
@@ -1141,6 +1206,31 @@
       "pairingInvalid": "The code is invalid or has expired.",
       "totpInvalid": "Wrong code. Try again.",
       "challengeExpired": "That took too long. Please sign in again."
+    },
+    "adminInvite": {
+      "title": "Become an administrator",
+      "invalid": "This link is invalid or has expired. Ask a super admin for a new invitation.",
+      "intro": "{email} is invited as {role}. Set up two-factor sign-in and choose your password.",
+      "step1": "1. Add the account to your authenticator app",
+      "step1Body": "Open e.g. Google Authenticator, Microsoft Authenticator or 1Password and enter the key below. On your phone you can open it directly.",
+      "secret": "Setup key",
+      "copy": "Copy key",
+      "copied": "Key copied",
+      "openApp": "Open in authenticator app",
+      "step2New": "2. Create your access",
+      "step2Existing": "2. Confirm your existing account",
+      "existingBody": "An account with this email already exists. Confirm with its current password.",
+      "currentPassword": "Current password",
+      "code": "6-digit code from the app",
+      "submit": "Become administrator",
+      "doneTitle": "You're now an administrator",
+      "doneBody": "{email} has the role {role}. Sign in with your password and a code from the app.",
+      "signIn": "Go to admin sign-in",
+      "errors": {
+        "alreadyAdmin": "This account is already an administrator.",
+        "notEnrolled": "The setup expired. Reload the page and add the new key to your app.",
+        "ipNotAllowed": "Administration isn't available from this network."
+      }
     }
   },
   "customer": {
@@ -1680,6 +1770,52 @@
       "expiredBody": "The order wasn't paid in time, so it was cancelled. You haven't been charged — order again below.",
       "unpaidTitle": "The order isn't paid yet",
       "unpaidBody": "The restaurant only gets the order once it's paid. Unpaid orders are cancelled after 30 minutes."
+    },
+    "banners": {
+      "carousel": "carousel",
+      "label": "Offers and news",
+      "slide": "slide",
+      "position": "{n} of {total}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "area": {
+      "title": "We don't deliver to {postcode} yet",
+      "body": "No restaurants cover this postcode right now. Try another address."
+    },
+    "maintenance": {
+      "title": "Ordering is temporarily paused.",
+      "body": "We're doing maintenance. You can still browse menus and your cart.",
+      "checkout": "Ordering is paused for maintenance. Your cart is saved — try again in a few minutes."
+    },
+    "report": {
+      "open": "Report a problem",
+      "title": "Problem with order #{no}",
+      "description": "Tell us what went wrong. Our support replies by email or text.",
+      "callFirst": "Urgent? Call the restaurant:",
+      "category": "What is it about?",
+      "categoryRequired": "Choose a category.",
+      "categories": {
+        "missing_item": "Missing item",
+        "wrong_order": "Wrong order",
+        "late": "Late",
+        "quality": "Quality",
+        "payment": "Payment",
+        "driver": "Driver",
+        "restaurant": "Restaurant",
+        "other": "Other"
+      },
+      "message": "Describe the problem",
+      "messageTooShort": "Write at least {n} characters.",
+      "submit": "Send",
+      "sent": "Thanks, we've received your report",
+      "sentBody": "We'll get back to you as soon as we can.",
+      "existing": "You reported a problem {date}",
+      "errors": {
+        "alreadyOpen": "You already have an open case about this order.",
+        "windowClosed": "This order is too old to report. Please contact the restaurant directly.",
+        "notReportable": "This order can't be reported."
+      }
     }
   },
   "merchant": {
@@ -1801,7 +1937,10 @@
       "how": "How",
       "methods": {
         "cash": "Cash",
-        "terminal": "Terminal"
+        "terminal": "Terminal",
+        "mobilepay": "MobilePay",
+        "bank_transfer": "Bank transfer",
+        "other": "Other"
       },
       "note": "Note",
       "noteRequired": "Briefly say why you refund.",
@@ -1935,7 +2074,13 @@
         "status": "Status"
       },
       "emptyTitle": "No orders",
-      "emptyBody": "No orders in this period match the filters."
+      "emptyBody": "No orders in this period match the filters.",
+      "payment": "Payment",
+      "paymentFilter": {
+        "all": "All",
+        "cash": "On delivery/pickup",
+        "online": "Online"
+      }
     },
     "dashboard": {
       "period": {
@@ -2690,8 +2835,30 @@
         "nameRequired": "Give the screen a name.",
         "claimFields": "Enter the serial number (at least 4 characters) and the invoice number.",
         "POS_SERIAL_INVALID": "The serial number isn't in the right format.",
-        "POS_SERIAL_CLAIMED": "The terminal already belongs to another business."
-      }
+        "POS_SERIAL_CLAIMED": "The terminal already belongs to another business.",
+        "TERMINAL_ID_TAKEN": "This terminal ID is already connected to another terminal.",
+        "POS_CREDENTIALS_INVALID": "The provider rejected the API key.",
+        "POS_DEVICE_NOT_VERIFIED": "The terminal must be approved before it can be connected.",
+        "POS_PROVIDER_UNSUPPORTED": "This terminal provider isn't supported yet.",
+        "ownerOnly": "Only the owner can connect terminals."
+      },
+      "rename": "Rename",
+      "renameFor": "Rename {name}",
+      "renameTitle": "Rename screen",
+      "renamed": "The screen is now called {name}",
+      "nameRequired": "Enter a name.",
+      "connect": "Connect",
+      "reconnect": "Change connection",
+      "connectFor": "Connect terminal {serial}",
+      "connectTitle": "Connect terminal {serial}",
+      "connectNote": "The terminal's payments are then imported automatically and matched to orders of this restaurant. Only the owner can connect.",
+      "connected": "Terminal {serial} is connected",
+      "connectedAs": "Terminal ID {id}",
+      "terminalId": "Terminal ID at the provider",
+      "terminalIdHint": "Shown in the provider's portal or on the terminal's receipt.",
+      "terminalIdRequired": "Enter the terminal ID.",
+      "apiKey": "API key",
+      "apiKeyHint": "Only if the provider requires it. Stored encrypted and never shown again."
     },
     "coupons": {
       "title": "Coupons",
@@ -2796,7 +2963,6 @@
       },
       "noneInFilter": "No reviews here.",
       "loadMore": "Load more",
-      "filterLoaded": "The filter applies to the {count} loaded reviews.",
       "stars": "{rating} out of 5 stars",
       "summary": "Rating",
       "count": "{count, plural, one {# review} other {# reviews}}",
@@ -2815,7 +2981,26 @@
       "guidance": "Thank, apologise and explain — don't share the customer's personal details.",
       "publish": "Publish reply",
       "replyRequired": "Write a reply.",
-      "replySaved": "Reply published."
+      "replySaved": "Reply published.",
+      "report": "Report",
+      "reportFor": "Report the review by {author}",
+      "reportTitle": "Report review by {author}",
+      "reportNote": "The platform's moderators will look at it. It stays visible until they decide.",
+      "reportReason": "Reason",
+      "reportChoose": "Choose a reason",
+      "reportReasonRequired": "Choose a reason.",
+      "reportDetails": "Details",
+      "reportNoteRequired": "Briefly say what's wrong.",
+      "reportSubmit": "Send report",
+      "reported": "Thanks — the moderators will take a look",
+      "alreadyReported": "You've already reported this review.",
+      "reportReasons": {
+        "spam": "Spam",
+        "offensive": "Offensive",
+        "personal_data": "Contains personal data",
+        "fake": "Fake review",
+        "other": "Other"
+      }
     },
     "reports": {
       "title": "Reports",
@@ -3362,7 +3547,11 @@
         "exceeds": "The transaction is larger than what is left to confirm on the order.",
         "notMatched": "The transaction isn't matched.",
         "notFound": "The order or transaction doesn't exist."
-      }
+      },
+      "from": "From",
+      "to": "To",
+      "clearDates": "Clear dates",
+      "badRange": "The from date must be before the to date."
     },
     "apply": {
       "title": "Become a partner",
@@ -3512,7 +3701,12 @@
       "language": "Language",
       "languageBody": "The language on screen. Emails follow your account's language.",
       "smsTitle": "SMS for waiting orders",
-      "smsBody": "Owners and managers get an SMS if an order isn't accepted after 3 minutes. This can't be turned off yet."
+      "smsBody": "You get a text if an order isn't accepted after 3 minutes. If every owner and manager turns it off, they all get it anyway.",
+      "accountTitle": "My alerts",
+      "accountBody": "Applies to your account on every device.",
+      "newOrderPush": "Push for new orders",
+      "newOrderPushBody": "A browser notification when a new order arrives — even with the tab closed.",
+      "saved": "Saved"
     },
     "paymentAccount": {
       "tab": "Online payment",

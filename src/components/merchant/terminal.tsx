@@ -18,7 +18,7 @@ import { api, type Schemas } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { formatDate, formatMoney, formatTime } from '@/lib/format';
 import { merchantErrorMessage } from '@/lib/merchant/errors';
-import { dayStart, ordersKey, reportDay } from '@/lib/merchant/orders';
+import { dayStart, nextDay, ordersKey, reportDay } from '@/lib/merchant/orders';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { PaymentsFrame } from './payments';
 
@@ -37,16 +37,27 @@ const MATCH_ERRORS = {
 
 const terminalKey = (rid: string) => ['merchant', rid, 'terminal'] as const;
 
-function useTransactions(rid: string, filter: Filter) {
+/** Business days (YYYY-MM-DD), both inclusive; empty = open-ended. */
+interface DayRange {
+  from: string;
+  to: string;
+}
+
+function useTransactions(rid: string, filter: Filter, days: DayRange = { from: '', to: '' }) {
   return useInfiniteQuery({
-    queryKey: [...terminalKey(rid), filter],
+    queryKey: [...terminalKey(rid), filter, days.from, days.to],
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ pageParam }) =>
       (
         await api.GET('/api/v1/merchant/restaurants/{restaurantId}/terminal-transactions', {
           params: {
             path: { restaurantId: rid },
-            query: { ...(filter === 'all' ? {} : { matched: String(filter === 'matched') }), ...(pageParam ? { cursor: pageParam } : {}) },
+            query: {
+              ...(filter === 'all' ? {} : { matched: String(filter === 'matched') }),
+              ...(days.from ? { from: dayStart(days.from) } : {}),
+              ...(days.to ? { to: dayStart(nextDay(days.to)) } : {}),
+              ...(pageParam ? { cursor: pageParam } : {}),
+            },
           },
         })
       ).data!,
@@ -77,7 +88,9 @@ export function TerminalPage() {
   const [terminal, setTerminal] = useState('');
   const [matching, setMatching] = useState<Tx | null>(null);
   const [unmatching, setUnmatching] = useState<Tx | null>(null);
-  const list = useTransactions(rid, filter);
+  const [days, setDays] = useState<DayRange>({ from: '', to: '' });
+  const badRange = !!days.from && !!days.to && days.from > days.to;
+  const list = useTransactions(rid, filter, badRange ? { from: '', to: '' } : days);
   const open = useTransactions(rid, 'open');
 
   const items = useMemo(() => list.data?.pages.flatMap((p) => p.items) ?? [], [list.data]);
@@ -104,18 +117,31 @@ export function TerminalPage() {
               </TabsTrigger>
             </TabsList>
           </Tabs>
-          {terminals.length > 1 ? (
-            <Field label={t('merchant.terminal.terminal')} className="w-56">
-              <NativeSelect value={terminal} onChange={(e) => setTerminal(e.target.value)}>
-                <option value="">{t('merchant.terminal.allTerminals')}</option>
-                {terminals.map((id) => (
-                  <option key={id} value={id}>
-                    {id}
-                  </option>
-                ))}
-              </NativeSelect>
+          <div className="flex flex-wrap items-end gap-3">
+            <Field label={t('merchant.terminal.from')} className="w-44" error={badRange ? t('merchant.terminal.badRange') : undefined}>
+              <Input type="date" value={days.from} max={days.to || undefined} onChange={(e) => setDays((d) => ({ ...d, from: e.target.value }))} />
             </Field>
-          ) : null}
+            <Field label={t('merchant.terminal.to')} className="w-44">
+              <Input type="date" value={days.to} min={days.from || undefined} onChange={(e) => setDays((d) => ({ ...d, to: e.target.value }))} />
+            </Field>
+            {days.from || days.to ? (
+              <Button variant="ghost" onClick={() => setDays({ from: '', to: '' })}>
+                {t('merchant.terminal.clearDates')}
+              </Button>
+            ) : null}
+            {terminals.length > 1 ? (
+              <Field label={t('merchant.terminal.terminal')} className="w-56">
+                <NativeSelect value={terminal} onChange={(e) => setTerminal(e.target.value)}>
+                  <option value="">{t('merchant.terminal.allTerminals')}</option>
+                  {terminals.map((id) => (
+                    <option key={id} value={id}>
+                      {id}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </Field>
+            ) : null}
+          </div>
         </div>
         <p className="text-caption text-ink-600">{t('merchant.terminal.intro')}</p>
 
