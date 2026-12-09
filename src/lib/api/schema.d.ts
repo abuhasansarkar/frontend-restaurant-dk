@@ -177,7 +177,7 @@ export interface paths {
         put?: never;
         /**
          * Log in with email and password
-         * @description Sets `rdk_access` and `rdk_refresh` cookies. Admin accounts get a TOTP challenge instead.
+         * @description Sets `rdk_access` and `rdk_refresh` cookies. Admin accounts get a TOTP challenge instead. `portal` names the sign-in page: `admin` accepts only admin accounts, `customer` and `merchant` refuse admin accounts (`WRONG_PORTAL`, with `portal` = the page to use).
          */
         post: {
             parameters: {
@@ -192,6 +192,8 @@ export interface paths {
                         /** Format: email */
                         email: string;
                         password: string;
+                        /** @enum {string} */
+                        portal?: "customer" | "merchant" | "admin";
                     };
                 };
             };
@@ -227,7 +229,7 @@ export interface paths {
                         "application/problem+json": components["schemas"]["Problem"];
                     };
                 };
-                /** @description ACCOUNT_BLOCKED */
+                /** @description ACCOUNT_BLOCKED or WRONG_PORTAL */
                 403: {
                     headers: {
                         [name: string]: unknown;

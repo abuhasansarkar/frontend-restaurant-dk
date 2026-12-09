@@ -9191,7 +9191,7 @@
           "Auth"
         ],
         "summary": "Log in with email and password",
-        "description": "Sets `rdk_access` and `rdk_refresh` cookies. Admin accounts get a TOTP challenge instead.",
+        "description": "Sets `rdk_access` and `rdk_refresh` cookies. Admin accounts get a TOTP challenge instead. `portal` names the sign-in page: `admin` accepts only admin accounts, `customer` and `merchant` refuse admin accounts (`WRONG_PORTAL`, with `portal` = the page to use).",
         "requestBody": {
           "content": {
             "application/json": {
@@ -9207,6 +9207,14 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 128
+                  },
+                  "portal": {
+                    "type": "string",
+                    "enum": [
+                      "customer",
+                      "merchant",
+                      "admin"
+                    ]
                   }
                 },
                 "required": [
@@ -9271,7 +9279,7 @@
             }
           },
           "403": {
-            "description": "ACCOUNT_BLOCKED",
+            "description": "ACCOUNT_BLOCKED or WRONG_PORTAL",
             "content": {
               "application/problem+json": {
                 "schema": {

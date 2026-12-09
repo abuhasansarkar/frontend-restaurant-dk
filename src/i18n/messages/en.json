@@ -1179,7 +1179,14 @@
       "totpBody": "Enter the 6-digit code from your authenticator app.",
       "totpSubmit": "Verify",
       "otherAccount": "Use a different account",
-      "notAdmin": "This account doesn't have admin access."
+      "notAdmin": "This account doesn't have admin access.",
+      "subtitle": "Platform administrators only.",
+      "rolesTitle": "Access for",
+      "roles": {
+        "super": "Super admin",
+        "support": "Support",
+        "sales": "Sales"
+      }
     },
     "driver": {
       "title": "Driver sign in",
@@ -1215,7 +1222,9 @@
       "memberOfOtherMerchant": "This account belongs to another business. Use a different email.",
       "pairingInvalid": "The code is invalid or has expired.",
       "totpInvalid": "Wrong code. Try again.",
-      "challengeExpired": "That took too long. Please sign in again."
+      "challengeExpired": "That took too long. Please sign in again.",
+      "wrongPortalAdmin": "This is an admin account. Sign in on the admin login page.",
+      "wrongPortalCustomer": "This page is for administrators only."
     },
     "adminInvite": {
       "title": "Become an administrator",
@@ -1240,6 +1249,64 @@
         "alreadyAdmin": "This account is already an administrator.",
         "notEnrolled": "The setup expired. Reload the page and add the new key to your app.",
         "ipNotAllowed": "Administration isn't available from this network."
+      }
+    },
+    "portal": {
+      "customer": "Customer account",
+      "merchant": "Merchant account",
+      "admin": "Admin account",
+      "goAdmin": "Go to the admin login →",
+      "goCustomer": "Go to the customer or business login →",
+      "areYouBusiness": "Run a restaurant?",
+      "businessLogin": "Business sign in",
+      "businessRegister": "Create a business account",
+      "orderingFood": "Ordering food?",
+      "customerLogin": "Customer sign in",
+      "customerRegister": "Create a customer account"
+    },
+    "merchant": {
+      "title": "Sign in to your business",
+      "subtitle": "For restaurant owners, managers and staff.",
+      "newBusiness": "New to the platform?",
+      "createBusiness": "Create a business account",
+      "registerTitle": "Create a business account",
+      "registerSubtitle": "Step 1: your personal owner account. Then you apply with your company's CVR number."
+    },
+    "showcase": {
+      "customer": {
+        "kicker": "Local food, delivered",
+        "title": "Order from your local favourites",
+        "p1": "Several restaurants, one basket",
+        "p1Body": "Combine dishes from different places and order at once.",
+        "p2": "Pay on delivery or pickup",
+        "p2Body": "Cash or card when you get your food.",
+        "p3": "Follow your order live",
+        "p3Body": "See when it is being made, ready and on its way."
+      },
+      "business": {
+        "kicker": "For restaurants",
+        "title": "Your whole restaurant in one place",
+        "registerTitle": "Get started in four steps",
+        "lead": "Orders, menu, staff and payouts – for all your branches.",
+        "p1": "Several branches, one account",
+        "p1Body": "The owner runs every restaurant; each branch gets its own managers.",
+        "p2": "Staff with their own roles",
+        "p2Body": "Manager, cashier, kitchen and driver – each sees only what they need.",
+        "p3": "Live orders and kitchen screen",
+        "p3Body": "Accept orders with one tap and send them to the kitchen.",
+        "p4": "Your own drivers",
+        "p4Body": "Assign deliveries and reconcile cash after the shift.",
+        "s1": "Create your account",
+        "s1Body": "Name, email and password.",
+        "s2": "Confirm your email",
+        "s2Body": "With the code we send you.",
+        "s3": "Apply with your CVR",
+        "s3Body": "Company, contact person and POS terminal.",
+        "s4": "Approval and go-live",
+        "s4Body": "We review the application; then you build the menu and open.",
+        "chip1": "0% commission",
+        "chip2": "Receipt printer",
+        "chip3": "Multiple branches"
       }
     }
   },

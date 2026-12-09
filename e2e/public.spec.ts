@@ -17,6 +17,8 @@ const PAGES = [
   '/login',
   '/register',
   '/reset',
+  '/merchant/login',
+  '/merchant/register',
   '/admin/login',
   '/admin-invite?token=e2e-not-a-real-token',
   '/delivery/login',

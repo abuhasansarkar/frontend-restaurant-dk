@@ -1179,7 +1179,14 @@
       "totpBody": "Indtast den 6-cifrede kode fra din authenticator-app.",
       "totpSubmit": "Bekræft",
       "otherAccount": "Brug en anden konto",
-      "notAdmin": "Denne konto har ikke admin-adgang."
+      "notAdmin": "Denne konto har ikke admin-adgang.",
+      "subtitle": "Kun for platformens administratorer.",
+      "rolesTitle": "Adgang for",
+      "roles": {
+        "super": "Super admin",
+        "support": "Support",
+        "sales": "Salg"
+      }
     },
     "driver": {
       "title": "Chauffør log ind",
@@ -1215,7 +1222,9 @@
       "memberOfOtherMerchant": "Denne konto er knyttet til en anden virksomhed. Brug en anden email.",
       "pairingInvalid": "Koden er ugyldig eller udløbet.",
       "totpInvalid": "Koden er forkert. Prøv igen.",
-      "challengeExpired": "Det tog for lang tid. Log ind igen."
+      "challengeExpired": "Det tog for lang tid. Log ind igen.",
+      "wrongPortalAdmin": "Dette er en admin-konto. Log ind via admin-login.",
+      "wrongPortalCustomer": "Denne side er kun for administratorer."
     },
     "adminInvite": {
       "title": "Bliv administrator",
@@ -1240,6 +1249,64 @@
         "alreadyAdmin": "Denne konto er allerede administrator.",
         "notEnrolled": "Opsætningen er udløbet. Genindlæs siden og tilføj den nye nøgle i appen.",
         "ipNotAllowed": "Administration er ikke tilgængelig fra dette netværk."
+      }
+    },
+    "portal": {
+      "customer": "Kundekonto",
+      "merchant": "Merchant-konto",
+      "admin": "Admin-konto",
+      "goAdmin": "Gå til admin-login →",
+      "goCustomer": "Gå til kunde- eller forretningslogin →",
+      "areYouBusiness": "Driver du en restaurant?",
+      "businessLogin": "Log ind som forretning",
+      "businessRegister": "Opret forretningskonto",
+      "orderingFood": "Vil du bestille mad?",
+      "customerLogin": "Kundelogin",
+      "customerRegister": "Opret kundekonto"
+    },
+    "merchant": {
+      "title": "Log ind på din forretning",
+      "subtitle": "For restaurantens ejere, managere og personale.",
+      "newBusiness": "Ny restaurant på platformen?",
+      "createBusiness": "Opret forretningskonto",
+      "registerTitle": "Opret forretningskonto",
+      "registerSubtitle": "Trin 1: din personlige ejerkonto. Bagefter ansøger du med virksomhedens CVR-nummer."
+    },
+    "showcase": {
+      "customer": {
+        "kicker": "Lokal mad, leveret",
+        "title": "Bestil fra dine lokale favoritter",
+        "p1": "Flere restauranter i én kurv",
+        "p1Body": "Saml retter fra forskellige steder og bestil på én gang.",
+        "p2": "Betal ved levering eller afhentning",
+        "p2Body": "Kontant eller kort, når du får maden.",
+        "p3": "Følg din ordre live",
+        "p3Body": "Se når maden bliver lavet, er klar og på vej."
+      },
+      "business": {
+        "kicker": "Til restauranter",
+        "title": "Hele din restaurant ét sted",
+        "registerTitle": "Kom i gang på fire trin",
+        "lead": "Ordrer, menu, personale og afregning – for alle dine afdelinger.",
+        "p1": "Flere afdelinger, én konto",
+        "p1Body": "Ejeren styrer alle restauranter; hver afdeling får sine egne managere.",
+        "p2": "Personale med egne roller",
+        "p2Body": "Manager, kasse, køkken og chauffør – hver ser kun det, de skal.",
+        "p3": "Ordrer live og køkkenskærm",
+        "p3Body": "Accepter ordrer med ét tryk og send dem til køkkenet.",
+        "p4": "Egne chauffører",
+        "p4Body": "Tildel leveringer og afstem kontanter efter vagten.",
+        "s1": "Opret din konto",
+        "s1Body": "Navn, email og adgangskode.",
+        "s2": "Bekræft din email",
+        "s2Body": "Med den kode, vi sender til dig.",
+        "s3": "Ansøg med CVR",
+        "s3Body": "Virksomhed, kontaktperson og POS-terminal.",
+        "s4": "Godkendelse og go-live",
+        "s4Body": "Vi gennemgår ansøgningen; derefter opretter du menuen og åbner.",
+        "chip1": "0 % kommission",
+        "chip2": "Kvitteringsprinter",
+        "chip3": "Flere afdelinger"
       }
     }
   },

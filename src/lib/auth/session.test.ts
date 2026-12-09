@@ -38,6 +38,14 @@ describe('landingPath (03 §1)', () => {
     expect(landingPath(session({}))).toBe('/');
     expect(landingPath(session({}), '/checkout')).toBe('/checkout');
   });
+
+  it('follows the sign-in page: shop on /login, back office on /merchant/login', () => {
+    expect(landingPath(session({ roles: ['cashier'] }), null, 'customer')).toBe('/');
+    expect(landingPath(session({ roles: ['cashier'] }), '/cart', 'customer')).toBe('/cart');
+    expect(landingPath(session({ roles: ['cashier'] }), null, 'merchant')).toBe('/merchant/r1');
+    expect(landingPath(session({}), null, 'merchant')).toBe('/merchant/apply');
+    expect(landingPath(session({ admin: true }), null, 'customer')).toBe('/admin');
+  });
 });
 
 describe('names and roles', () => {

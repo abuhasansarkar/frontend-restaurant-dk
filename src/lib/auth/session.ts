@@ -62,8 +62,15 @@ export function canUseMerchant(roles: readonly StaffRole[]) {
  * Where a user lands after sign-in (docs/frontend-ui-design/03 §1). Returned paths are
  * locale-free; callers localise them.
  */
-export function landingPath(session: Session, next?: string | null): string {
+/**
+ * The sign-in page a session started on: customers land on the shop even when they also work
+ * for a restaurant; the business page opens the back office (or the owner application).
+ */
+export type LoginPortal = 'customer' | 'merchant' | 'admin';
+
+export function landingPath(session: Session, next?: string | null, portal?: LoginPortal): string {
   if (session.admin) return next?.startsWith('/admin') ? next : '/admin';
+  if (portal === 'customer' && session.user.kind !== 'device') return next ?? '/';
   const restaurants = staffRestaurants(session);
   if (session.user.kind === 'device') return restaurants[0] ? `/kitchen/${restaurants[0].id}` : '/device/pair';
   if (next) return next;
@@ -74,7 +81,8 @@ export function landingPath(session: Session, next?: string | null): string {
   if (kitchen) return `/kitchen/${kitchen.id}`;
   // An applicant (or an approved owner without a restaurant yet): the application status (M01).
   if (session.memberships.some((m) => m.isOwner)) return '/merchant/apply';
-  return '/';
+  // The business page without a business yet: start the owner application.
+  return portal === 'merchant' ? '/merchant/apply' : '/';
 }
 
 /**

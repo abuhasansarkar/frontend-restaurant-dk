@@ -22,7 +22,7 @@ function Go({ session }: { session: Session }) {
  */
 export function MerchantRedirect() {
   return (
-    <RequireSession loginPath="/login" allow={(s) => staffRestaurants(s).some((r) => canUseMerchant(r.roles)) || s.memberships.some((m) => m.isOwner)}>
+    <RequireSession loginPath="/merchant/login" allow={(s) => staffRestaurants(s).some((r) => canUseMerchant(r.roles)) || s.memberships.some((m) => m.isOwner)}>
       {(session) => <Go session={session} />}
     </RequireSession>
   );

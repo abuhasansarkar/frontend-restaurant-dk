@@ -185,7 +185,7 @@ export function AppShell(props: AppShellProps) {
           <ProfileMenu
             user={user}
             profileHref={props.area === 'admin' ? undefined : '/account/profile'}
-            loginPath={props.area === 'admin' ? '/admin/login' : '/login'}
+            loginPath={props.area === 'admin' ? '/admin/login' : '/merchant/login'}
           />
         </header>
         <OfflineBanner />

@@ -12,28 +12,38 @@ import { Field, Input } from '@/components/ui/field';
 import { useOnline } from '@/components/ui/states';
 import { api, type Schemas } from '@/lib/api/client';
 import { authErrorView, formatCountdown } from '@/lib/auth/errors';
+import type { LoginPortal } from '@/lib/auth/session';
 import { useCompleteSignIn } from '@/lib/auth/use-complete-sign-in';
 import { useHref, useT } from '@/i18n/client';
 import type { MessageKey } from '@/i18n/translate';
 import { AuthCard } from './auth-card';
+import { PortalBadge } from './auth-split';
 import { FormError } from './form-error';
 import { OtpInput } from './otp-input';
 import { PasswordInput } from './password-input';
 import { useCountdown } from './use-countdown';
 
-export type LoginVariant = 'customer' | 'driver' | 'admin';
+export type LoginVariant = 'customer' | 'merchant' | 'driver' | 'admin';
 
-const TITLES: Record<LoginVariant, { title: MessageKey; subtitle: MessageKey }> = {
-  customer: { title: 'auth.login.title', subtitle: 'auth.login.subtitle' },
-  driver: { title: 'auth.driver.title', subtitle: 'auth.driver.intro' },
-  admin: { title: 'auth.admin.title', subtitle: 'auth.login.subtitle' },
+const VARIANTS: Record<LoginVariant, { title: MessageKey; subtitle: MessageKey; portal: LoginPortal }> = {
+  customer: { title: 'auth.login.title', subtitle: 'auth.login.subtitle', portal: 'customer' },
+  merchant: { title: 'auth.merchant.title', subtitle: 'auth.merchant.subtitle', portal: 'merchant' },
+  // Drivers are restaurant staff: the business portal, with their own landing page.
+  driver: { title: 'auth.driver.title', subtitle: 'auth.driver.intro', portal: 'merchant' },
+  admin: { title: 'auth.admin.title', subtitle: 'auth.admin.subtitle', portal: 'admin' },
 };
+
+/** Where an account refused with WRONG_PORTAL signs in instead. */
+const OTHER_LOGIN = { admin: '/admin/login', customer: '/login' } as const;
 
 type LoginResponse = Schemas['Session'] | { challenge: 'totp'; challengeToken: string };
 
+const linkClass = 'font-semibold text-brand-800 hover:underline';
+
 /**
- * Sign in with email + password (AU01, D01, AU07). Admin accounts get a TOTP challenge and
- * continue on the second step in the same card.
+ * Sign in with email + password (AU01, D01, AU07). Each page is its own portal: the API refuses
+ * admin accounts on the customer and business pages and everyone else on the admin page. Admin
+ * accounts get a TOTP challenge and continue on the second step in the same card.
  */
 export function LoginForm({ variant = 'customer' }: { variant?: LoginVariant }) {
   const t = useT();
@@ -42,7 +52,9 @@ export function LoginForm({ variant = 'customer' }: { variant?: LoginVariant }) 
   const next = useSearchParams().get('next');
   const completeSignIn = useCompleteSignIn();
   const countdown = useCountdown();
+  const { portal } = VARIANTS[variant];
   const [formError, setFormError] = useState<string | null>(null);
+  const [otherPortal, setOtherPortal] = useState<'admin' | 'customer' | null>(null);
   const [challenge, setChallenge] = useState<string | null>(null);
 
   const schema = z.object({
@@ -57,18 +69,20 @@ export function LoginForm({ variant = 'customer' }: { variant?: LoginVariant }) 
 
   async function onSubmit(values: z.infer<typeof schema>) {
     setFormError(null);
+    setOtherPortal(null);
     try {
-      const { data } = await api.POST('/api/v1/auth/login', { body: values });
+      const { data } = await api.POST('/api/v1/auth/login', { body: { ...values, portal } });
       const result = data as LoginResponse;
       if ('challenge' in result) {
         setChallenge(result.challengeToken);
         return;
       }
-      await completeSignIn(result, next);
+      await completeSignIn(result, next, portal);
     } catch (error) {
       const view = authErrorView(t, error);
       if (view.retryAfter) countdown.start(view.retryAfter);
       setFormError(view.message);
+      setOtherPortal(view.portal ?? null);
       form.setValue('password', '');
     }
   }
@@ -81,31 +95,30 @@ export function LoginForm({ variant = 'customer' }: { variant?: LoginVariant }) 
           setChallenge(null);
           form.reset({ email: form.getValues('email'), password: '' });
         }}
-        onSuccess={(session) => completeSignIn(session, next)}
+        onSuccess={(session) => completeSignIn(session, next, 'admin')}
       />
     );
   }
 
   const blocked = countdown.active || !online;
+  const withNext = (path: string) => href(`${path}${next ? `?next=${encodeURIComponent(next)}` : ''}`);
   return (
     <AuthCard
-      title={t(TITLES[variant].title)}
-      subtitle={t(TITLES[variant].subtitle)}
-      footer={
-        variant === 'customer' ? (
-          <>
-            {t('auth.login.noAccount')}{' '}
-            <Link href={href(`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`)} className="font-semibold text-brand-800 hover:underline">
-              {t('auth.login.createAccount')}
-            </Link>
-          </>
-        ) : undefined
-      }
+      badge={variant === 'driver' ? undefined : <PortalBadge portal={portal} />}
+      title={t(VARIANTS[variant].title)}
+      subtitle={t(VARIANTS[variant].subtitle)}
+      footer={<LoginFooter variant={variant} withNext={withNext} />}
     >
+      {variant === 'admin' ? <AdminRoles /> : null}
       <form method="post" onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         <FormError
           message={countdown.active ? t('auth.errors.rateLimited', { time: formatCountdown(countdown.left) }) : !online ? t('auth.errors.offline') : formError}
         />
+        {otherPortal && !countdown.active ? (
+          <Link href={href(OTHER_LOGIN[otherPortal])} className={`-mt-3 text-caption ${linkClass}`}>
+            {t(otherPortal === 'admin' ? 'auth.portal.goAdmin' : 'auth.portal.goCustomer')}
+          </Link>
+        ) : null}
         <Field label={t('auth.email')} error={errors.email?.message}>
           <Input type="email" autoComplete="username" inputMode="email" size="lg" readOnly={isSubmitting} {...form.register('email')} />
         </Field>
@@ -120,10 +133,68 @@ export function LoginForm({ variant = 'customer' }: { variant?: LoginVariant }) 
         <Button type="submit" size="lg" block loading={isSubmitting} disabled={blocked}>
           {t('auth.login.submit')}
         </Button>
-        {variant !== 'customer' ? <p className="text-caption text-ink-500">{t('auth.login.staffHint')}</p> : null}
+        {variant === 'merchant' || variant === 'driver' ? <p className="text-caption text-ink-500">{t('auth.login.staffHint')}</p> : null}
       </form>
     </AuthCard>
   );
+}
+
+/** The admin console's roles, so nobody mistakes this page for a restaurant or customer login. */
+function AdminRoles() {
+  const t = useT();
+  return (
+    <div className="mb-6 rounded-lg border border-border-subtle bg-surface-sunken p-3">
+      <p className="text-caption font-semibold text-ink-800">{t('auth.admin.rolesTitle')}</p>
+      <ul className="mt-2 flex flex-wrap gap-1.5">
+        {(['super', 'support', 'sales'] as const).map((role) => (
+          <li key={role} className="rounded-full bg-surface px-2.5 py-0.5 text-caption font-semibold text-ink-800 ring-1 ring-border-subtle">
+            {t(`auth.admin.roles.${role}`)}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Links between the portals: customers ↔ businesses; the admin page links nowhere. */
+function LoginFooter({ variant, withNext }: { variant: LoginVariant; withNext: (path: string) => string }) {
+  const t = useT();
+  const href = useHref();
+  if (variant === 'customer')
+    return (
+      <div className="flex flex-col gap-2">
+        <p>
+          {t('auth.login.noAccount')}{' '}
+          <Link href={withNext('/register')} className={linkClass}>
+            {t('auth.login.createAccount')}
+          </Link>
+        </p>
+        <p className="text-caption">
+          {t('auth.portal.areYouBusiness')}{' '}
+          <Link href={href('/merchant/login')} className={linkClass}>
+            {t('auth.portal.businessLogin')}
+          </Link>
+        </p>
+      </div>
+    );
+  if (variant === 'merchant')
+    return (
+      <div className="flex flex-col gap-2">
+        <p>
+          {t('auth.merchant.newBusiness')}{' '}
+          <Link href={href('/merchant/register')} className={linkClass}>
+            {t('auth.merchant.createBusiness')}
+          </Link>
+        </p>
+        <p className="text-caption">
+          {t('auth.portal.orderingFood')}{' '}
+          <Link href={href('/login')} className={linkClass}>
+            {t('auth.portal.customerLogin')}
+          </Link>
+        </p>
+      </div>
+    );
+  return null;
 }
 
 /** Second step for admins (AU07): the 6-digit authenticator code; auto-submits on the 6th digit. */

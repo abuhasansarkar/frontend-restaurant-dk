@@ -60,7 +60,7 @@ const APPLY_ERRORS = {
 /** `/merchant/apply` (M01): the owner application, then its status (and the first restaurant). */
 export function ApplyPage() {
   return (
-    <RequireSession loginPath="/login" allow={(s) => s.user.kind === 'person' && !s.admin}>
+    <RequireSession loginPath="/merchant/login" allow={(s) => s.user.kind === 'person' && !s.admin}>
       {(session) => <Apply session={session} />}
     </RequireSession>
   );

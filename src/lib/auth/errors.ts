@@ -7,6 +7,8 @@ export interface AuthErrorView {
   retryAfter?: number;
   /** The form field the error belongs to, when it is about one field. */
   field?: 'email' | 'password' | 'code';
+  /** WRONG_PORTAL: the sign-in page this account belongs on. */
+  portal?: 'admin' | 'customer';
 }
 
 const PASSWORD_REASONS = ['TOO_SHORT', 'TOO_LONG', 'TOO_COMMON', 'CONTAINS_EMAIL', 'BREACHED'] as const;
@@ -22,6 +24,10 @@ export function authErrorView(t: Translate, error: unknown): AuthErrorView {
       return { message: t('auth.errors.invalidCredentials') };
     case 'ACCOUNT_BLOCKED':
       return { message: t('auth.errors.blocked') };
+    case 'WRONG_PORTAL':
+      return extra.portal === 'admin'
+        ? { message: t('auth.errors.wrongPortalAdmin'), portal: 'admin' }
+        : { message: t('auth.errors.wrongPortalCustomer'), portal: 'customer' };
     case 'TOKEN_INVALID':
       return { message: t('auth.errors.tokenInvalid') };
     case 'OTP_INVALID': {

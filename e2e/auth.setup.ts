@@ -13,7 +13,7 @@ async function signIn(page: Page, path: string, email: string) {
 
 for (const [who, email, path, lands] of [
   ['customer', 'customer@demo.test', '/login', /\/$/],
-  ['owner', 'owner@demo.test', '/login', /\/merchant\//],
+  ['owner', 'owner@demo.test', '/merchant/login', /\/merchant\/(?!login)[^/]+/],
   ['driver', 'driver@demo.test', '/delivery/login', /\/delivery$/],
 ] as const) {
   setup(`sign in ${who}`, async ({ page }) => {
@@ -28,6 +28,25 @@ for (const who of ['super', 'support'] as const) {
     const { email, secret } = DEMO.admins[who];
     await signIn(page, '/admin/login', email);
     const code = page.locator('input[autocomplete=one-time-code]');
+    // With DEV_SKIP_ADMIN_TOTP=true (local backend) the password alone opens the console.
+    const step = await Promise.race([
+      page.waitForURL(/\/admin$/, { timeout: 30_000 }).then(
+        () => 'console' as const,
+        () => 'timeout' as const,
+      ),
+      code
+        .first()
+        .waitFor({ timeout: 30_000 })
+        .then(
+          () => 'totp' as const,
+          () => 'timeout' as const,
+        ),
+    ]);
+    expect(step).not.toBe('timeout');
+    if (step === 'console') {
+      await page.context().storageState({ path: AUTH(who) });
+      return;
+    }
     await code.fill(totp(secret));
     // A code can't be reused in its 30 s window (another run may just have used it): retry with the next one.
     if (

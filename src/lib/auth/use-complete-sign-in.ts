@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api/client';
 import { useHref } from '@/i18n/client';
-import { landingPath, safeNext, useSetSession, type Session } from './session';
+import { landingPath, safeNext, useSetSession, type LoginPortal, type Session } from './session';
 
 /**
  * After any successful sign-in: store the session, merge a guest cart into a customer's cart
@@ -13,7 +13,7 @@ export function useCompleteSignIn() {
   const setSession = useSetSession();
   const router = useRouter();
   const href = useHref();
-  return async (session: Session, next?: string | null) => {
+  return async (session: Session, next?: string | null, portal?: LoginPortal) => {
     setSession(session);
     if (!session.admin && session.user.kind === 'person') {
       try {
@@ -22,6 +22,6 @@ export function useCompleteSignIn() {
         // The cart page can still show the guest cart; never block sign-in on this.
       }
     }
-    router.replace(href(landingPath(session, safeNext(next))));
+    router.replace(href(landingPath(session, safeNext(next), portal)));
   };
 }

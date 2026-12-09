@@ -13,6 +13,7 @@ import { authErrorView, formatCountdown } from '@/lib/auth/errors';
 import { safeNext } from '@/lib/auth/session';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { AuthCard } from './auth-card';
+import { PortalBadge } from './auth-split';
 import { FormError } from './form-error';
 import { PasswordInput } from './password-input';
 import { PasswordStrength } from './password-strength';
@@ -22,12 +23,17 @@ import { VerifyEmailCode } from './verify-email-code';
 /**
  * Create account (AU02). The backend answers the same way whether or not the email is taken
  * (no enumeration) and does not sign in: the user confirms the emailed code, then signs in.
+ * `merchant` (the business sign-up): the same person account, then the owner application with
+ * the CVR number (M01) after signing in on the business page.
  */
-export function RegisterForm() {
+export function RegisterForm({ variant = 'customer' }: { variant?: 'customer' | 'merchant' }) {
   const t = useT();
   const href = useHref();
   const locale = useLocale();
-  const next = safeNext(useSearchParams().get('next'));
+  const business = variant === 'merchant';
+  const requested = safeNext(useSearchParams().get('next'));
+  const next = business ? '/merchant/apply' : requested;
+  const loginPath = business ? '/merchant/login' : '/login';
   const countdown = useCountdown();
   const [formError, setFormError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -62,19 +68,31 @@ export function RegisterForm() {
     }
   }
 
-  if (sentTo) return <VerifyEmailCode email={sentTo} next={next} />;
+  if (sentTo) return <VerifyEmailCode email={sentTo} next={next} loginPath={loginPath} />;
 
   return (
     <AuthCard
-      title={t('auth.register.title')}
-      subtitle={t('auth.register.subtitle')}
+      badge={<PortalBadge portal={business ? 'merchant' : 'customer'} />}
+      title={t(business ? 'auth.merchant.registerTitle' : 'auth.register.title')}
+      subtitle={t(business ? 'auth.merchant.registerSubtitle' : 'auth.register.subtitle')}
       footer={
-        <>
-          {t('auth.register.haveAccount')}{' '}
-          <Link href={href(`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`)} className="font-semibold text-brand-800 hover:underline">
-            {t('auth.login.submit')}
-          </Link>
-        </>
+        <div className="flex flex-col gap-2">
+          <p>
+            {t('auth.register.haveAccount')}{' '}
+            <Link
+              href={href(business ? loginPath : `/login${next ? `?next=${encodeURIComponent(next)}` : ''}`)}
+              className="font-semibold text-brand-800 hover:underline"
+            >
+              {t('auth.login.submit')}
+            </Link>
+          </p>
+          <p className="text-caption">
+            {t(business ? 'auth.portal.orderingFood' : 'auth.portal.areYouBusiness')}{' '}
+            <Link href={href(business ? '/register' : '/merchant/register')} className="font-semibold text-brand-800 hover:underline">
+              {t(business ? 'auth.portal.customerRegister' : 'auth.portal.businessRegister')}
+            </Link>
+          </p>
+        </div>
       }
     >
       <form method="post" onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">

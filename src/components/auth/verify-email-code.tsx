@@ -16,7 +16,16 @@ import { useCountdown } from './use-countdown';
 const RESEND_SECONDS = 60;
 
 /** "Check your email" + the 6-digit code from the verification email (AU02 §6, AU03). */
-export function VerifyEmailCode({ email, next }: { email: string; next?: string | null }) {
+export function VerifyEmailCode({
+  email,
+  next,
+  loginPath = '/login',
+}: {
+  email: string;
+  next?: string | null;
+  /** The sign-in page to continue on (`/merchant/login` for a new business account). */
+  loginPath?: string;
+}) {
   const t = useT();
   const href = useHref();
   const resendTimer = useCountdown();
@@ -58,7 +67,7 @@ export function VerifyEmailCode({ email, next }: { email: string; next?: string 
     }
   }
 
-  if (verified) return <EmailVerified next={next} />;
+  if (verified) return <EmailVerified next={next} loginPath={loginPath} />;
 
   return (
     <AuthCard
@@ -94,7 +103,7 @@ export function VerifyEmailCode({ email, next }: { email: string; next?: string 
         <Button type="button" variant="link" disabled={resendTimer.active} onClick={resend} className="self-center">
           {resendTimer.active ? t('auth.verify.resendIn', { time: formatCountdown(resendTimer.left) }) : t('auth.verify.resend')}
         </Button>
-        <Link href={href('/login')} className="self-center text-caption text-ink-600 hover:underline">
+        <Link href={href(loginPath)} className="self-center text-caption text-ink-600 hover:underline">
           {t('auth.reset.back')}
         </Link>
       </form>
@@ -102,13 +111,13 @@ export function VerifyEmailCode({ email, next }: { email: string; next?: string 
   );
 }
 
-export function EmailVerified({ next }: { next?: string | null }) {
+export function EmailVerified({ next, loginPath = '/login' }: { next?: string | null; loginPath?: string }) {
   const t = useT();
   const href = useHref();
   return (
     <AuthCard icon={<MailCheck />} title={t('auth.verify.verifiedTitle')} subtitle={t('auth.verify.verifiedBody')}>
       <Button asChild size="lg" block>
-        <Link href={href(`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`)}>{t('auth.login.submit')}</Link>
+        <Link href={href(`${loginPath}${next ? `?next=${encodeURIComponent(next)}` : ''}`)}>{t('auth.login.submit')}</Link>
       </Button>
     </AuthCard>
   );

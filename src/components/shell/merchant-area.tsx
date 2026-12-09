@@ -104,7 +104,7 @@ function StaffArea({ rid, children }: { rid: string; children: ReactNode }) {
     <MerchantContext.Provider value={context}>
       <AreaFrame
         state={state}
-        loginPath="/login"
+        loginPath="/merchant/login"
         shell={(page) => {
           const roles = me.data!.isOwner ? [...restaurant!.roles, 'owner' as const] : restaurant!.roles;
           const role = primaryRole(roles);
