@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { MapPin } from 'lucide-react';
+import Link from 'next/link';
+import { Map, MapPin } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSession } from '@/lib/auth/session';
 import { locationActions, useLocationState } from '@/lib/customer/location';
 import type { ListFilters } from '@/lib/customer/restaurants';
-import { useT } from '@/i18n/client';
+import { useHref, useT } from '@/i18n/client';
 import { AddressSearch } from './address-search';
 import { BannerCarousel } from './banner-carousel';
 import { RestaurantBrowser } from './restaurant-browser';
@@ -15,6 +16,7 @@ import { RestaurantRail } from './restaurant-rail';
 /** C01 — hero with the address search until an address is chosen, then nearby restaurants. */
 export function HomeView() {
   const t = useT();
+  const href = useHref();
   const location = useLocationState();
   const session = useSession();
   const [filters, setFilters] = useState<ListFilters>({});
@@ -50,6 +52,21 @@ export function HomeView() {
           </div>
         </section>
       )}
+      {location?.address?.lat && location.mode === 'pickup' ? (
+        <Link
+          href={href('/pickup')}
+          className="group flex items-center gap-4 rounded-xl border border-border-subtle bg-surface p-4 shadow-e1 transition-shadow hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        >
+          <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-800">
+            <Map className="size-6" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-body-lg font-semibold text-ink-900">{t('customer.pickup.promoTitle')}</span>
+            <span className="block text-caption text-ink-600">{t('customer.pickup.promoBody')}</span>
+          </span>
+          <span className="text-caption font-semibold text-brand-800 group-hover:underline">{t('customer.pickup.openMap')}</span>
+        </Link>
+      ) : null}
       {location?.address ? <BannerCarousel city={location.address.city} /> : null}
       {/* Rails only while no filter is chosen: with one, the list below answers the question. */}
       {location?.address && !filters.cuisine && !filters.openNow && !filters.freeDelivery && !filters.minRating ? (

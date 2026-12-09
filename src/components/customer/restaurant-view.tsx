@@ -511,7 +511,12 @@ function QuickAdd({ item, onOpen, className }: { item: MenuItem; onOpen: () => v
       label={t('customer.restaurant.quickAdd', { name })}
       loading={add.isPending}
       onClick={onClick}
-      className={cn('rounded-full border border-border-subtle bg-surface shadow-e2 hover:bg-surface-sunken', className)}
+      className={cn(
+        'rounded-full border border-border-subtle bg-surface shadow-e2 transition-opacity hover:bg-surface-sunken',
+        // Shown while the dish is hovered or focused; always on touch screens, which have no hover.
+        'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 aria-busy:opacity-100 [@media(hover:none)]:opacity-100',
+        className,
+      )}
     >
       <Plus aria-hidden />
     </IconButton>
@@ -523,7 +528,7 @@ function FeaturedCard({ item, onOpen }: { item: MenuItem; onOpen: () => void }) 
   const locale = useLocale();
   const price = displayPrice(item);
   return (
-    <div className="relative h-full">
+    <div className="group relative h-full">
       <button
         type="button"
         onClick={onOpen}
@@ -553,7 +558,7 @@ function MenuItemRow({ item, onOpen }: { item: MenuItem; onOpen: () => void }) {
   const description = descriptionOf(locale, item);
   const notInMode = mode === 'delivery' ? !item.deliveryAllowed : !item.pickupAllowed;
   return (
-    <div className="relative h-full">
+    <div className="group relative h-full">
       <button
         type="button"
         onClick={onOpen}

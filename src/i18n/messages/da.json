@@ -1837,6 +1837,13 @@
       "pin": "{name}, {km} km væk",
       "zoomIn": "Zoom ind",
       "zoomOut": "Zoom ud"
+    },
+    "pickup": {
+      "title": "Afhentning i nærheden",
+      "needAddressBody": "Vælg en adresse, så viser vi restauranterne i nærheden på kortet.",
+      "promoTitle": "Hent selv – ingen leveringsgebyr",
+      "promoBody": "Se restauranterne i nærheden på kortet.",
+      "openMap": "Se stort kort"
     }
   },
   "merchant": {

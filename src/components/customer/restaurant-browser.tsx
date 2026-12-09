@@ -123,6 +123,11 @@ export function RestaurantBrowser({
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {location.mode === 'pickup' ? (
+            <Link href={href('/pickup')} className="text-caption font-semibold text-brand-800 underline-offset-4 hover:underline">
+              {t('customer.pickup.openMap')}
+            </Link>
+          ) : null}
+          {location.mode === 'pickup' ? (
             <div role="group" aria-label={t('customer.map.view')} className="inline-flex rounded-full bg-surface-sunken p-1">
               {(['list', 'map'] as const).map((v) => (
                 <button

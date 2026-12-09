@@ -20,7 +20,14 @@ export function swSupported() {
 /** Registers `/sw.js` once per page load. */
 export function useServiceWorker() {
   useEffect(() => {
-    if (!SW_ENABLED || !swSupported()) return;
+    if (!swSupported()) return;
+    if (!SW_ENABLED) {
+      // A worker left behind by a production build on this origin (e.g. `next start` on the same port)
+      // would keep serving its cached CSS and JS to `next dev`: remove it and its caches.
+      void navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => void r.unregister()));
+      if ('caches' in window) void caches.keys().then((keys) => keys.filter((k) => k.startsWith('rdk-')).forEach((k) => void caches.delete(k)));
+      return;
+    }
     navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
       // No worker (private mode, blocked): the app works without it.
     });

@@ -50,14 +50,14 @@ function unproject(x: number, y: number, z: number): LatLng {
 }
 
 /** The largest zoom (≤ 16) that shows every point with some margin. */
-function fit(points: LatLng[], w: number, h: number): View {
+function fit(points: LatLng[], w: number, h: number, margin = { x: 96, y: 112 }): View {
   if (!points.length) return { ...COPENHAGEN, z: 12 };
   for (let z = 16; z > MIN_ZOOM; z--) {
     const px = points.map((p) => project(p, z));
     const xs = px.map((p) => p.x);
     const ys = px.map((p) => p.y);
     const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    if (maxX - minX <= w - 96 && maxY - minY <= h - 112) return { ...unproject((minX + maxX) / 2, (minY + maxY) / 2, z), z };
+    if (maxX - minX <= w - margin.x && maxY - minY <= h - margin.y) return { ...unproject((minX + maxX) / 2, (minY + maxY) / 2, z), z };
   }
   return { ...points[0]!, z: MIN_ZOOM };
 }
@@ -117,12 +117,13 @@ export function TileMap({
   }, []);
 
   const fitted = useMemo(
-    () => (size.w ? fit([...markers, ...(here ? [here] : [])], size.w, size.h) : null),
+    () => (size.w ? fit([...markers, ...(here ? [here] : [])], size.w, size.h, size.w < 520 ? { x: 32, y: 40 } : undefined) : null),
     // fitKey stands for markers + here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [fitKey, size.w, size.h],
   );
   const view = userView ?? fitted;
+  const compact = size.w > 0 && size.w < 520;
 
   const zoomBy = (delta: number) => {
     if (!view) return;
@@ -249,20 +250,39 @@ export function TileMap({
         ) : null}
         {view && size.w
           ? (() => {
-              const pins = declutter(markers.map((m) => ({ m, ...at(m) })));
+              const raw = markers.map((m) => ({ m, ...at(m) }));
+              // Compact (narrow maps): dots, with the name only on the selected pin; nothing to stack.
+              const pins = compact ? raw.map((p) => ({ ...p, lift: 0 })) : declutter(raw);
               return (
                 <>
                   {/* Stems first, so a stacked pin's stem runs behind the labels below it. */}
-                  {pins.map(({ m, left, top, lift }) => (
-                    <span
-                      key={`stem-${m.id}`}
-                      aria-hidden
-                      className={cn('pointer-events-none absolute w-0.5 -translate-x-1/2', m.id === selectedId ? 'z-[15] bg-ink-900' : 'bg-ink-500')}
-                      style={{ left, top: top - 8 - lift, height: 8 + lift }}
-                    />
-                  ))}
+                  {pins.map(({ m, left, top, lift }) =>
+                    compact && m.id !== selectedId ? null : (
+                      <span
+                        key={`stem-${m.id}`}
+                        aria-hidden
+                        className={cn('pointer-events-none absolute w-0.5 -translate-x-1/2', m.id === selectedId ? 'z-[15] bg-ink-900' : 'bg-ink-500')}
+                        style={{ left, top: top - 8 - lift, height: 8 + lift }}
+                      />
+                    ),
+                  )}
                   {pins.map(({ m, left, top, lift }) => {
                     const selected = m.id === selectedId;
+                    if (compact && !selected) {
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          aria-label={m.title}
+                          aria-pressed={false}
+                          onClick={() => onSelect?.(m.id)}
+                          className="absolute z-10 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-brand-600"
+                          style={{ left, top }}
+                        >
+                          <span aria-hidden className={cn('size-3.5 rounded-full border-2 border-white shadow-e2', m.dimmed ? 'bg-ink-500' : 'bg-brand-700')} />
+                        </button>
+                      );
+                    }
                     return (
                       <button
                         key={m.id}

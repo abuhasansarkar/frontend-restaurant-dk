@@ -22,6 +22,7 @@ export const TOP_LEVEL_SEGMENTS = [
   'merchant',
   'offline',
   'orders',
+  'pickup',
   'privacy',
   'r',
   'register',

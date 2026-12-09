@@ -131,6 +131,27 @@ test.describe('pickup map (C02)', () => {
   });
 });
 
+test.describe('pickup nearby page', () => {
+  test('switches to pickup and shows cards next to the map', async ({ page }) => {
+    await setDemoAddress(page);
+    await page.goto('/pickup');
+    await expect(page.getByRole('heading', { level: 1, name: 'Afhentning i nærheden' })).toBeVisible();
+    await expect(
+      page
+        .getByRole('radio', { name: 'Afhentning' })
+        .or(page.getByRole('button', { name: 'Afhentning', pressed: true }))
+        .first(),
+    ).toBeVisible();
+    const map = page.getByRole('region', { name: 'Kort over restauranter til afhentning' }).last();
+    await expect(map).toBeVisible();
+    const pin = map.getByRole('button', { name: /^Demo Sushi, .* km væk$/ });
+    await pin.click();
+    await expect(pin).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('link', { name: /Demo Sushi/ }).first()).toBeVisible();
+    await expectAccessible(page);
+  });
+});
+
 test.describe('SEO and install metadata', () => {
   test('sitemap lists cities and restaurants with alternates', async ({ request }) => {
     const xml = await (await request.get('/sitemap.xml')).text();

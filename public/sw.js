@@ -3,14 +3,15 @@
  * Hand-written on purpose (no build step): keep it small and plain ES2020.
  *
  * Caching:
- * - `/_next/static/*` and `/icons/*`: cache first. Next fingerprints static files, so they never change.
+ * - `/_next/static/*` files with a content hash in the name, and `/icons/*`: cache first (they never
+ *   change). Anything else under `/_next/` (dev chunks keep their names) goes to the network.
  * - Page navigations: network first. Driver pages (`/delivery`, `/en/delivery`) are kept after each
  *   visit so the app shell opens offline; any other page falls back to the offline page.
  * - API calls (another origin) and everything else are not touched.
  *
  * Bump VERSION to drop old caches.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC_CACHE = `rdk-static-${VERSION}`;
 const PAGE_CACHE = `rdk-pages-${VERSION}`;
 const OFFLINE_PAGES = ['/offline', '/en/offline'];
@@ -41,7 +42,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/')) {
+  // Production file names carry a content hash (`chunks/0f3a…9c.css`, `media/logo.4b2e…1d.png`);
+  // dev chunks (`…_._.css`) keep their names between edits, so they always go to the network.
+  const name = url.pathname.split('/').pop() || '';
+  const fingerprinted = !name.includes('._.') && (/^[0-9a-f]{12,}\.(?:js|css)$/i.test(name) || /[.-][0-9a-f]{8,}\.[a-z0-9]+$/i.test(name));
+  if ((url.pathname.startsWith('/_next/static/') && fingerprinted) || url.pathname.startsWith('/icons/')) {
     event.respondWith(
       caches.open(STATIC_CACHE).then(async (cache) => {
         const hit = await cache.match(request);

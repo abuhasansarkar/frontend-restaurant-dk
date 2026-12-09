@@ -1837,6 +1837,13 @@
       "pin": "{name}, {km} km away",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out"
+    },
+    "pickup": {
+      "title": "Pickup nearby",
+      "needAddressBody": "Choose an address and we'll show nearby restaurants on the map.",
+      "promoTitle": "Pick it up yourself – no delivery fee",
+      "promoBody": "See nearby restaurants on the map.",
+      "openMap": "Open large map"
     }
   },
   "merchant": {
