@@ -119,7 +119,8 @@ test('a part refund is recorded with a reason and listed (P07), and the tickets 
   type Detail = { totalOre: number; payment: { amountRefundedOre: number }; refunds: { reason: string }[] };
   const detail = await api<Detail>('GET', `${R}/orders/${paid!.id}`);
   expect(detail.payment.amountRefundedOre).toBe(before + 1000);
-  expect(detail.refunds.at(-1)?.reason).toBe('Kvalitet: E2E kold pizza (Terminal)');
+  // The method is stored on its own since P07's method field; the reason stays as written.
+  expect(detail.refunds.at(-1)?.reason).toBe('Kvalitet: E2E kold pizza');
 
   await page.goto(`/merchant/${RID}/payments/refunds`);
   await expect(page.getByText(paid!.orderNumber).first()).toBeVisible({ timeout: 25_000 });
@@ -127,7 +128,7 @@ test('a part refund is recorded with a reason and listed (P07), and the tickets 
     .getByRole('button', { name: `Detaljer for ${paid!.orderNumber}` })
     .first()
     .click();
-  await expect(topDialog(page).getByText('Kvalitet: E2E kold pizza (Terminal)').first()).toBeVisible();
+  await expect(topDialog(page).getByText('Kvalitet: E2E kold pizza').first()).toBeVisible();
 
   // Kitchen ticket: items and allergens, never the customer's phone.
   await page.goto(`/merchant/${RID}/orders/${paid!.id}/print?type=kitchen`);

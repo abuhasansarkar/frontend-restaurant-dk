@@ -2886,7 +2886,8 @@
       "terminalIdHint": "Shown in the provider's portal or on the terminal's receipt.",
       "terminalIdRequired": "Enter the terminal ID.",
       "apiKey": "API key",
-      "apiKeyHint": "Only if the provider requires it. Stored encrypted and never shown again."
+      "apiKeyHint": "Only if the provider requires it. Stored encrypted and never shown again.",
+      "reconnectFor": "Change connection for terminal {serial}"
     },
     "coupons": {
       "title": "Coupons",

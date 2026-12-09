@@ -54,11 +54,13 @@ export interface StatCardProps {
 export function StatCard({ label, value, icon, delta, comparison, className }: StatCardProps) {
   const Trend = delta?.direction === 'down' ? TrendingDown : TrendingUp;
   return (
-    <Card className={cn('flex items-start gap-4 p-5', className)}>
-      {icon ? <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-800 [&_svg]:size-6">{icon}</span> : null}
+    <Card className={cn('flex flex-col items-start gap-3 p-4 sm:flex-row sm:gap-4 sm:p-5', className)}>
+      {icon ? (
+        <span className="flex size-10 shrink-0 sm:size-12 items-center justify-center rounded-full bg-brand-100 text-brand-800 [&_svg]:size-6">{icon}</span>
+      ) : null}
       <div className="min-w-0">
         <p className="text-caption text-ink-600">{label}</p>
-        <p className="tnum mt-1 text-h2 font-bold text-ink-900">{value}</p>
+        <p className="tnum mt-1 text-h3 font-bold whitespace-nowrap text-ink-900 sm:text-h2">{value}</p>
         {delta ? (
           <p className="mt-1 flex flex-wrap items-center gap-1 text-caption">
             <span className={cn('inline-flex items-center gap-0.5 font-semibold', delta.positive ? 'text-success-ink' : 'text-danger-ink')}>

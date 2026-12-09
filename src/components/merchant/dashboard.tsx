@@ -344,12 +344,13 @@ export function RevenueBars({ series, showTable = false }: { series: Summary['se
         {series.map((b, i) => (
           <div
             key={b.bucket}
-            className="relative flex h-full flex-1 items-end"
+            className="relative flex h-full flex-1 items-end justify-center"
             onMouseEnter={() => setHover(i)}
             onMouseLeave={() => setHover((h) => (h === i ? null : h))}
           >
             <div
-              className={cn('w-full rounded-t bg-brand-600 transition-opacity', hover !== null && hover !== i && 'opacity-60')}
+              // A bar stays bar-shaped with few days (one day would otherwise fill the whole chart).
+              className={cn('w-full max-w-14 rounded-t bg-brand-600 transition-opacity', hover !== null && hover !== i && 'opacity-60')}
               style={{ height: b.grossOre ? `${Math.max((b.grossOre / max) * 100, 2)}%` : 0 }}
             />
             {hover === i ? (

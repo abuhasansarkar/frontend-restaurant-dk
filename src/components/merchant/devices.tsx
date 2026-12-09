@@ -410,7 +410,12 @@ function Terminals() {
               {d.connected ? <span className="tnum text-caption text-ink-700">{t('merchant.devices.connectedAs', { id: d.terminalId ?? '' })}</span> : null}
               <StatusChip domain="posDevice" value={d.status} size="sm" />
               {d.status === 'verified' ? (
-                <Button size="sm" variant="outline" onClick={() => setConnecting(d)} aria-label={t('merchant.devices.connectFor', { serial: d.serialNo })}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setConnecting(d)}
+                  aria-label={t(d.connected ? 'merchant.devices.reconnectFor' : 'merchant.devices.connectFor', { serial: d.serialNo })}
+                >
                   <Plug aria-hidden />
                   {d.connected ? t('merchant.devices.reconnect') : t('merchant.devices.connect')}
                 </Button>

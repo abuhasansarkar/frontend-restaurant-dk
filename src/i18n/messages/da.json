@@ -2886,7 +2886,8 @@
       "terminalIdHint": "Står i udbyderens portal eller på terminalens kvittering.",
       "terminalIdRequired": "Skriv terminal-id'et.",
       "apiKey": "API-nøgle",
-      "apiKeyHint": "Kun hvis udbyderen kræver det. Gemmes krypteret og vises aldrig igen."
+      "apiKeyHint": "Kun hvis udbyderen kræver det. Gemmes krypteret og vises aldrig igen.",
+      "reconnectFor": "Skift forbindelse for terminal {serial}"
     },
     "coupons": {
       "title": "Rabatkoder",
