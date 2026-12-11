@@ -1123,7 +1123,7 @@
       "haveAccount": "Har du en konto?"
     },
     "google": {
-      "or": "eller",
+      "orEmail": "eller med e-mail",
       "continue": "Fortsæt med Google",
       "signingIn": "Logger dig ind…",
       "failedTitle": "Vi kunne ikke logge dig ind",

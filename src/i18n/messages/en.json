@@ -1123,7 +1123,7 @@
       "haveAccount": "Already have an account?"
     },
     "google": {
-      "or": "or",
+      "orEmail": "or with email",
       "continue": "Continue with Google",
       "signingIn": "Signing you in…",
       "failedTitle": "We couldn't sign you in",

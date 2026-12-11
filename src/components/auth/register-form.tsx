@@ -96,6 +96,7 @@ export function RegisterForm({ variant = 'customer' }: { variant?: 'customer' | 
         </div>
       }
     >
+      {!business ? <GoogleSignIn next={next} /> : null}
       <form method="post" onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         <FormError message={countdown.active ? t('auth.errors.rateLimited', { time: formatCountdown(countdown.left) }) : formError} />
         <div className="grid gap-5 sm:grid-cols-2">
@@ -134,11 +135,6 @@ export function RegisterForm({ variant = 'customer' }: { variant?: 'customer' | 
           {t('auth.register.submit')}
         </Button>
       </form>
-      {!business ? (
-        <div className="mt-5">
-          <GoogleSignIn next={next} />
-        </div>
-      ) : null}
     </AuthCard>
   );
 }

@@ -41,11 +41,24 @@ const ERRORS: Record<string, MessageKey> = {
   blocked: 'auth.google.errors.blocked',
 };
 
-/** The message for a Google sign-in that came back with `?error=`, if any. */
-export function useGoogleError(): string | null {
-  const t = useT();
-  const key = ERRORS[useSearchParams().get('error') ?? ''];
-  return key ? t(key) : null;
+/**
+ * The `?error=` a Google sign-in came back with, read once. It is then taken out of the address,
+ * so reloading or sharing the page does not show an old error again.
+ */
+function useGoogleError(): string | null {
+  const params = useSearchParams();
+  const [code] = useState(() => {
+    const value = params.get('error');
+    return value && value in ERRORS ? value : null;
+  });
+  useEffect(() => {
+    if (!code) return;
+    const query = new URLSearchParams(window.location.search);
+    query.delete('error');
+    const rest = query.toString();
+    window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}`);
+  }, [code]);
+  return code;
 }
 
 /** Google's "G" mark, in its four colours (Google brand guidelines: unchanged, on white). */
@@ -70,13 +83,16 @@ function GoogleMark() {
 }
 
 /**
- * "Continue with Google" under the email form, with an "or" divider. Renders nothing until the
- * API says Google is on, so it never offers a button that cannot work.
+ * "Continue with Google" at the top of the customer sign-in and sign-up cards, then "or with
+ * email". Its space is kept while the API is asked whether Google is on, so the form does not
+ * jump; when Google is off nothing is shown. A Google error from `?error=` shows above it.
  */
 export function GoogleSignIn({ next }: { next?: string | null }) {
   const t = useT();
+  const href = useHref();
   const locale = useLocale();
   const providers = useSignInProviders();
+  const error = useGoogleError();
   const [leaving, setLeaving] = useState(false);
   // Back from Google with the browser's back button (page restored from the bfcache): ready again.
   useEffect(() => {
@@ -84,26 +100,47 @@ export function GoogleSignIn({ next }: { next?: string | null }) {
     window.addEventListener('pageshow', reset);
     return () => window.removeEventListener('pageshow', reset);
   }, []);
-  if (!providers.data?.google) return null;
+
+  const alert = error ? (
+    <div className="flex flex-col gap-2">
+      <FormError message={t(ERRORS[error]!)} />
+      {error === 'google_business' ? (
+        <Link href={href('/merchant/login')} className="text-caption font-semibold text-brand-800 hover:underline">
+          {t('auth.portal.businessLogin')}
+        </Link>
+      ) : null}
+    </div>
+  ) : null;
+
+  // Button (3 rem) + gap (1.25 rem) + divider (1 rem), so nothing moves when it appears.
+  if (providers.isPending)
+    return (
+      <div className="mb-5 flex flex-col gap-5">
+        {alert}
+        <div aria-hidden className="h-[5.25rem]" />
+      </div>
+    );
+  if (!providers.data?.google) return alert ? <div className="mb-5">{alert}</div> : null;
 
   const params = new URLSearchParams({ locale });
   const safe = safeNext(next);
   if (safe) params.set('next', safe);
 
   return (
-    <div className="flex animate-rise-in flex-col gap-5">
-      <div className="flex items-center gap-3 text-caption text-ink-500" role="separator">
-        <span className="h-px flex-1 bg-border-subtle" />
-        {t('auth.google.or')}
-        <span className="h-px flex-1 bg-border-subtle" />
-      </div>
-      <Button asChild variant="outline" size="lg" block>
+    <div className="mb-5 flex flex-col gap-5">
+      {alert}
+      <Button asChild variant="outline" size="lg" block className="animate-fade-in">
         {/* A full navigation, not a fetch: the API answers with a redirect to Google. */}
         <a href={`${API_URL}/api/v1/auth/google/start?${params}`} onClick={() => setLeaving(true)} aria-busy={leaving || undefined} className="gap-3">
           {leaving ? <Spinner className="size-5" /> : <GoogleMark />}
           {t('auth.google.continue')}
         </a>
       </Button>
+      <div className="flex animate-fade-in items-center gap-3 text-caption text-ink-500" role="separator">
+        <span className="h-px flex-1 bg-border-subtle" />
+        {t('auth.google.orEmail')}
+        <span className="h-px flex-1 bg-border-subtle" />
+      </div>
     </div>
   );
 }
@@ -135,7 +172,7 @@ export function GoogleSignInComplete() {
       <AuthCard title={t('auth.google.failedTitle')}>
         <div className="flex flex-col gap-5">
           <FormError message={t('auth.google.errors.failed')} />
-          <Button size="lg" block onClick={() => router.replace(href('/login'))}>
+          <Button size="lg" block onClick={() => router.replace(href(`/login${safeNext(next) ? `?next=${encodeURIComponent(safeNext(next)!)}` : ''}`))}>
             {t('auth.google.backToLogin')}
           </Button>
           <Link href={href('/')} className="text-center text-caption font-semibold text-brand-800 hover:underline">
