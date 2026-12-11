@@ -60,8 +60,16 @@ test.describe('restaurant page (C04)', () => {
     await dialog.getByText('Hvidløg').click();
     await dialog.getByRole('button', { name: /^Læg i kurv/ }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.locator('header a[href$="/cart"]')).toHaveAttribute('aria-label', /Kurv: \d+ var/);
-    await page.goto('/cart');
+    // The header cart opens the cart sheet; from there the full cart page.
+    await page
+      .getByRole('banner')
+      .getByRole('button', { name: /^Kurv: \d+ var/ })
+      .click();
+    const sheet = page.getByRole('dialog', { name: /^Kurv/ });
+    await expect(sheet.getByText('Margherita').first()).toBeVisible();
+    await sheet.getByRole('link', { name: 'Se hele kurven' }).click();
+    await expect(page).toHaveURL(/\/cart$/);
+    await expect(sheet).toBeHidden();
     await expect(page.getByText('Margherita').first()).toBeVisible();
     await expect(page.getByText('I alt')).toBeVisible();
   });
@@ -75,7 +83,7 @@ test.describe('restaurant page (C04)', () => {
     await page.getByRole('button', { name: 'Læg Danskvand 0,5 l i kurven' }).click();
     await expect(page.getByText('Danskvand 0,5 l er lagt i kurven')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page.locator('header a[href$="/cart"]')).toHaveAttribute('aria-label', /Kurv: \d+ var/);
+    await expect(page.getByRole('banner').getByRole('button', { name: /^Kurv: \d+ var/ })).toBeVisible();
     // A dish with a required choice opens instead.
     await page.getByRole('button', { name: 'Læg Margherita i kurven' }).first().click();
     await expect(page.getByRole('dialog', { name: 'Margherita' })).toBeVisible();

@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { Search, ShoppingBag, User } from 'lucide-react';
+import { Search, User } from 'lucide-react';
 import { AddressPill, ModeToggle } from '@/components/customer/address-pill';
-import { cartItemCount, useCart } from '@/lib/customer/cart';
+import { CartDrawerButton } from '@/components/customer/cart-drawer';
 import { cn } from '@/lib/cn';
 import { useHref, useT } from '@/i18n/client';
 import { LanguageSwitch } from './language-switch';
@@ -12,12 +12,10 @@ import { SkipLink } from './app-shell';
 const iconLink =
   'inline-flex size-11 items-center justify-center rounded-md text-ink-800 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-brand-600';
 
-/** Customer header (02 §3.4): logo, address pill, mode toggle, search, language, account, cart count. */
+/** Customer header (02 §3.4): logo, address pill, mode toggle, search, language, account, cart (opens the cart sheet). */
 export function CustomerHeader() {
   const t = useT();
   const href = useHref();
-  const cart = useCart();
-  const count = cartItemCount(cart.data);
   return (
     <>
       <SkipLink />
@@ -39,21 +37,7 @@ export function CustomerHeader() {
           <Link href={href('/account/profile')} className={cn(iconLink, 'hidden md:inline-flex')} aria-label={t('nav.account')}>
             <User aria-hidden className="size-5" />
           </Link>
-          <Link
-            href={href('/cart')}
-            className={cn(iconLink, 'relative')}
-            aria-label={count ? `${t('nav.cart')}: ${t('customer.cart.itemCount', { count })}` : t('nav.cart')}
-          >
-            <ShoppingBag aria-hidden className="size-5" />
-            {count ? (
-              <span
-                aria-hidden
-                className="absolute right-1 top-1 flex min-w-5 items-center justify-center rounded-full bg-brand-700 px-1 text-[0.6875rem] font-bold leading-5 text-white"
-              >
-                {count > 99 ? '99+' : count}
-              </span>
-            ) : null}
-          </Link>
+          <CartDrawerButton className={iconLink} />
         </div>
         <div className="flex items-center gap-2 px-4 pb-2 sm:hidden">
           <AddressPill className="min-w-0 flex-1" />

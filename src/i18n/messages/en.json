@@ -1463,6 +1463,8 @@
       "total": "Total",
       "checkout": "Go to checkout",
       "view": "View cart",
+      "viewFull": "See full cart",
+      "continueShopping": "Continue shopping",
       "remove": "Remove",
       "removeRestaurant": "Remove everything from {name}",
       "minOrderMissing": "{amount} more to reach the minimum order",

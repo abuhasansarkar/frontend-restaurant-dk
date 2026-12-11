@@ -29,7 +29,7 @@ interface View extends LatLng {
 
 export interface MapMarker extends LatLng {
   id: string;
-  /** Short text on the pin. */
+  /** Name shown next to the dot on hover, focus and selection. */
   label: string;
   /** Accessible name of the pin button. */
   title: string;
@@ -62,17 +62,29 @@ function fit(points: LatLng[], w: number, h: number, margin = { x: 96, y: 112 })
   return { ...points[0]!, z: MIN_ZOOM };
 }
 
+/** Dot buttons are 24 px squares whose boxes never overlap (WCAG 2.5.8 target size); 2 px to spare. */
+const DOT_GAP = 26;
+
 /**
- * Pins that would cover each other (same address, or close at this zoom) stack upwards; the stem
- * grows by the same amount, so every pin still points at its own spot.
+ * Dots that would sit on top of each other (same address, or very close at this zoom) are fanned
+ * out in rings around their spot, so each one can still be hovered and clicked.
  */
-function declutter<T extends { left: number; top: number }>(pins: T[]): (T & { lift: number })[] {
+function spread<T extends { left: number; top: number }>(dots: T[]): T[] {
   const placed: { left: number; top: number }[] = [];
-  return pins.map((p) => {
-    let lift = 0;
-    while (lift < 30 * 8 && placed.some((q) => Math.abs(q.left - p.left) < 110 && Math.abs(q.top - (p.top - lift)) < 30)) lift += 30;
-    placed.push({ left: p.left, top: p.top - lift });
-    return { ...p, lift };
+  const free = (p: { left: number; top: number }) => !placed.some((q) => Math.max(Math.abs(q.left - p.left), Math.abs(q.top - p.top)) < DOT_GAP);
+  return dots.map((d) => {
+    let p = { left: d.left, top: d.top };
+    for (let ring = 1; ring <= 4 && !free(p); ring++) {
+      const r = ring * (DOT_GAP + 4);
+      const steps = 8 * ring;
+      for (let i = 0; i < steps; i++) {
+        const angle = -Math.PI / 2 + (i * 2 * Math.PI) / steps;
+        p = { left: d.left + r * Math.cos(angle), top: d.top + r * Math.sin(angle) };
+        if (free(p)) break;
+      }
+    }
+    placed.push(p);
+    return { ...d, ...p };
   });
 }
 
@@ -132,7 +144,6 @@ export function TileMap({
     [fitKey, size.w, size.h],
   );
   const view = userView ?? fitted;
-  const compact = size.w > 0 && size.w < 520;
 
   // "Search this area" appears after a zoom or a pan of more than ~a fifth of the map since the last fit or search.
   const base = searched ?? fitted;
@@ -268,61 +279,46 @@ export function TileMap({
           </span>
         ) : null}
         {view && size.w
-          ? (() => {
-              const raw = markers.map((m) => ({ m, ...at(m) }));
-              // Compact (narrow maps): dots, with the name only on the selected pin; nothing to stack.
-              const pins = compact ? raw.map((p) => ({ ...p, lift: 0 })) : declutter(raw);
+          ? spread(markers.map((m) => ({ m, ...at(m) }))).map(({ m, left, top }) => {
+              const selected = m.id === selectedId;
               return (
-                <>
-                  {/* Stems first, so a stacked pin's stem runs behind the labels below it. */}
-                  {pins.map(({ m, left, top, lift }) =>
-                    compact && m.id !== selectedId ? null : (
-                      <span
-                        key={`stem-${m.id}`}
-                        aria-hidden
-                        className={cn('pointer-events-none absolute w-0.5 -translate-x-1/2', m.id === selectedId ? 'z-[15] bg-ink-900' : 'bg-ink-500')}
-                        style={{ left, top: top - 8 - lift, height: 8 + lift }}
-                      />
-                    ),
+                <button
+                  key={m.id}
+                  type="button"
+                  aria-label={m.title}
+                  aria-pressed={selected}
+                  onClick={() => onSelect?.(m.id)}
+                  className={cn(
+                    'group absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full outline-none hover:z-30 focus-visible:z-30',
+                    selected ? 'z-20' : 'z-10',
                   )}
-                  {pins.map(({ m, left, top, lift }) => {
-                    const selected = m.id === selectedId;
-                    if (compact && !selected) {
-                      return (
-                        <button
-                          key={m.id}
-                          type="button"
-                          aria-label={m.title}
-                          aria-pressed={false}
-                          onClick={() => onSelect?.(m.id)}
-                          className="absolute z-10 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-brand-600"
-                          style={{ left, top }}
-                        >
-                          <span aria-hidden className={cn('size-3.5 rounded-full border-2 border-white shadow-e2', m.dimmed ? 'bg-ink-500' : 'bg-brand-700')} />
-                        </button>
-                      );
-                    }
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        aria-label={m.title}
-                        aria-pressed={selected}
-                        onClick={() => onSelect?.(m.id)}
-                        className={cn(
-                          'absolute max-w-40 -translate-x-1/2 -translate-y-full truncate rounded-full border px-2.5 py-1 text-caption font-semibold whitespace-nowrap shadow-e2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
-                          selected ? 'z-20 border-ink-900 bg-ink-900 text-white' : 'z-10 border-border-subtle bg-surface text-ink-900 hover:bg-brand-50',
-                          m.dimmed && !selected && 'text-ink-600',
-                        )}
-                        style={{ left, top: top - 7 - lift }}
-                      >
-                        {m.label}
-                      </button>
-                    );
-                  })}
-                </>
+                  style={{ left, top }}
+                >
+                  {/* The dot: bigger and darker when selected, grey when the restaurant is closed. */}
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'block rounded-full border-2 border-white shadow-e2 transition-[width,height,background-color,box-shadow] duration-150',
+                      'group-focus-visible:ring-2 group-focus-visible:ring-brand-600 group-focus-visible:ring-offset-1',
+                      selected ? 'size-5 bg-ink-900 ring-4 ring-ink-900/20' : cn('size-3.5 group-hover:size-4.5', m.dimmed ? 'bg-ink-500' : 'bg-brand-700'),
+                    )}
+                  />
+                  {/* The name: shown on hover/focus, and kept on the selected dot (so it works on touch too). */}
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'pointer-events-none absolute bottom-full left-1/2 mb-1 max-w-44 -translate-x-1/2 truncate rounded-md px-2 py-1 text-caption font-semibold whitespace-nowrap shadow-e2 transition-[opacity,transform] duration-150',
+                      selected ? 'bg-ink-900 text-white' : 'bg-surface text-ink-900 ring-1 ring-border-subtle',
+                      selected
+                        ? 'translate-y-0 opacity-100'
+                        : 'translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100',
+                    )}
+                  >
+                    {m.label}
+                  </span>
+                </button>
               );
-            })()
+            })
           : null}
       </div>
       {awayFromBase && view ? (

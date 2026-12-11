@@ -1463,6 +1463,8 @@
       "total": "I alt",
       "checkout": "Gå til kassen",
       "view": "Se kurv",
+      "viewFull": "Se hele kurven",
+      "continueShopping": "Fortsæt med at handle",
       "remove": "Fjern",
       "removeRestaurant": "Fjern alt fra {name}",
       "minOrderMissing": "Mangler {amount} for at nå minimumsordren",
