@@ -549,15 +549,20 @@ function FeaturedCard({ item, rank, onOpen }: { item: MenuItem; rank?: number; o
   const locale = useLocale();
   const price = displayPrice(item);
   return (
-    <div className="group relative h-full">
+    <div className="group relative h-full animate-rise-in transition-[translate] duration-300 ease-out-soft hover:-translate-y-0.5">
       <button
         type="button"
         onClick={onOpen}
         aria-haspopup="dialog"
-        className="flex h-full w-full flex-col overflow-hidden rounded-lg border border-border-subtle bg-surface text-left shadow-e1 transition-shadow hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        className="flex h-full w-full flex-col overflow-hidden rounded-lg border border-border-subtle bg-surface text-left shadow-e1 transition-shadow duration-300 hover:shadow-e3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
       >
         <span className="relative block aspect-[4/3] w-full shrink-0 overflow-hidden bg-surface-sunken">
-          <ApiImage image={item.image} size="card" alt="" className="absolute inset-0 size-full" />
+          <ApiImage
+            image={item.image}
+            size="card"
+            alt=""
+            className="absolute inset-0 size-full transition-transform duration-700 ease-out-soft group-hover:scale-105"
+          />
           {rank ? (
             <span className="absolute top-2 left-2 rounded-full bg-ink-900/85 px-2 py-0.5 text-caption font-bold text-white">
               {t('customer.restaurant.popularRank', { rank })}
@@ -584,13 +589,13 @@ function MenuItemRow({ item, onOpen }: { item: MenuItem; onOpen: () => void }) {
   const description = descriptionOf(locale, item);
   const notInMode = mode === 'delivery' ? !item.deliveryAllowed : !item.pickupAllowed;
   return (
-    <div className="group relative h-full">
+    <div className="group relative h-full animate-rise-in transition-[translate] duration-300 ease-out-soft hover:-translate-y-0.5">
       <button
         type="button"
         onClick={onOpen}
         aria-haspopup="dialog"
         className={cn(
-          'flex h-full w-full gap-3 rounded-lg border border-border-subtle bg-surface p-4 text-left shadow-e1 transition-shadow hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
+          'flex h-full w-full gap-3 rounded-lg border border-border-subtle bg-surface p-4 text-left shadow-e1 transition-shadow duration-300 hover:shadow-e3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
           !item.image && 'pr-16',
         )}
       >
@@ -610,7 +615,12 @@ function MenuItemRow({ item, onOpen }: { item: MenuItem; onOpen: () => void }) {
         </span>
         {item.image ? (
           <span className="relative size-24 shrink-0 overflow-hidden rounded-md bg-surface-sunken md:size-28">
-            <ApiImage image={item.image} size="thumb" alt="" className="absolute inset-0 size-full" />
+            <ApiImage
+              image={item.image}
+              size="thumb"
+              alt=""
+              className="absolute inset-0 size-full transition-transform duration-700 ease-out-soft group-hover:scale-105"
+            />
           </span>
         ) : null}
       </button>
@@ -634,7 +644,7 @@ function ComboRow({ combo, itemsById, onOpen }: { combo: PublicCombo; itemsById:
       type="button"
       onClick={onOpen}
       aria-haspopup="dialog"
-      className="flex h-full w-full gap-3 rounded-lg border border-border-subtle bg-surface p-4 text-left shadow-e1 transition-shadow hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+      className="flex h-full w-full gap-3 rounded-lg border border-border-subtle bg-surface p-4 text-left shadow-e1 transition-shadow duration-300 hover:shadow-e3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex flex-wrap items-center gap-2">

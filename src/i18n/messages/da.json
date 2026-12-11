@@ -1122,6 +1122,23 @@
       "privacy": "privatlivspolitikken",
       "haveAccount": "Har du en konto?"
     },
+    "google": {
+      "or": "eller",
+      "continue": "Fortsæt med Google",
+      "signingIn": "Logger dig ind…",
+      "failedTitle": "Vi kunne ikke logge dig ind",
+      "backToLogin": "Tilbage til log ind",
+      "home": "Gå til forsiden",
+      "errors": {
+        "unavailable": "Log ind med Google er ikke tilgængeligt lige nu. Brug din e-mail og adgangskode.",
+        "cancelled": "Du afbrød log ind med Google.",
+        "failed": "Log ind med Google lykkedes ikke. Prøv igen.",
+        "unverified": "Google har ikke bekræftet denne e-mailadresse. Bekræft den hos Google, eller log ind med din e-mail.",
+        "business": "Virksomheds- og medarbejderkonti logger ind med e-mail og adgangskode. Brug log ind for virksomheder.",
+        "mismatch": "Kontoen er forbundet til en anden Google-konto. Log ind med den, eller med din e-mail og adgangskode.",
+        "blocked": "Kontoen er blokeret. Kontakt kundeservice."
+      }
+    },
     "strength": {
       "label": "Styrke",
       "weak": "Svag",

@@ -13,6 +13,7 @@ import { authErrorView, formatCountdown } from '@/lib/auth/errors';
 import { safeNext } from '@/lib/auth/session';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { AuthCard } from './auth-card';
+import { GoogleSignIn } from './google-sign-in';
 import { PortalBadge } from './auth-split';
 import { FormError } from './form-error';
 import { PasswordInput } from './password-input';
@@ -133,6 +134,11 @@ export function RegisterForm({ variant = 'customer' }: { variant?: 'customer' | 
           {t('auth.register.submit')}
         </Button>
       </form>
+      {!business ? (
+        <div className="mt-5">
+          <GoogleSignIn next={next} />
+        </div>
+      ) : null}
     </AuthCard>
   );
 }

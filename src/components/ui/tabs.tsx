@@ -31,5 +31,5 @@ export function TabsTrigger({ className, noPanel, ...props }: ComponentPropsWith
 }
 
 export function TabsContent({ className, ...props }: ComponentPropsWithoutRef<typeof TabsPrimitive.Content>) {
-  return <TabsPrimitive.Content className={cn('pt-5 focus-visible:outline-none', className)} {...props} />;
+  return <TabsPrimitive.Content className={cn('pt-5 focus-visible:outline-none data-[state=active]:animate-rise-in', className)} {...props} />;
 }

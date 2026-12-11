@@ -279,7 +279,7 @@ export function TileMap({
           </span>
         ) : null}
         {view && size.w
-          ? spread(markers.map((m) => ({ m, ...at(m) }))).map(({ m, left, top }) => {
+          ? spread(markers.map((m) => ({ m, ...at(m) }))).map(({ m, left, top }, index) => {
               const selected = m.id === selectedId;
               return (
                 <button
@@ -297,8 +297,9 @@ export function TileMap({
                   {/* The dot: bigger and darker when selected, grey when the restaurant is closed. */}
                   <span
                     aria-hidden
+                    style={{ animationDelay: `${Math.min(index, 20) * 30}ms` }}
                     className={cn(
-                      'block rounded-full border-2 border-white shadow-e2 transition-[width,height,background-color,box-shadow] duration-150',
+                      'block animate-dot-in rounded-full border-2 border-white shadow-e2 transition-[width,height,background-color,box-shadow] duration-200 ease-out-soft',
                       'group-focus-visible:ring-2 group-focus-visible:ring-brand-600 group-focus-visible:ring-offset-1',
                       selected ? 'size-5 bg-ink-900 ring-4 ring-ink-900/20' : cn('size-3.5 group-hover:size-4.5', m.dimmed ? 'bg-ink-500' : 'bg-brand-700'),
                     )}
@@ -307,11 +308,11 @@ export function TileMap({
                   <span
                     aria-hidden
                     className={cn(
-                      'pointer-events-none absolute bottom-full left-1/2 mb-1 max-w-44 -translate-x-1/2 truncate rounded-md px-2 py-1 text-caption font-semibold whitespace-nowrap shadow-e2 transition-[opacity,transform] duration-150',
+                      'pointer-events-none absolute bottom-full left-1/2 mb-1 max-w-44 -translate-x-1/2 truncate rounded-md px-2 py-1 text-caption font-semibold whitespace-nowrap shadow-e2 transition-[opacity,translate,scale] duration-200 ease-out-soft',
                       selected ? 'bg-ink-900 text-white' : 'bg-surface text-ink-900 ring-1 ring-border-subtle',
                       selected
-                        ? 'translate-y-0 opacity-100'
-                        : 'translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100',
+                        ? 'translate-y-0 scale-100 opacity-100'
+                        : 'translate-y-1 scale-95 opacity-0 group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100',
                     )}
                   >
                     {m.label}

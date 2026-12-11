@@ -69,7 +69,7 @@ function PickupRow({ restaurant: r, km, selected, onFocus }: { restaurant: Resta
       onMouseEnter={onFocus}
       onFocus={onFocus}
       className={cn(
-        'flex gap-3 rounded-lg border bg-surface p-3 shadow-e1 transition-shadow hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
+        'flex animate-rise-in gap-3 rounded-lg border bg-surface p-3 shadow-e1 transition-[box-shadow,border-color,translate] duration-300 ease-out-soft hover:-translate-y-0.5 hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
         selected ? 'border-ink-900 ring-1 ring-ink-900' : 'border-border-subtle',
       )}
     >

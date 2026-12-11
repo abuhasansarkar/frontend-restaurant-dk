@@ -35,13 +35,17 @@ export function RestaurantCard({
     <Link
       href={href(`/r/${r.slug}`)}
       className={cn(
-        'group flex flex-col overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-e1 transition-shadow hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
+        'group flex animate-rise-in flex-col overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-e1 transition-[box-shadow,translate] duration-300 ease-out-soft hover:-translate-y-1 hover:shadow-e3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
         className,
       )}
     >
       <div className="relative aspect-[16/9] shrink-0 bg-surface-sunken">
         <div className="absolute inset-0 overflow-hidden">
-          <ApiImage image={r.cover} alt="" className={cn('absolute inset-0 size-full', closed && 'grayscale-[60%]')} />
+          <ApiImage
+            image={r.cover}
+            alt=""
+            className={cn('absolute inset-0 size-full transition-transform duration-700 ease-out-soft group-hover:scale-105', closed && 'grayscale-[60%]')}
+          />
         </div>
         <div className="absolute top-2 left-2 flex flex-wrap gap-1.5">
           {closed ? (

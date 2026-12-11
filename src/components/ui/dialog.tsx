@@ -6,13 +6,13 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { useT } from '@/i18n/client';
 
-/** Modal dialog and side sheet (02 §2.7), built on Radix for focus trap, Esc and aria. */
+/** Modal dialog and side sheet (02 §2.7), built on Radix for focus trap, Esc and aria; they animate in and out. */
 
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
-const overlayClasses = 'fixed inset-0 z-40 bg-ink-900/50';
+const overlayClasses = 'fixed inset-0 z-40 bg-ink-900/50 backdrop-blur-[2px] data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out';
 
 interface ContentProps extends Omit<ComponentPropsWithoutRef<typeof DialogPrimitive.Content>, 'title'> {
   title: ReactNode;
@@ -64,7 +64,7 @@ export function DialogContent({
       <DialogPrimitive.Content
         {...(description ? {} : { 'aria-describedby': undefined })}
         className={cn(
-          'fixed left-1/2 top-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-xl bg-surface shadow-e3 focus:outline-none',
+          'fixed left-1/2 top-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-xl bg-surface shadow-e3 focus:outline-none data-[state=open]:animate-dialog-in data-[state=closed]:animate-dialog-out',
           sizes[size],
           className,
         )}
@@ -86,9 +86,9 @@ export const SheetTrigger = DialogPrimitive.Trigger;
 export const SheetClose = DialogPrimitive.Close;
 
 const sides = {
-  right: 'inset-y-0 right-0 h-full w-full max-w-md rounded-l-xl',
-  left: 'inset-y-0 left-0 h-full w-[85%] max-w-xs rounded-r-xl',
-  bottom: 'inset-x-0 bottom-0 max-h-[90dvh] w-full rounded-t-xl',
+  right: 'inset-y-0 right-0 h-full w-full max-w-md rounded-l-xl data-[state=open]:animate-sheet-in-right data-[state=closed]:animate-sheet-out-right',
+  left: 'inset-y-0 left-0 h-full w-[85%] max-w-xs rounded-r-xl data-[state=open]:animate-sheet-in-left data-[state=closed]:animate-sheet-out-left',
+  bottom: 'inset-x-0 bottom-0 max-h-[90dvh] w-full rounded-t-xl data-[state=open]:animate-sheet-in-bottom data-[state=closed]:animate-sheet-out-bottom',
 } as const;
 
 export function SheetContent({

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { ShoppingBag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from '@/components/ui/dialog';
@@ -17,58 +17,77 @@ import { useIssueText } from './cart-view';
 /**
  * The header's cart button: opens the cart as a side sheet (lines per restaurant, subtotal, the way
  * to checkout, the full cart page and back to shopping). On the cart and checkout pages it stays a link.
+ * Reading the pathname needs a Suspense boundary (cacheComponents); until it resolves, the sheet button shows.
  */
 export function CartDrawerButton({ className }: { className?: string }) {
-  const t = useT();
-  const href = useHref();
-  const pathname = usePathname();
-  const cart = useCart();
-  const count = cartItemCount(cart.data);
-  const [open, setOpen] = useState(false);
-  const label = count ? `${t('nav.cart')}: ${t('customer.cart.itemCount', { count })}` : t('nav.cart');
+  return (
+    <Suspense fallback={<CartSheetButton className={className} />}>
+      <CartButtonForPath className={className} />
+    </Suspense>
+  );
+}
 
-  const icon = (
+function useCartLabel() {
+  const t = useT();
+  const count = cartItemCount(useCart().data);
+  return { count, label: count ? `${t('nav.cart')}: ${t('customer.cart.itemCount', { count })}` : t('nav.cart') };
+}
+
+function CartIcon({ count }: { count: number }) {
+  return (
     <>
       <ShoppingBag aria-hidden className="size-5" />
       {count ? (
+        // Keyed by the count, so the badge bumps each time it changes.
         <span
+          key={count}
           aria-hidden
-          className="absolute right-1 top-1 flex min-w-5 items-center justify-center rounded-full bg-brand-700 px-1 text-[0.6875rem] font-bold leading-5 text-white"
+          className="absolute right-1 top-1 flex min-w-5 animate-bump items-center justify-center rounded-full bg-brand-700 px-1 text-[0.6875rem] font-bold leading-5 text-white"
         >
           {count > 99 ? '99+' : count}
         </span>
       ) : null}
     </>
   );
+}
 
+/** Reads the pathname, so it only renders inside the Suspense boundary above. */
+function CartButtonForPath({ className }: { className?: string }) {
+  const href = useHref();
+  const pathname = usePathname();
+  const { count, label } = useCartLabel();
   if (pathname === href('/cart') || pathname.startsWith(href('/checkout'))) {
     return (
       <Link href={href('/cart')} className={cn(className, 'relative')} aria-label={label}>
-        {icon}
+        <CartIcon count={count} />
       </Link>
     );
   }
+  return <CartSheetButton className={className} />;
+}
 
+function CartSheetButton({ className }: { className?: string }) {
+  const { count, label } = useCartLabel();
+  const [open, setOpen] = useState(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger className={cn(className, 'relative')} aria-label={label}>
-        {icon}
+        <CartIcon count={count} />
       </SheetTrigger>
-      {/* Mounted only while open, so the address sync below runs when the cart is looked at. */}
-      {open ? <CartDrawerContent /> : null}
+      <CartDrawerContent open={open} />
     </Sheet>
   );
 }
 
-function CartDrawerContent() {
+function CartDrawerContent({ open }: { open: boolean }) {
   const t = useT();
   const locale = useLocale();
   const href = useHref();
   const cart = useCart();
   const issueText = useIssueText();
   const location = useLocationState();
-  // Like the cart page: the header's address becomes the cart's delivery address.
-  const syncing = useSyncCartAddress(cart.data, location?.address);
+  // Like the cart page: the header's address becomes the cart's delivery address (while the cart is looked at).
+  const syncing = useSyncCartAddress(open ? cart.data : undefined, location?.address);
   const data = cart.data;
   const count = cartItemCount(data);
   // While the address is being set, "choose an address" would only flash.
@@ -115,7 +134,7 @@ function CartDrawerContent() {
       {cart.isPending ? (
         <p className="py-10 text-center text-caption text-ink-600">{t('common.loading')}</p>
       ) : !data || !count ? (
-        <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
+        <div className="flex animate-rise-in flex-col items-center gap-2 px-4 py-12 text-center [animation-delay:120ms]">
           <ShoppingBag aria-hidden className="size-10 text-ink-500" />
           <p className="text-body-lg font-semibold text-ink-900">{t('customer.cart.emptyTitle')}</p>
           <p className="text-caption text-ink-600">{t('customer.cart.emptyBody')}</p>
@@ -128,8 +147,13 @@ function CartDrawerContent() {
         </div>
       ) : (
         <div className="flex flex-col gap-5">
-          {data.groups.map((group) => (
-            <section key={group.restaurant.id} aria-labelledby={`drawer-${group.restaurant.id}`}>
+          {data.groups.map((group, i) => (
+            <section
+              key={group.restaurant.id}
+              aria-labelledby={`drawer-${group.restaurant.id}`}
+              className="animate-rise-in"
+              style={{ animationDelay: `${120 + i * 70}ms` }}
+            >
               <div className="flex items-baseline justify-between gap-3 border-b border-border-subtle pb-2">
                 <h3 id={`drawer-${group.restaurant.id}`} className="min-w-0 truncate text-body-lg font-bold text-ink-900">
                   <SheetClose asChild>

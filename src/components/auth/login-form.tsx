@@ -19,6 +19,7 @@ import type { MessageKey } from '@/i18n/translate';
 import { AuthCard } from './auth-card';
 import { PortalBadge } from './auth-split';
 import { FormError } from './form-error';
+import { GoogleSignIn, useGoogleError } from './google-sign-in';
 import { OtpInput } from './otp-input';
 import { PasswordInput } from './password-input';
 import { useCountdown } from './use-countdown';
@@ -56,6 +57,8 @@ export function LoginForm({ variant = 'customer' }: { variant?: LoginVariant }) 
   const [formError, setFormError] = useState<string | null>(null);
   const [otherPortal, setOtherPortal] = useState<'admin' | 'customer' | null>(null);
   const [challenge, setChallenge] = useState<string | null>(null);
+  // Back from Google with ?error= (customer page only).
+  const googleError = useGoogleError();
 
   const schema = z.object({
     email: z.email(t('auth.errors.emailInvalid')),
@@ -112,7 +115,13 @@ export function LoginForm({ variant = 'customer' }: { variant?: LoginVariant }) 
       {variant === 'admin' ? <AdminRoles /> : null}
       <form method="post" onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         <FormError
-          message={countdown.active ? t('auth.errors.rateLimited', { time: formatCountdown(countdown.left) }) : !online ? t('auth.errors.offline') : formError}
+          message={
+            countdown.active
+              ? t('auth.errors.rateLimited', { time: formatCountdown(countdown.left) })
+              : !online
+                ? t('auth.errors.offline')
+                : (formError ?? (variant === 'customer' ? googleError : null))
+          }
         />
         {otherPortal && !countdown.active ? (
           <Link href={href(OTHER_LOGIN[otherPortal])} className={`-mt-3 text-caption ${linkClass}`}>
@@ -135,6 +144,12 @@ export function LoginForm({ variant = 'customer' }: { variant?: LoginVariant }) 
         </Button>
         {variant === 'merchant' || variant === 'driver' ? <p className="text-caption text-ink-500">{t('auth.login.staffHint')}</p> : null}
       </form>
+      {/* Google is for customers; business and admin accounts sign in with email and password. */}
+      {variant === 'customer' ? (
+        <div className="mt-5">
+          <GoogleSignIn next={next} />
+        </div>
+      ) : null}
     </AuthCard>
   );
 }

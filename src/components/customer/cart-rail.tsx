@@ -32,7 +32,7 @@ export function CartLines({ group, compact }: { group: CartGroup; compact?: bool
           comboPartsText(locale, line.combo),
         ].filter(Boolean);
         return (
-          <li key={line.id} className="flex gap-3 py-3">
+          <li key={line.id} className="flex animate-rise-in gap-3 py-3">
             {line.image ? (
               <span className={`relative shrink-0 overflow-hidden rounded-md bg-surface-sunken ${compact ? 'size-12' : 'size-16'}`}>
                 <ApiImage image={line.image} size="thumb" alt="" className="absolute inset-0 size-full" />

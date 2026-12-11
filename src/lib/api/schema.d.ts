@@ -938,6 +938,132 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Which outside sign-in providers are on
+         * @description The web app shows "Continue with Google" only when `google` is true.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Providers */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            google: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/google/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Start Sign in with Google (browser navigation, 302)
+         * @description Customers only. Sets a short-lived signed `rdk_oauth` cookie (state, nonce, PKCE verifier; 10 min) and redirects to Google. Invalid optional values are ignored. When Google sign-in is off, redirects to `/login?error=google_unavailable`. Limit: 30 per IP per 15 min.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Default da */
+                    locale?: "da" | "en";
+                    /** @description Relative path to return to, e.g. /r/demo-pizzeria */
+                    next?: string;
+                    /** @description Pre-fills Google's chooser */
+                    login_hint?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description To Google's account chooser (or back to /login with an error) */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/google/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Google returns here (browser navigation, 302)
+         * @description Checks the state against the `rdk_oauth` cookie, swaps the code for an ID token and verifies it, then signs in: by the Google account; else by linking Google to the account with the same verified email (an unverified account loses its password and sessions); else creates a customer. Success sets the session cookies and redirects to `/login/google?next=…`; failures redirect to `/login?error=` google_cancelled | google_failed | google_unverified | google_business (admin, staff and device accounts) | google_mismatch | blocked | google_unavailable.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    code?: string;
+                    state?: string;
+                    error?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description To the web app */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/merchant/me": {
         parameters: {
             query?: never;

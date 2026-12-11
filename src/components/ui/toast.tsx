@@ -2,7 +2,7 @@
 
 import { create } from 'zustand';
 import { CircleAlert, CircleCheck, Info, X } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { useT } from '@/i18n/client';
 
@@ -56,16 +56,25 @@ const toneStyles: Record<ToastTone, { icon: typeof Info; classes: string }> = {
 
 function ToastView({ item }: { item: ToastItem }) {
   const t = useT();
-  const dismiss = useToastStore((s) => s.dismiss);
+  const remove = useToastStore((s) => s.dismiss);
+  // Closing plays the exit animation first; the toast leaves the list when it ends.
+  const [leaving, setLeaving] = useState(false);
+  const dismiss = () => setLeaving(true);
   useEffect(() => {
-    const timer = window.setTimeout(() => dismiss(item.id), item.duration);
+    const timer = window.setTimeout(() => setLeaving(true), item.duration);
     return () => window.clearTimeout(timer);
-  }, [dismiss, item.id, item.duration]);
+  }, [item.duration]);
   const { icon: Icon, classes } = toneStyles[item.tone];
   return (
     <li
       role={item.tone === 'danger' ? 'alert' : 'status'}
-      className="pointer-events-auto flex w-full items-start gap-3 rounded-lg border border-border-subtle bg-surface p-4 shadow-e3 sm:w-96"
+      onAnimationEnd={(e) => {
+        if (leaving && e.target === e.currentTarget) remove(item.id);
+      }}
+      className={cn(
+        'pointer-events-auto flex w-full items-start gap-3 rounded-lg border border-border-subtle bg-surface p-4 shadow-e3 sm:w-96',
+        leaving ? 'animate-toast-out' : 'animate-toast-in',
+      )}
     >
       <Icon aria-hidden className={cn('mt-0.5 size-5 shrink-0', classes)} />
       <div className="min-w-0 flex-1">
@@ -76,7 +85,7 @@ function ToastView({ item }: { item: ToastItem }) {
             type="button"
             onClick={() => {
               item.action!.onClick();
-              dismiss(item.id);
+              dismiss();
             }}
             className="mt-2 text-caption font-semibold text-brand-800 hover:underline"
           >
@@ -86,7 +95,7 @@ function ToastView({ item }: { item: ToastItem }) {
       </div>
       <button
         type="button"
-        onClick={() => dismiss(item.id)}
+        onClick={dismiss}
         aria-label={t('common.close')}
         className="-m-1 inline-flex size-8 items-center justify-center rounded-md text-ink-500 hover:bg-surface-sunken"
       >

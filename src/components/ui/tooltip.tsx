@@ -11,7 +11,11 @@ export function Tooltip({ content, children, side = 'top' }: { content: ReactNod
     <TooltipPrimitive.Root>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content side={side} sideOffset={6} className="z-50 max-w-xs rounded-md bg-ink-800 px-2.5 py-1.5 text-caption text-white shadow-e2">
+        <TooltipPrimitive.Content
+          side={side}
+          sideOffset={6}
+          className="z-50 max-w-xs origin-(--radix-tooltip-content-transform-origin) rounded-md bg-ink-800 px-2.5 py-1.5 text-caption text-white shadow-e2 data-[state=closed]:animate-fade-out data-[state=delayed-open]:animate-pop-in data-[state=instant-open]:animate-pop-in"
+        >
           {content}
           <TooltipPrimitive.Arrow className="fill-ink-800" />
         </TooltipPrimitive.Content>

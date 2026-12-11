@@ -1122,6 +1122,23 @@
       "privacy": "privacy policy",
       "haveAccount": "Already have an account?"
     },
+    "google": {
+      "or": "or",
+      "continue": "Continue with Google",
+      "signingIn": "Signing you in…",
+      "failedTitle": "We couldn't sign you in",
+      "backToLogin": "Back to sign in",
+      "home": "Go to the front page",
+      "errors": {
+        "unavailable": "Sign in with Google isn't available right now. Use your email and password.",
+        "cancelled": "You cancelled signing in with Google.",
+        "failed": "Signing in with Google didn't work. Please try again.",
+        "unverified": "Google hasn't confirmed this email address. Confirm it with Google, or sign in with your email.",
+        "business": "Business and staff accounts sign in with email and password. Use the business login.",
+        "mismatch": "This account is linked to another Google account. Sign in with that one, or with your email and password.",
+        "blocked": "This account is blocked. Contact customer service."
+      }
+    },
     "strength": {
       "label": "Strength",
       "weak": "Weak",
