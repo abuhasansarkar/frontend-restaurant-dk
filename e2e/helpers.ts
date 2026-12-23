@@ -5,7 +5,7 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 /** Dev seed (backend/src/scripts/demo-data.ts). */
 export const DEMO = {
   password: 'Demo-Restaurant-2026',
-  restaurantId: '01a25075-6ef2-749f-9e35-855a274df4cd',
+  restaurantId: process.env.E2E_RESTAURANT_ID ?? ':restaurantId',
   restaurantSlug: 'demo-pizzeria',
   admins: {
     super: { email: 'superadmin@demo.test', secret: '73OI5DTGMC35GUDBIS4NAZMYC2W3OKZ7' },

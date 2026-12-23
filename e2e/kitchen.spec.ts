@@ -121,7 +121,7 @@ test.describe.serial('kitchen screen', () => {
         .getByRole('button', { name: 'Fjern adgang' })
         .click();
       await expect(page.getByRole('button', { name: `Fjern adgang for ${SCREEN}` })).toHaveCount(0);
-      expect(await screens()).toEqual([]);
+      await expect.poll(screens).toEqual([]);
     } finally {
       await screen.close();
     }

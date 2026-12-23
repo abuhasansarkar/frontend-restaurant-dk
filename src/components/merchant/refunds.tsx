@@ -38,7 +38,7 @@ export function RefundsPage() {
   const [preset, setPreset] = useState<Preset>('last30');
   const [open, setOpen] = useState<MerchantOrder | null>(null);
   const range = presetRange(preset);
-  const orders = useCompletedOrders(rid, range.from, range.to);
+  const orders = useCompletedOrders(rid, range.from, range.to, {}, 'report');
   const pages = orders.data?.pages.length ?? 0;
   const capped = pages >= MAX_PAGES && orders.hasNextPage;
 

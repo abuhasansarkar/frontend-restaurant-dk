@@ -104,13 +104,18 @@ export const nextDay = (day: string) => new Date(Date.parse(`${day}T12:00:00Z`) 
 
 /**
  * Finished orders placed on the business days `from`..`to` (inclusive), newest first, 50 per page.
- * The API compares instants, so the days are sent as Copenhagen midnights.
+ * Calendar days start at Copenhagen midnight. Refund reports use the 04:00 business cutoff.
  */
-export function useCompletedOrders(rid: string, from: string, to: string, filters: OrderFilters = {}) {
+export function completedRange(from: string, to: string, period: 'calendar' | 'report') {
+  const start = (day: string) => (period === 'report' ? copenhagenInstant(day, String(REPORT_DAY_CUTOFF_HOURS).padStart(2, '0') + ':00') : dayStart(day));
+  return { from: start(from), to: start(nextDay(to)) };
+}
+
+export function useCompletedOrders(rid: string, from: string, to: string, filters: OrderFilters = {}, period: 'calendar' | 'report' = 'calendar') {
   return useInfiniteQuery({
-    queryKey: [...ordersKey(rid), 'completed', from, to, filters],
+    queryKey: [...ordersKey(rid), 'completed', from, to, filters, period],
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) => listOrders(rid, { status: 'completed', from: dayStart(from), to: dayStart(nextDay(to)), cursor: pageParam, ...filters }),
+    queryFn: ({ pageParam }) => listOrders(rid, { status: 'completed', ...completedRange(from, to, period), cursor: pageParam, ...filters }),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     placeholderData: keepPreviousData,
   });

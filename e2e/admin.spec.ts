@@ -38,7 +38,7 @@ test.describe('super admin', () => {
   });
 
   for (const path of ADMIN_PAGES) {
-    test(`accessible: ${path}`, async ({ page }) => {
+    test(`accessible: ${path.replace(DEMO.restaurantId, ':restaurantId')}`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator('main')).toBeVisible();
       await expectAccessible(page);

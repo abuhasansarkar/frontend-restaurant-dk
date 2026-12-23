@@ -79,7 +79,7 @@ test.describe('restaurant page (C04)', () => {
     test.skip(!r.status?.delivery?.acceptingOrders, 'the demo restaurant is closed right now');
     await setDemoAddress(page);
     await page.goto(`/r/${DEMO.restaurantSlug}`);
-    await expect(page.getByRole('heading', { level: 2, name: 'Udvalgte retter' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Drikke' })).toBeVisible();
     await page.getByRole('button', { name: 'Læg Danskvand 0,5 l i kurven' }).click();
     await expect(page.getByText('Danskvand 0,5 l er lagt i kurven')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -154,10 +154,10 @@ test.describe('pickup nearby page', () => {
     ).toBeVisible();
     const map = page.getByRole('region', { name: 'Kort over restauranter til afhentning' }).last();
     await expect(map).toBeVisible();
-    const pin = map.getByRole('button', { name: /^Demo Sushi, .* km væk$/ });
+    const pin = map.getByRole('button', { name: /^Demo Pizzeria, .* km væk$/ });
     await pin.click();
     await expect(pin).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('link', { name: /Demo Sushi/ }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: /Demo Pizzeria/ }).first()).toBeVisible();
     await expectAccessible(page);
   });
 });
@@ -167,7 +167,7 @@ test.describe('pickup map search area', () => {
     await setDemoAddress(page);
     await page.goto('/pickup');
     const map = page.getByRole('region', { name: 'Kort over restauranter til afhentning' }).last();
-    await expect(map.getByRole('button', { name: /^Demo Sushi, .* km væk$/ })).toBeVisible();
+    await expect(map.getByRole('button', { name: /^Demo Pizzeria, .* km væk$/ })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Søg i dette område' })).toHaveCount(0);
     await map.focus();
     for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
