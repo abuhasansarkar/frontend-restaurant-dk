@@ -1529,7 +1529,7 @@
       "payment": "Betaling",
       "payOnDeliveryHint": "Kontant eller kort ved døren.",
       "payAtPickupHint": "Betal i restauranten, når du henter.",
-      "onlineHint": "Du sendes videre til betaling.",
+      "onlineHint": "Du sendes videre til betaling. Med Stripe betaler du hver restaurant separat.",
       "coupon": "Rabatkode",
       "apply": "Anvend",
       "removeCoupon": "Fjern kode",
@@ -1874,6 +1874,8 @@
       "retry": "Prøv igen",
       "expiredTitle": "Tiden til betaling er udløbet",
       "expiredBody": "Bestillingen blev ikke betalt i tide, så den er annulleret. Der er ikke trukket penge — bestil igen nedenfor.",
+      "nextTitle": "Fortsæt betalingen til {restaurant}",
+      "nextBody": "Du betaler hver restaurant separat. Allerede betalte ordrer gennemføres, selvom du stopper her.",
       "unpaidTitle": "Bestillingen er ikke betalt endnu",
       "unpaidBody": "Restauranten får først bestillingen, når den er betalt. Ubetalte bestillinger annulleres efter 30 minutter."
     },

@@ -1529,7 +1529,7 @@
       "payment": "Payment",
       "payOnDeliveryHint": "Cash or card at the door.",
       "payAtPickupHint": "Pay at the restaurant when you collect.",
-      "onlineHint": "You'll be sent to the payment page.",
+      "onlineHint": "You'll be sent to the payment page. With Stripe, you pay each restaurant separately.",
       "coupon": "Discount code",
       "apply": "Apply",
       "removeCoupon": "Remove code",
@@ -1874,6 +1874,8 @@
       "retry": "Try again",
       "expiredTitle": "The time to pay has run out",
       "expiredBody": "The order wasn't paid in time, so it was cancelled. You haven't been charged — order again below.",
+      "nextTitle": "Continue payment for {restaurant}",
+      "nextBody": "Each restaurant takes a separate payment. Orders already paid for will still go ahead if you stop here.",
       "unpaidTitle": "The order isn't paid yet",
       "unpaidBody": "The restaurant only gets the order once it's paid. Unpaid orders are cancelled after 30 minutes."
     },

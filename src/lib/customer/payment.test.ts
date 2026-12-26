@@ -32,6 +32,13 @@ describe('payment outcome (C09)', () => {
     expect(paymentOutcome(s)).toEqual({ kind: 'waiting', retryUrl: 'https://psp.test/pay' });
   });
 
+  it('offers the next Stripe page only when another restaurant has finished', () => {
+    const next = row({ restaurantName: 'Second', orderStatus: 'awaiting_payment', paymentStatus: 'pending' });
+    const page = { ...session('open')!, provider: 'stripe' };
+    expect(paymentOutcome(status('awaiting_payment', [row({}), next], page))).toEqual({ kind: 'next', url: page.url, restaurant: 'Second' });
+    expect(paymentOutcome(status('awaiting_payment', [next, next], page)).kind).toBe('waiting');
+  });
+
   it('is paid, or counts the paid online orders when only some are', () => {
     expect(paymentOutcome(status('paid', [row({})]))).toEqual({ kind: 'paid' });
     const partial = status('partially_paid', [

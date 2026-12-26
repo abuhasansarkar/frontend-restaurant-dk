@@ -1,4 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
+import { existsSync } from 'node:fs';
+import { loadEnvFile } from 'node:process';
+
+if (!process.env.CI && existsSync('.env')) loadEnvFile('.env');
 
 /**
  * End-to-end tests against a running backend with the dev seed loaded
@@ -35,7 +39,8 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'], channel: process.env.PW_CHANNEL || undefined }, dependencies: ['setup'] },
   ],
   webServer: {
-    command: process.env.CI ? 'npm run start' : 'npm run dev',
+    command: process.env.CI ? 'npm run start' : 'npm run dev -- --hostname localhost',
+    env: { PORT: new URL(BASE_URL).port || '3000' },
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

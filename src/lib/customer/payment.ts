@@ -13,6 +13,7 @@ export const PAYMENT_POLL_LIMIT_MS = 60_000;
 export type PaymentOutcome =
   | { kind: 'none' }
   | { kind: 'waiting'; retryUrl: string | null }
+  | { kind: 'next'; url: string; restaurant: string }
   | { kind: 'paid' }
   | { kind: 'partial'; paid: number; total: number }
   | { kind: 'expired' }
@@ -24,6 +25,10 @@ export function paymentOutcome(status: PaymentStatus | undefined): PaymentOutcom
   const online = status.orders.filter((o) => ONLINE_METHODS.has(o.paymentMethod));
   const openUrl = status.session && status.session.status === 'open' ? status.session.url : null;
   if (online.length > 0 && online.every((o) => o.orderStatus === 'payment_expired')) return { kind: 'expired' };
+  if (status.status === 'awaiting_payment' && status.session?.provider === 'stripe' && openUrl && online.length > 1) {
+    const next = online.find((order) => order.paymentStatus === 'pending');
+    if (next && online.some((order) => order.paymentStatus !== 'pending')) return { kind: 'next', url: openUrl, restaurant: next.restaurantName };
+  }
   switch (status.status) {
     case 'paid':
       return { kind: 'paid' };

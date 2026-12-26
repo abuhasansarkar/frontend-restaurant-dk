@@ -189,6 +189,12 @@ function PaymentResult({ checkoutId, returned, onSettled }: { checkoutId: string
           {outcome.retryUrl ? t('customer.payment.failedBody') : t('customer.payment.failedClosed')}
         </Alert>
       );
+    case 'next':
+      return (
+        <Alert tone="info" title={t('customer.payment.nextTitle', { restaurant: outcome.restaurant })} action={retry(outcome.url, t('customer.payment.open'))}>
+          {t('customer.payment.nextBody')}
+        </Alert>
+      );
     case 'waiting':
       // Placed but not paid yet (the provider was not reachable at checkout, or the page was left): pay now.
       if (!returned && outcome.retryUrl)
