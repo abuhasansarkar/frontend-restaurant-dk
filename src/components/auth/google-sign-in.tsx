@@ -158,6 +158,12 @@ export function GoogleSignInComplete() {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
+    if (window.location.hash.startsWith('#code=')) {
+      // If the native app did not claim the HTTPS link, restart web login.
+      window.history.replaceState(null, '', window.location.pathname);
+      router.replace(href('/login'));
+      return;
+    }
     api
       .GET('/api/v1/me/session')
       .then(({ data }) => {
@@ -165,7 +171,7 @@ export function GoogleSignInComplete() {
         return completeSignIn(data as Session, next, 'customer');
       })
       .catch(() => setFailed(true));
-  }, [completeSignIn, next]);
+  }, [completeSignIn, next, href, router]);
 
   if (failed) {
     return (

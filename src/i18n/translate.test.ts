@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createTranslator, translateDynamic, type Messages, type MessageKey } from './translate';
+import { paymentBrand, createTranslator, translateDynamic, type Messages, type MessageKey } from './translate';
 
 const messages = {
   cart: { count: '{count, plural, one {# vare} other {# varer}}', hello: 'Hej {name} fra {brand}' },
@@ -25,4 +25,9 @@ describe('createTranslator', () => {
     expect(translateDynamic(t, 'nope.missing', 'Fallback')).toBe('Fallback');
     warn.mockRestore();
   });
+});
+
+it('uses the Copenhagen midnight boundary for Vipps', () => {
+  expect(paymentBrand(new Date('2027-01-11T22:59:59Z'))).toBe('MobilePay');
+  expect(paymentBrand(new Date('2027-01-11T23:00:00Z'))).toBe('Vipps');
 });

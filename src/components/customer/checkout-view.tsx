@@ -1,8 +1,10 @@
 'use client';
 
+import { localizePath } from '@/i18n/config';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useRef, useState, type ReactNode } from 'react';
+import { prepareAttempt, readAttempt, recoverAttempt, clearAttempt, type Attempt } from '@/lib/customer/checkout-attempt';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, ArrowLeft, Lock, MapPin, ShoppingBag } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
@@ -17,7 +19,7 @@ import { isApiError } from '@/lib/api/errors';
 import { useSession, useSetSession } from '@/lib/auth/session';
 import { CART_KEY, sameAddress, useCart, useSetCartAddress, useSetPrefs, useSyncCartAddress, type CartGroup } from '@/lib/customer/cart';
 import { guestPhone, placeCheckout, useQuote, useSlots, type PaymentMethod, type PlaceBody, type QuoteBody, type QuoteGroup } from '@/lib/customer/checkout';
-import { alignOnlineMethod, effectiveMethod } from '@/lib/customer/payment';
+import { ONLINE_METHODS, alignOnlineMethod, effectiveMethod } from '@/lib/customer/payment';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { useHydrated } from '@/lib/use-hydrated';
 import { useLocationState } from '@/lib/customer/location';
@@ -98,7 +100,7 @@ export function CheckoutView() {
   const session = useSession();
   const setSession = useSetSession();
   const location = useLocationState();
-  useSyncCartAddress(cart.data, location?.address);
+  const addressSave = useSyncCartAddress(cart.data, location?.address);
   const couponText = useCouponText();
   const platform = usePlatformStatus();
 
@@ -109,7 +111,31 @@ export function CheckoutView() {
   const [placing, setPlacing] = useState(false);
   const [done, setDone] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const idempotencyKey = useRef<string | null>(null);
+  const attempt = useRef<Attempt | null>(null);
+  const locked = useRef(false);
+  const [checking, setChecking] = useState(true);
+  useEffect(() => {
+    let cancelled = false;
+    const previous = readAttempt();
+    attempt.current = previous;
+    async function restore() {
+      if (previous) {
+        const id = await recoverAttempt(previous.key).catch(() => null);
+        if (cancelled) return;
+        if (id) {
+          clearAttempt(previous.key);
+          void queryClient.invalidateQueries({ queryKey: CART_KEY });
+          router.replace(localizePath(locale, '/orders/' + id));
+          return;
+        }
+      }
+      if (!cancelled) setChecking(false);
+    }
+    void restore();
+    return () => {
+      cancelled = true;
+    };
+  }, [router, locale, queryClient]);
 
   const groups = cart.data?.groups ?? [];
   const quoteBody: QuoteBody | null = cart.data
@@ -126,7 +152,7 @@ export function CheckoutView() {
   const quote = useQuote(quoteBody, a ? `${a.darId}|${a.floor ?? ''}|${a.door ?? ''}` : null);
 
   if (done) return <FullPageLoading />;
-  if (cart.isPending || session.isPending || !hydrated) return <CheckoutSkeleton />;
+  if (checking || cart.isPending || session.isPending || !hydrated) return <CheckoutSkeleton />;
   if (cart.isError) return <ErrorState variant="page" error={cart.error} onRetry={() => cart.refetch()} />;
   if (!groups.length) {
     return (
@@ -167,7 +193,15 @@ export function CheckoutView() {
     });
   const hasDelivery = groups.some((g) => g.fulfilment === 'delivery');
   const maintenance = !!platform.data?.maintenance;
-  const ready = !!quote.data?.orderable && !quote.isFetching && !!contactName && !!verifiedPhone && !maintenance;
+  const charges = quoteGroups.filter((q) => ONLINE_METHODS.has(methodFor(q.restaurant.id) ?? '')).length;
+  const ready =
+    (!hasDelivery || (!addressSave.isError && !addressSave.isPending)) &&
+    !placing &&
+    !!quote.data?.orderable &&
+    !quote.isFetching &&
+    !!contactName &&
+    !!verifiedPhone &&
+    !maintenance;
 
   async function place() {
     setFormError(null);
@@ -191,18 +225,50 @@ export function CheckoutView() {
         };
       }),
     };
-    idempotencyKey.current ??= crypto.randomUUID();
+    if (locked.current || !ready) return;
+    locked.current = true;
     setPlacing(true);
     try {
-      const result = await placeCheckout(body, idempotencyKey.current);
-      idempotencyKey.current = null;
+      const prev = attempt.current;
+      if (prev) {
+        const existing = await recoverAttempt(prev.key);
+        if (existing) {
+          clearAttempt(prev.key);
+          setDone(true);
+          void queryClient.invalidateQueries({ queryKey: CART_KEY });
+          router.replace(href('/orders/' + existing));
+          return;
+        }
+      }
+      const current = await prepareAttempt([user?.id ?? verifiedPhone, body, groups.map((g) => g.lines.map(({ id, qty }) => [id, qty])), a], prev);
+      attempt.current = current;
+      const result = await placeCheckout(body, current.key);
+      clearAttempt(current.key);
+      attempt.current = null;
       setDone(true);
       void queryClient.invalidateQueries({ queryKey: CART_KEY });
       if (result.paymentSession?.url) window.location.assign(result.paymentSession.url);
       else router.push(href(`/orders/${result.id}`));
     } catch (err) {
+      const pending = attempt.current;
+      if (pending && (!isApiError(err) || err.status >= 500 || RETRY_SAME_KEY.has(err.code))) {
+        const id = await recoverAttempt(pending.key).catch(() => null);
+        if (id) {
+          clearAttempt(pending.key);
+          setDone(true);
+          void queryClient.invalidateQueries({ queryKey: CART_KEY });
+          router.replace(href('/orders/' + id));
+          return;
+        }
+        setFormError(t('common.recoveryHint'));
+        setPlacing(false);
+        locked.current = false;
+        return;
+      }
+      if (pending) clearAttempt(pending.key);
+      attempt.current = null;
+      locked.current = false;
       setPlacing(false);
-      if (!(isApiError(err) && RETRY_SAME_KEY.has(err.code))) idempotencyKey.current = null;
       if (isApiError(err)) {
         if (err.status === 401 && !user) {
           guestPhone.clear();
@@ -271,7 +337,7 @@ export function CheckoutView() {
             />
           </Section>
 
-          {hasDelivery ? <AddressSection /> : null}
+          {hasDelivery ? <AddressSection key={location?.address?.providerId} setAddress={addressSave} /> : null}
 
           {groups.map((group) => (
             <GroupSection
@@ -298,6 +364,7 @@ export function CheckoutView() {
             <ErrorState error={quote.error} onRetry={() => quote.refetch()} />
           ) : (
             <div aria-busy={quote.isFetching} className={cn('flex flex-col gap-4', quote.isFetching && 'opacity-60')}>
+              {charges > 1 ? <Alert tone="info">{t('common.separateCharges', { count: charges })}</Alert> : null}
               {quoteGroups.map((q) => (
                 <QuoteSummary key={q.restaurant.id} quote={q} />
               ))}
@@ -326,11 +393,10 @@ export function CheckoutView() {
   );
 }
 
-function AddressSection() {
+function AddressSection({ setAddress }: { setAddress: ReturnType<typeof useSetCartAddress> }) {
   const t = useT();
   const cart = useCart();
   const location = useLocationState();
-  const setAddress = useSetCartAddress();
   const address = cart.data?.address;
   const [floor, setFloor] = useState<string | null>(null);
   const [door, setDoor] = useState<string | null>(null);
@@ -353,6 +419,26 @@ function AddressSection() {
         </p>
         <AddressPill />
       </div>
+      {setAddress.isError ? (
+        <Alert
+          tone="warning"
+          action={
+            setAddress.variables ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  if (setAddress.variables) setAddress.mutate(setAddress.variables);
+                }}
+              >
+                {t('common.retry')}
+              </Button>
+            ) : undefined
+          }
+        >
+          {t('common.addressRetry')}
+        </Alert>
+      ) : null}
       {address ? (
         <div className="flex flex-col gap-1.5">
           <div className="grid max-w-md grid-cols-2 gap-3">

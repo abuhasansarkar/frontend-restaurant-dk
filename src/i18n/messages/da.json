@@ -7,6 +7,23 @@
     "driver": "{brand} Chauffør"
   },
   "common": {
+    "recoveryHint": "Vi kunne ikke bekræfte ordren. Prøv igen. Vi tjekker først, om ordren er modtaget.",
+    "separateCharges": "Du betaler separat til {count} restauranter. Gennemfør alle betalinger inden for 30 minutter. Betalte ordrer fortsætter, selv hvis du afbryder den næste betaling.",
+    "addressRetry": "Adressen kunne ikke gemmes. Tjek etage og dør, eller vælg afhentning.",
+    "sandboxPayments": "Testtilstand. Der trækkes ingen rigtige penge.",
+    "shareHint": "Del din position med kunden og restauranten, mens denne side er åben. Seneste position vises i op til 90 sekunder.",
+    "sharePosition": "Del position",
+    "stopPosition": "Stop deling",
+    "gpsFailed": "Positionen kunne ikke deles. Tjek GPS og forbindelse.",
+    "positionOld": "Seneste position {time}. Følg status ovenfor.",
+    "noPosition": "Ingen liveposition endnu. Følg status ovenfor.",
+    "driverPosition": "Budets position",
+    "updatedPosition": "Opdateret {time}",
+    "estimatedArrival": "Forventet ankomst ca. {time}",
+    "workerOffline": "Intet signal fra baggrundsprocessen i de seneste 90 sekunder.",
+    "workerOnline": "Baggrundsprocessen kører",
+    "workerAttention": "Kontrollér baggrundsjob",
+    "workerStats": "Senest {time} · I kø {queued} · Ventetid {seconds} s · Fejl {failed} · Forsinkede betalinger {overdue}",
     "skipToContent": "Gå til indhold",
     "save": "Gem",
     "cancel": "Annullér",
@@ -292,6 +309,7 @@
     "shells": "Skaller"
   },
   "footer": {
+    "navigation": "Links i sidefoden",
     "about": "Om os",
     "help": "Hjælp",
     "becomePartner": "Bliv partner",
@@ -1007,7 +1025,7 @@
       "previewTitle": "Forhåndsvisning med eksempeldata",
       "saved": "Skabelonen er gemt",
       "test": "Send test til mig",
-      "testSent": "Testen er sendt ({status})",
+      "testSent": "Testresultat: {status}",
       "reset": "Tilbage til standard",
       "resetConfirm": "Slette den tilpassede tekst og bruge standardteksten igen?",
       "resetDone": "Standardteksten bruges igen",
@@ -3914,6 +3932,17 @@
     }
   },
   "push": {
+    "retry": "Kunne ikke tjekke beskeder. Prøv igen",
+    "adminBody": "Slå beskeder til her, og vælg en push-skabelon nedenfor for at sende en test til dine egne tilmeldte enheder.",
+    "health": "Push-beskeder",
+    "browsers": "Registrerede browsere: {registered}. Brugt inden for 24 timer: {used}.",
+    "window": "Web- og appbeskeder oprettet de seneste 24 timer. Sendt betyder accepteret til levering. Visning på enheden er ikke bekræftet.",
+    "stats": {
+      "sent": "Sendt",
+      "queued": "I kø",
+      "skipped": "Sprunget over",
+      "failed": "Mislykket"
+    },
     "label": "Push-beskeder på denne enhed",
     "customerBody": "Få besked, når din ordre er bekræftet, klar eller på vej.",
     "driverBody": "Få besked om nye opgaver, også når appen er lukket.",

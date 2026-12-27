@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { PushToggle } from '@/components/shell/push-toggle';
 import { Fragment, useMemo, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, RotateCcw, Send, UserPlus } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -460,6 +461,9 @@ export function TemplatesPage() {
     <Need perm="admin.settings.write">
       <div className="flex flex-col gap-6">
         <PageHeader className="mb-0" title={t('nav.admin.templates')} description={t('admin.templates.intro')} />
+        <div className="rounded-lg border border-border-subtle bg-surface p-4">
+          <PushToggle description="push.adminBody" />
+        </div>
         <ListState query={list} empty={rows.length === 0} emptyTitle={t('admin.common.noResults')}>
           <div className="grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
             <ul className="flex flex-col divide-y divide-border-subtle overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-e1">
@@ -612,7 +616,8 @@ function TemplateEditor({ tplKey, channel, locale }: { tplKey: string; channel: 
           onClick={() =>
             void run('test', async () => {
               const { data } = await api.POST('/api/v1/admin/notification-templates/{key}/{channel}/{locale}/test', { params: path });
-              toast.success({ title: t('admin.templates.testSent', { status: data!.status }) });
+              if (data!.status === 'failed' || data!.status === 'skipped') toast.error({ title: t('admin.templates.testSent', { status: data!.status }) });
+              else toast.success({ title: t('admin.templates.testSent', { status: data!.status }) });
             })
           }
         >
@@ -867,6 +872,60 @@ export function Dac7Page() {
 const OUTBOX_TABS = ['dead', 'pending', 'published'] as const;
 
 /** `/admin/system` (SA07, super): the event outbox; replay a dead event with a reason. */
+function PushHealth() {
+  const t = useT();
+  const q = useQuery({
+    queryKey: ['admin', 'push-metrics'],
+    queryFn: async () => (await api.GET('/api/v1/admin/metrics/push')).data!,
+    refetchInterval: 60000,
+    retry: 1,
+  });
+  if (q.isPending) return <Skeleton className="h-16 w-full" />;
+  if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
+  const m = q.data;
+  return (
+    <section className="rounded-lg border border-border-subtle bg-surface p-4">
+      <h2 className="text-h4 font-semibold">{t('push.health')}</h2>
+      <p className="my-2 text-body">{t('push.browsers', { registered: m.registered, used: m.used })}</p>
+      {!m.configured ? <Alert tone="warning">{t('push.unavailable')}</Alert> : null}
+      <p className="text-caption text-ink-700">{t('push.window')}</p>
+      <dl className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {(['sent', 'queued', 'skipped', 'failed'] as const).map((k) => (
+          <div key={k} className="rounded-md bg-surface-sunken p-3">
+            <dt className="text-caption text-ink-700">{t(`push.stats.${k}`)}</dt>
+            <dd className="tnum text-h3 font-semibold">{k === 'sent' ? m.sent + m.delivered : m[k]}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+function WorkerHealth() {
+  const t = useT(),
+    locale = useLocale();
+  const state = useQuery({
+    queryKey: ['admin', 'worker-health'],
+    queryFn: async () => (await api.GET('/api/v1/admin/metrics/worker')).data!,
+    refetchInterval: 30000,
+    retry: 1,
+  });
+  if (state.isPending) return <Skeleton className="h-16 w-full" />;
+  if (state.isError) return <ErrorState error={state.error} onRetry={() => void state.refetch()} />;
+  const m = state.data.metrics;
+  if (!state.data.online || !m) return <Alert tone="danger">{t('common.workerOffline')}</Alert>;
+  const warn = m.failed > 0 || m.waitingMs > 120000 || m.overduePayments > 0;
+  return (
+    <Alert tone={warn ? 'warning' : 'success'} title={t(warn ? 'common.workerAttention' : 'common.workerOnline')}>
+      {t('common.workerStats', {
+        time: formatDateTime(m.at, locale),
+        queued: m.waiting,
+        seconds: Math.round(m.waitingMs / 1000),
+        failed: m.failed,
+        overdue: m.overduePayments,
+      })}
+    </Alert>
+  );
+}
 export function SystemPage() {
   const t = useT();
   const locale = useLocale();
@@ -889,6 +948,8 @@ export function SystemPage() {
     <Need perm="admin.outbox.replay">
       <div className="flex flex-col gap-6">
         <PageHeader className="mb-0" title={t('nav.admin.system')} description={t('admin.system.intro')} />
+        <WorkerHealth />
+        <PushHealth />
         <FilterTabs value={status} options={OUTBOX_TABS} onChange={setStatus} label={t('admin.common.status')} render={(s) => t(`status.outbox.${s}`)} />
         <ListState query={list} empty={rows.length === 0} emptyTitle={t(status === 'dead' ? 'admin.system.noDead' : 'admin.common.noResults')}>
           <DataTable

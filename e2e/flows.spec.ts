@@ -103,11 +103,25 @@ test.describe.serial('delivery order, end to end', () => {
     await page.getByRole('radio', { name: /Betal ved levering/ }).check();
     const place = page.getByRole('button', { name: /^Placér/ });
     await expect(place).toBeEnabled({ timeout: 20_000 });
+    // Simulate a response lost after the backend has committed the order.
+    let committed = '';
+    await page.route(
+      '**/api/v1/checkouts',
+      async (route) => {
+        if (route.request().method() !== 'POST') return route.continue();
+        const response = await route.fetch();
+        expect(response.status()).toBe(201);
+        committed = (await response.json()).id;
+        await route.abort('connectionreset');
+      },
+      { times: 1 },
+    );
     await place.click();
 
     await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/, { timeout: 20_000 });
     await expect(page.getByText('Modtaget').first()).toBeVisible();
     checkoutId = page.url().split('/').pop()!;
+    expect(checkoutId).toBe(committed);
     const checkout = await ctx.customer.api<{ orders: Order[] }>('GET', `/checkouts/${checkoutId}`);
     order = checkout.orders[0]!;
     expect(order.orderNumber).toBeTruthy();
@@ -162,6 +176,12 @@ test.describe.serial('delivery order, end to end', () => {
     await expect(page.getByText('Markeret som hentet')).toBeVisible();
     await page.getByRole('button', { name: 'På vej' }).click();
     await expect(page.getByText('Du er på vej')).toBeVisible();
+    await page.context().grantPermissions(['geolocation']);
+    await page.context().setGeolocation({ latitude: 55.67, longitude: 12.56, accuracy: 8 });
+    const gps = page.waitForResponse((r) => r.url().endsWith('/location') && r.request().method() === 'PUT');
+    await page.getByRole('button', { name: 'Del position' }).click();
+    expect((await gps).status()).toBe(204);
+    await expect(ctx.customer.page.getByText('Budets position').first()).toBeVisible({ timeout: 24000 });
     await page.getByRole('link', { name: 'Leveret' }).click();
 
     await expect(page).toHaveURL(/\/complete$/);

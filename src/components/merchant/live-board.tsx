@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, ClipboardList, Pause, Play, Search, Volume2, VolumeX } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
@@ -68,9 +68,16 @@ export function LiveBoard() {
   const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set());
   const [showScheduled, setShowScheduled] = useState(false);
 
+  const announced = useRef(new Set<string>());
   const onPlaced = useCallback(
     (payload: unknown) => {
       const p = (payload ?? {}) as { orderId?: string; orderNumber?: string; fulfilment?: string; totalOre?: number };
+      if (p.orderId) {
+        const ids = announced.current;
+        if (ids.has(p.orderId)) return;
+        if (ids.size >= 200) ids.delete(ids.values().next().value!);
+        ids.add(p.orderId);
+      }
       if (p.orderNumber) {
         setAnnouncement(
           t('merchant.board.announce', {

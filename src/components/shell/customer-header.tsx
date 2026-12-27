@@ -25,7 +25,7 @@ export function CustomerHeader() {
             <span aria-hidden className="flex size-9 items-center justify-center rounded-lg bg-brand-500 font-bold text-white">
               {t('brand.name').charAt(0)}
             </span>
-            <span className="hidden text-body-lg font-bold whitespace-nowrap text-ink-900 min-[400px]:inline">{t('brand.name')}</span>
+            <span className="sr-only text-body-lg font-bold whitespace-nowrap text-ink-900 min-[400px]:not-sr-only">{t('brand.name')}</span>
           </Link>
           <AddressPill className="ml-2 hidden sm:inline-flex" />
           <ModeToggle size="sm" className="hidden sm:inline-flex" />

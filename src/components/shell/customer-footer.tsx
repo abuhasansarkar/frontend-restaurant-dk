@@ -30,7 +30,7 @@ export async function CustomerFooter() {
           <p className="text-body-lg font-bold text-ink-900">{t('brand.name')}</p>
           <p className="mt-1 text-body text-ink-600">{t('footer.tagline')}</p>
         </div>
-        <nav aria-label={t('common.menu')}>
+        <nav aria-label={t('footer.navigation')}>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {LINKS.map((link) => (
               <li key={link.label}>

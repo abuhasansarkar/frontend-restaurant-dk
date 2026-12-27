@@ -93,6 +93,7 @@ function AccountPanel() {
 
   return (
     <div className="flex flex-col gap-4">
+      {!query.data.live ? <Alert tone="warning">{t('common.sandboxPayments')}</Alert> : null}
       {returned ? (
         <Alert tone="info" title={t('merchant.paymentAccount.returnedTitle')}>
           {t('merchant.paymentAccount.returnedBody')}
@@ -134,7 +135,7 @@ function AccountPanel() {
           ))}
         </ol>
 
-        {available ? (
+        {available && query.data.live ? (
           <Alert tone="success" className="mt-5" title={t('merchant.paymentAccount.liveTitle')}>
             {t('merchant.paymentAccount.liveBody')}
           </Alert>

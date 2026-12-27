@@ -116,6 +116,8 @@ jobs:
         working-directory: frontend
         run: |
           npm ci
+          npm run api:sync
+          git diff --exit-code -- openapi/openapi.json src/lib/api/schema.d.ts
           npm run build
 
       - name: Install Chromium

@@ -1,5 +1,6 @@
 'use client';
 
+import { SharePosition } from '@/components/delivery-tracking';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useState, type ReactNode } from 'react';
@@ -310,6 +311,7 @@ function TaskDetail({ task }: { task: Task }) {
   return (
     <div className="flex flex-col gap-4 pb-28">
       {active ? <WakeLock /> : null}
+      {online && !queued && ['picked_up', 'out_for_delivery'].includes(task.status) ? <SharePosition key={task.id} taskId={task.id} /> : null}
       <BackLink />
       <header className="flex items-start justify-between gap-2">
         <div>

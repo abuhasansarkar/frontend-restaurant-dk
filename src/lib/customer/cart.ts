@@ -73,7 +73,11 @@ export function useSetCartAddress() {
 /** "Vesterbrogade 10, 1620 København V" starts with the cart address's street and house number. */
 export function sameAddress(cart: Cart | undefined, text: string): boolean {
   const a = cart?.address;
-  return !!a && text.toLocaleLowerCase('da').startsWith(`${a.street} ${a.houseNo}`.toLocaleLowerCase('da'));
+  if (!a) return false;
+  const [street, ...rest] = text.split(',');
+  if (street?.trim().toLocaleLowerCase('da') !== (a.street + ' ' + a.houseNo).trim().toLocaleLowerCase('da')) return false;
+  const postcode = rest.join(',').match(/\b\d{4}\b/)?.[0];
+  return !postcode || postcode === a.postcode;
 }
 
 /**
@@ -85,7 +89,11 @@ export function useSyncCartAddress(cart: Cart | undefined, address: { providerId
   const tried = useRef<string | null>(null);
   const needs = !!cart && !!address && cart.groups.some((g) => g.fulfilment === 'delivery') && !sameAddress(cart, address.text);
   useEffect(() => {
-    if (!needs || !address || tried.current === address.providerId) return;
+    if (!needs) {
+      tried.current = null;
+      return;
+    }
+    if (!address || tried.current === address.providerId) return;
     tried.current = address.providerId;
     setAddress.mutate({ providerId: address.providerId });
   }, [needs, address, setAddress]);

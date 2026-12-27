@@ -22,6 +22,7 @@ import { ReportProblem } from '@/components/customer/report-problem';
 import { comboPartsText } from '@/lib/customer/combo';
 import { nameOf } from '@/lib/customer/localized';
 import { ONLINE_METHODS, PAYMENT_POLL_LIMIT_MS, PAYMENT_POLL_MS, paymentOutcome, type PaymentStatus } from '@/lib/customer/payment';
+import { DeliveryTracking } from '@/components/delivery-tracking';
 import { getSocket, joinRoom } from '@/lib/realtime';
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatMoney, formatPhone, formatTime } from '@/lib/format';
@@ -48,7 +49,7 @@ export function OrderView() {
     if (!active) return;
     const socket = getSocket();
     const leave = joinRoom(`checkout:${checkoutId}`);
-    const onUpdate = () => void refetch();
+    const onUpdate = () => void refetch({ cancelRefetch: false });
     socket.on('order.updated', onUpdate);
     socket.on('connect', onUpdate);
     // Fallback when the socket is down: poll every 30 s.
@@ -107,7 +108,7 @@ export function OrderView() {
         ) : null}
       </header>
       {returned || c.orders.some((o) => o.payment && ONLINE_METHODS.has(o.payment.method)) ? (
-        <PaymentResult checkoutId={c.id} returned={returned} onSettled={() => void refetch()} />
+        <PaymentResult checkoutId={c.id} returned={returned} onSettled={refetch} />
       ) : null}
       {c.orders.map((order) => (
         <OrderCard key={order.id} order={order} checkoutId={c.id} onChanged={() => void checkout.refetch()} signedIn={!!session.data} />
@@ -317,6 +318,7 @@ export function OrderCard({
       ) : (
         <>
           <Stepper order={o} />
+          {['picked_up', 'out_for_delivery'].includes(o.status) && o.fulfilment === 'delivery' ? <DeliveryTracking orderId={o.id} /> : null}
           {!ended ? (
             <p className="tnum text-h3 font-semibold text-ink-900" aria-live="polite">
               {o.scheduledFor
@@ -395,9 +397,10 @@ export function OrderCard({
       {o.payment ? (
         <p className="flex flex-wrap items-center gap-2 text-body text-ink-800">
           <span className="font-semibold">{t(`method.${o.payment.method}`)}</span>
-          {o.payment.amountDueOre > 0 ? (
+          <StatusChip domain="payment" value={o.payment.status} />
+          {['unpaid', 'pending'].includes(o.payment.status) && o.payment.amountDueOre > 0 ? (
             <span>· {t('customer.order.amountDue', { amount: formatMoney(o.payment.amountDueOre, locale) })}</span>
-          ) : o.payment.amountPaidOre > 0 ? (
+          ) : o.payment.status === 'paid' && o.payment.method.startsWith('online_') && o.payment.amountPaidOre > 0 ? (
             <span className="text-success-ink">· {t('customer.order.paidOnline')}</span>
           ) : null}
         </p>

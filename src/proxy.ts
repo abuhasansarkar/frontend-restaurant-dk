@@ -51,5 +51,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Skip Next internals, API routes and any file with an extension (favicon.ico, images, manifest…).
-  matcher: ['/((?!_next/|api/|.*\\.[^/]+$).*)'],
+  matcher: ['/((?!_next/|api/|\\.well-known/|.*\\.[^/]+$).*)'],
 };

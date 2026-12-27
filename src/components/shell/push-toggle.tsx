@@ -10,7 +10,13 @@ import { usePush } from '@/lib/pwa';
 /** Push on/off for this browser (F18 §8). When push can't be used, the reason is shown instead of a switch. */
 export function PushToggle({ description }: { description: MessageKey }) {
   const t = useT();
-  const { state, busy, enable, disable } = usePush();
+  const { state, busy, enable, disable, refresh } = usePush();
+  if (state === 'error')
+    return (
+      <button type="button" className="text-body font-semibold underline" onClick={() => void refresh()}>
+        {t('push.retry')}
+      </button>
+    );
   if (state === 'loading') return <Skeleton className="h-10" />;
   if (state === 'unsupported' || state === 'unavailable' || state === 'denied') {
     return (
@@ -28,7 +34,9 @@ export function PushToggle({ description }: { description: MessageKey }) {
       disabled={busy}
       onCheckedChange={(on) =>
         void (on ? enable() : disable()).then(
-          () => toast.success({ title: t(on ? 'push.on' : 'push.off') }),
+          (changed) => {
+            if (changed) toast.success({ title: t(on ? 'push.on' : 'push.off') });
+          },
           () => toast.error({ title: t('push.failed') }),
         )
       }

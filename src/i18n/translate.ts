@@ -29,6 +29,9 @@ function lookup(messages: Messages, key: string): string | undefined {
  */
 const PLURAL = /\{(\w+), plural, one \{([^{}]*)\} other \{([^{}]*)\}\}/g;
 
+export function paymentBrand(at = new Date()) {
+  return at.getTime() >= Date.parse('2027-01-12T00:00:00+01:00') ? 'Vipps' : 'MobilePay';
+}
 export function createTranslator(messages: Messages): Translate {
   return (key, values) => {
     const template = lookup(messages, key);
@@ -37,7 +40,7 @@ export function createTranslator(messages: Messages): Translate {
       return key;
     }
     const all: Values = { brand: BRAND_NAME, ...values };
-    return template
+    return (template.includes('MobilePay') ? template.replaceAll('MobilePay', paymentBrand()) : template)
       .replace(PLURAL, (match, name: string, one: string, other: string) =>
         name in all ? (Number(all[name]) === 1 ? one : other).replaceAll('#', String(all[name])) : match,
       )

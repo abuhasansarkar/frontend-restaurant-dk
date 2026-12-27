@@ -16,13 +16,27 @@ export function getSocket(): Socket {
 }
 
 /** Join a room now and after every reconnect. Returns a cleanup that stops re-joining. */
+const joins = new Map<string, { users: number; join: () => void }>();
 export function joinRoom(room: string): () => void {
   const s = getSocket();
-  const join = () => s.emit('join', { room });
-  if (s.connected) join();
-  s.on('connect', join);
+  let entry = joins.get(room);
+  if (!entry) {
+    const join = () => {
+      s.emit('join', { room });
+    };
+    entry = { users: 0, join };
+    joins.set(room, entry);
+    if (s.connected) join();
+    s.on('connect', join);
+  }
+  entry.users++;
+  const current = entry;
   return () => {
-    s.off('connect', join);
+    if (--current.users === 0) {
+      s.off('connect', current.join);
+      if (s.connected) s.emit('leave', { room });
+      joins.delete(room);
+    }
   };
 }
 

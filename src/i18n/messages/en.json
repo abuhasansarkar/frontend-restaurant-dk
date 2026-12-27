@@ -7,6 +7,23 @@
     "driver": "{brand} Driver"
   },
   "common": {
+    "recoveryHint": "We could not confirm your order. Try again and we’ll check whether it was received first.",
+    "separateCharges": "You’ll pay {count} restaurants separately. Complete all payments within 30 minutes. Paid orders continue if you cancel the next payment.",
+    "addressRetry": "Could not save the address. Check the floor and door or choose pickup.",
+    "sandboxPayments": "Test mode. No real payments are collected.",
+    "shareHint": "Share your location with the customer and restaurant while this page is open. The last position stays visible for up to 90 seconds.",
+    "sharePosition": "Share location",
+    "stopPosition": "Stop sharing",
+    "gpsFailed": "Could not share location. Check GPS and connectivity.",
+    "positionOld": "Last location at {time}. Follow the status above.",
+    "noPosition": "Live location unavailable. Follow the status above.",
+    "driverPosition": "Driver location",
+    "updatedPosition": "Updated {time}",
+    "estimatedArrival": "Approximate arrival {time}",
+    "workerOffline": "No worker heartbeat in the last 90 seconds.",
+    "workerOnline": "Background worker online",
+    "workerAttention": "Check background jobs",
+    "workerStats": "Updated {time} · Queued {queued} · Wait {seconds}s · Failed {failed} · Overdue payments {overdue}",
     "skipToContent": "Skip to content",
     "save": "Save",
     "cancel": "Cancel",
@@ -292,6 +309,7 @@
     "shells": "Shells"
   },
   "footer": {
+    "navigation": "Footer links",
     "about": "About us",
     "help": "Help",
     "becomePartner": "Become a partner",
@@ -1007,7 +1025,7 @@
       "previewTitle": "Preview with sample data",
       "saved": "The template is saved",
       "test": "Send a test to me",
-      "testSent": "The test is sent ({status})",
+      "testSent": "Test result: {status}",
       "reset": "Back to built-in",
       "resetConfirm": "Delete the customised text and use the built-in text again?",
       "resetDone": "The built-in text is used again",
@@ -3914,6 +3932,17 @@
     }
   },
   "push": {
+    "retry": "Couldn’t check notifications. Retry",
+    "adminBody": "Turn on notifications here, then select a push template below to send a test to your own subscribed devices.",
+    "health": "Push notifications",
+    "browsers": "Registered browsers: {registered}. Used in the past 24 hours: {used}.",
+    "window": "Web and app messages created in the past 24 hours. Sent means accepted for delivery, not confirmed on the device.",
+    "stats": {
+      "sent": "Sent",
+      "queued": "Queued",
+      "skipped": "Skipped",
+      "failed": "Failed"
+    },
     "label": "Push notifications on this device",
     "customerBody": "Get notified when your order is confirmed, ready or on its way.",
     "driverBody": "Get notified about new tasks, even when the app is closed.",
@@ -3922,7 +3951,7 @@
     "denied": "You blocked notifications for this site. Allow them in your browser settings.",
     "on": "Push notifications are on.",
     "off": "Push notifications are off.",
-    "failed": "Push notifications couldn't be switched on. Try again.",
+    "failed": "Could not update push notifications. Try again.",
     "merchantBody": "Get told about new orders on this device, even with the tab closed. Managers also hear about failed deliveries."
   },
   "shell": {

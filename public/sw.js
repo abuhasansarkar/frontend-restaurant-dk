@@ -105,7 +105,13 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || '/', self.location.origin).href;
+  let target = self.location.origin + '/';
+  try {
+    const url = new URL(event.notification.data?.url || '/', self.location.origin);
+    if (url.origin === self.location.origin && !url.username && !url.password && /^https?:$/.test(url.protocol)) target = url.href;
+  } catch {
+    /* Malformed links open the home page. */
+  }
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
