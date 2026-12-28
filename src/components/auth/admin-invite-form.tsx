@@ -17,6 +17,7 @@ import { FormError } from './form-error';
 import { OtpInput } from './otp-input';
 import { PasswordInput } from './password-input';
 import { PasswordStrength } from './password-strength';
+import { QrCode } from './qr-code';
 import { useCountdown } from './use-countdown';
 
 /** `JBSWY3DPEHPK3PXP` → `JBSW Y3DP EHPK 3PXP`, easier to type into an authenticator app. */
@@ -156,6 +157,7 @@ export function AdminInviteForm() {
           </h2>
           <p className="text-body text-ink-700">{t('auth.adminInvite.step1Body')}</p>
           <div className="flex flex-col gap-2 rounded-md border border-border-subtle bg-surface-sunken p-4">
+            <QrCode text={invite.otpauthUrl} label={t('auth.adminInvite.qr')} className="mb-2 w-full max-w-56 self-center rounded-md" />
             <span id="invite-secret-label" className="text-caption font-semibold text-ink-700">
               {t('auth.adminInvite.secret')}
             </span>
