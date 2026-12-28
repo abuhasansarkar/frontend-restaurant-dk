@@ -6,7 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Bike, Check, ShoppingBag, TriangleAlert } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
 import { KdsShell } from '@/components/shell/kds-shell';
-import { staffRestaurants, useSession } from '@/lib/auth/session';
+import { displayName, primaryRole, staffRestaurants, useSession } from '@/lib/auth/session';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format';
 import { useNow, useOrderAlarm } from '@/lib/merchant/alarm';
@@ -48,7 +48,10 @@ export function KitchenDisplay() {
   const t = useT();
   const { rid } = useParams<{ rid: string }>();
   const session = useSession();
-  const restaurantName = session.data ? staffRestaurants(session.data).find((r) => r.id === rid)?.name : undefined;
+  const restaurant = session.data ? staffRestaurants(session.data).find((r) => r.id === rid) : undefined;
+  const role = restaurant && primaryRole(restaurant.roles);
+  // A paired kitchen screen is not a person: it only shows the restaurant.
+  const viewer = session.data?.user.kind === 'person' && role ? `${displayName(session.data)} · ${t(`role.${role}`)}` : undefined;
   const queue = useKitchenQueue(rid);
   useKitchenRoom(rid);
   useWakeLock();
@@ -60,7 +63,7 @@ export function KitchenDisplay() {
   const open = tickets.filter((k) => !k.cancelled && k.status !== 'ready').length;
 
   return (
-    <KdsShell restaurantName={restaurantName} queueCount={open}>
+    <KdsShell restaurantName={restaurant?.name} viewer={viewer} queueCount={open}>
       {alarm.blocked ? (
         <button type="button" onClick={alarm.unlock} className="mb-4 w-full rounded-md bg-kds-accent px-4 py-3 text-left text-body-lg font-bold text-kds-bg">
           {t('merchant.board.enableSound')}

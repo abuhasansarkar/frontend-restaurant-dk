@@ -50,6 +50,33 @@ export function staffRestaurants(session: Session) {
 
 const BACK_OFFICE: readonly StaffRole[] = ['owner', 'manager', 'cashier'];
 
+/** One job the user has: a role in a restaurant, and the screens it opens (locale-free path). */
+export interface Workplace {
+  id: string;
+  name: string;
+  /** The company behind the restaurant. */
+  company: string;
+  role: StaffRole;
+  href: string;
+}
+
+/**
+ * Every place the user works, for "you are <role> at <restaurant>" and the switch between jobs.
+ * The back office covers the kitchen screens, so `kitchen` is listed only on its own; driving is
+ * always its own job because it has its own app.
+ */
+export function workplaces(session: Session): Workplace[] {
+  const companies = new Map(session.memberships.flatMap((m) => m.restaurants.map((r) => [r.id, m.merchantName] as const)));
+  return staffRestaurants(session).flatMap((r) => {
+    const at = { id: r.id, name: r.name, company: companies.get(r.id) ?? '' };
+    const main = primaryRole(r.roles.filter((role) => role !== 'driver'));
+    return [
+      ...(main ? [{ ...at, role: main, href: main === 'kitchen' ? `/kitchen/${r.id}` : `/merchant/${r.id}` }] : []),
+      ...(r.roles.includes('driver') ? [{ ...at, role: 'driver' as const, href: '/delivery' }] : []),
+    ];
+  });
+}
+
 /** The restaurant the back office opened last on this device (see `rememberRestaurant`). */
 const LAST_RESTAURANT_KEY = 'rdk.merchant.lastRestaurant';
 

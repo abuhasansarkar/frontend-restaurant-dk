@@ -1,15 +1,16 @@
 'use client';
 
+import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Store } from 'lucide-react';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { LanguageSwitch } from '@/components/shell/language-switch';
 import { api } from '@/lib/api/client';
-import { SESSION_KEY, useSetSession } from '@/lib/auth/session';
+import { SESSION_KEY, useSession, useSetSession, workplaces } from '@/lib/auth/session';
 import { logoutAll } from '@/lib/customer/account';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { formatPhone } from '@/lib/format';
@@ -72,6 +73,7 @@ export function ProfileView() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-h1 font-bold text-ink-900">{t('customer.profile.title')}</h1>
+      <Work />
       <section className="rounded-lg border border-border-subtle bg-surface p-5 shadow-e1">
         <div className="flex items-center gap-4 border-b border-border-subtle pb-4">
           <Avatar name={name || user.email || '?'} size="lg" />
@@ -149,5 +151,43 @@ export function ProfileView() {
         <p className="mt-2 text-caption text-ink-600">{t('customer.profile.readOnly')}</p>
       </section>
     </div>
+  );
+}
+
+/** For staff and owners: which restaurant they work at and as what. Ordinary customers see nothing. */
+function Work() {
+  const t = useT();
+  const href = useHref();
+  const session = useSession();
+  const places = session.data ? workplaces(session.data) : [];
+  if (!places.length) return null;
+  return (
+    <section aria-labelledby="work-title" className="rounded-lg border border-border-subtle bg-surface p-5 shadow-e1">
+      <h2 id="work-title" className="text-h3 font-bold text-ink-900">
+        {t('customer.profile.work.title')}
+      </h2>
+      <p className="mt-1 text-body text-ink-600">{t('customer.profile.work.body')}</p>
+      <ul className="mt-3 divide-y divide-border-subtle">
+        {places.map((p) => (
+          <li key={`${p.id}:${p.role}`} className="flex flex-wrap items-center gap-3 py-3">
+            <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-md bg-brand-100 text-brand-900">
+              <Store className="size-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-body font-semibold text-ink-900">{p.name}</p>
+              <p className="text-caption text-ink-600">
+                {t(`role.${p.role}`)} · {p.company}
+              </p>
+            </div>
+            <Button asChild size="sm" variant="outline">
+              <Link href={href(p.href)}>
+                {t('customer.profile.work.open')}
+                <span className="sr-only">: {p.name}</span>
+              </Link>
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

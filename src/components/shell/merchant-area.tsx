@@ -6,10 +6,11 @@ import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { AreaFrame, useSessionArea, type AreaState } from '@/components/auth/area-gate';
 import { api } from '@/lib/api/client';
 import { isApiError } from '@/lib/api/errors';
-import { canUseMerchant, displayName, primaryRole, rememberRestaurant, staffRestaurants, type Session } from '@/lib/auth/session';
+import { canUseMerchant, displayName, primaryRole, rememberRestaurant, staffRestaurants, workplaces, type Session, type StaffRole } from '@/lib/auth/session';
+import { useT } from '@/i18n/client';
 import { AppShell } from './app-shell';
-import { RestaurantSwitcher } from './restaurant-switcher';
 import { SupportBar, useSupportMode } from './support-bar';
+import { WorkplaceBadge } from './workplace';
 import { SUPPORT_PERMISSIONS } from '@/lib/api/support-session';
 
 export const MERCHANT_ME_KEY = ['merchant', 'me'] as const;
@@ -17,6 +18,10 @@ export const MERCHANT_ME_KEY = ['merchant', 'me'] as const;
 export interface MerchantContextValue {
   rid: string;
   restaurantName: string;
+  /** The company that runs the restaurant; unknown in a support session. */
+  company?: string;
+  /** The viewer's role in this restaurant. */
+  role?: StaffRole | 'support';
   permissions: ReadonlySet<string>;
   can: (permission: string) => boolean;
 }
@@ -50,9 +55,16 @@ export function MerchantArea({ children }: { children: ReactNode }) {
 
 /** An admin working in the restaurant as support: no `/merchant/me`, the session's fixed permission set. */
 function SupportArea({ mode, children }: { mode: NonNullable<ReturnType<typeof useSupportMode>>; children: ReactNode }) {
+  const t = useT();
   const { state, session } = useSessionArea((s) => !!s.admin?.mfa);
   const permissions = new Set<string>(SUPPORT_PERMISSIONS);
-  const context: MerchantContextValue = { rid: mode.restaurantId, restaurantName: mode.restaurantName, permissions, can: (p) => permissions.has(p) };
+  const context: MerchantContextValue = {
+    rid: mode.restaurantId,
+    restaurantName: mode.restaurantName,
+    role: 'support',
+    permissions,
+    can: (p) => permissions.has(p),
+  };
   return (
     <MerchantContext.Provider value={context}>
       <AreaFrame
@@ -64,7 +76,7 @@ function SupportArea({ mode, children }: { mode: NonNullable<ReturnType<typeof u
             brandKey="brand.business"
             permissions={SUPPORT_PERMISSIONS}
             user={{ name: displayName(session!), roleKey: 'role.support' }}
-            sidebarFooter={<RestaurantSwitcher restaurants={[{ id: mode.restaurantId, name: mode.restaurantName }]} currentId={mode.restaurantId} />}
+            workplace={<WorkplaceBadge name={mode.restaurantName} role={t('shell.workplace.supportSession')} />}
           >
             <SupportBar mode={mode} />
             {page}
@@ -78,6 +90,7 @@ function SupportArea({ mode, children }: { mode: NonNullable<ReturnType<typeof u
 }
 
 function StaffArea({ rid, children }: { rid: string; children: ReactNode }) {
+  const t = useT();
   const { state: sessionState, session } = useSessionArea(allowMerchant);
   const me = useQuery({
     queryKey: MERCHANT_ME_KEY,
@@ -101,8 +114,9 @@ function StaffArea({ rid, children }: { rid: string; children: ReactNode }) {
   }
 
   const permissions = new Set<string>(restaurant?.permissions ?? []);
+  const role = restaurant && primaryRole(me.data!.isOwner ? [...restaurant.roles, 'owner'] : restaurant.roles);
   const context: MerchantContextValue | null = restaurant
-    ? { rid: restaurant.id, restaurantName: restaurant.name, permissions, can: (p) => permissions.has(p) }
+    ? { rid: restaurant.id, restaurantName: restaurant.name, company: me.data!.merchant.name, role, permissions, can: (p) => permissions.has(p) }
     : null;
 
   return (
@@ -110,21 +124,24 @@ function StaffArea({ rid, children }: { rid: string; children: ReactNode }) {
       <AreaFrame
         state={state}
         loginPath="/merchant/login"
-        shell={(page) => {
-          const roles = me.data!.isOwner ? [...restaurant!.roles, 'owner' as const] : restaurant!.roles;
-          const role = primaryRole(roles);
-          return (
-            <AppShell
-              area="merchant"
-              brandKey="brand.business"
-              permissions={restaurant!.permissions}
-              user={{ name: displayName(session!), roleKey: role ? `role.${role}` : undefined }}
-              sidebarFooter={<RestaurantSwitcher restaurants={restaurants} currentId={restaurant!.id} />}
-            >
-              {page}
-            </AppShell>
-          );
-        }}
+        shell={(page) => (
+          <AppShell
+            area="merchant"
+            brandKey="brand.business"
+            permissions={restaurant!.permissions}
+            user={{ name: displayName(session!), roleKey: role ? `role.${role}` : undefined }}
+            workplace={
+              <WorkplaceBadge
+                name={restaurant!.name}
+                role={role ? t(`role.${role}`) : ''}
+                places={workplaces(session!)}
+                isCurrent={(p) => p.id === restaurant!.id && p.role !== 'driver'}
+              />
+            }
+          >
+            {page}
+          </AppShell>
+        )}
       >
         {children}
       </AreaFrame>

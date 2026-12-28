@@ -67,9 +67,9 @@ export function OrderTicket({ order: o, now, defaultPrep, highlight }: { order: 
         highlight && 'ring-2 ring-brand-500 motion-safe:animate-pulse',
       )}
     >
-      <header className="flex items-start justify-between gap-2">
+      <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 id={`ticket-${o.id}`} className="tnum text-h3 font-bold text-ink-900">
+          <h3 id={`ticket-${o.id}`} className="tnum text-h3 font-bold whitespace-nowrap text-ink-900">
             <Link
               href={href(`/merchant/${rid}/orders/${o.id}`)}
               className="underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600"

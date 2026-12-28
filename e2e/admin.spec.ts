@@ -66,6 +66,7 @@ test.describe('support admin', () => {
 
     await expect(page).toHaveURL(new RegExp(`/merchant/${DEMO.restaurantId}$`));
     const banner = page.getByRole('status').filter({ hasText: 'Supportsession hos' });
+    await expect(page.getByRole('banner').getByTestId('workplace')).toContainText('Support · midlertidig adgang');
     await expect(banner).toBeVisible();
     // Only the screens the session allows: menu yes, staff and payments no.
     const nav = page.getByRole('navigation', { name: 'Menu' }).first();

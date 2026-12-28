@@ -64,7 +64,7 @@ function useGrantScope() {
 export function StaffPage() {
   const t = useT();
   const href = useHref();
-  const { rid, can } = useMerchant();
+  const { rid, restaurantName, can } = useMerchant();
   const staff = useStaff(rid);
   const writable = can('staff.write');
   const [query, setQuery] = useState('');
@@ -83,7 +83,11 @@ export function StaffPage() {
       <PageHeader
         className="mb-0"
         title={t('merchant.staff.title')}
-        description={t('merchant.staff.intro')}
+        description={
+          <>
+            <span className="font-semibold text-ink-900">{restaurantName}</span> · {t('merchant.staff.intro')}
+          </>
+        }
         actions={
           writable ? (
             <Button onClick={() => setInviting(true)}>

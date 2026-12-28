@@ -1121,8 +1121,8 @@
       "amount": "Beløb",
       "open": "Åbn",
       "methods": {
-        "online_card": "Kort",
-        "online_mobilepay": "MobilePay"
+        "card": "Kort",
+        "mobilepay": "MobilePay"
       },
       "noSessions": "Ingen betalingssider",
       "noAccounts": "Ingen betalingskonti",
@@ -1599,12 +1599,15 @@
       "summary": "Ordreoversigt",
       "discount": "Rabat",
       "serviceFee": "Servicegebyr",
-      "commission": "Kommission",
       "commissionHint": "Vi tager 0 % kommission af restauranten.",
       "grandTotal": "Samlet",
       "placeOne": "Placér ordre",
       "placeMany": "Placér {count} ordrer",
-      "terms": "Ved at bestille accepterer du vilkårene.",
+      "requiredNote": "Felter med stjerne skal udfyldes. Resten er valgfrit.",
+      "addressRequired": "Vælg en leveringsadresse.",
+      "slotRequired": "Vælg et tidspunkt, eller vælg “Hurtigst muligt”.",
+      "missingTitle": "Mangler, før du kan bestille:",
+      "termsPrefix": "Ved at bestille accepterer du",
       "pickupAt": "Afhentes: {address}",
       "deliveryTo": "Leveres til: {address}",
       "priceChanged": "Priserne er ændret. Tjek den nye total, og placér ordren igen.",
@@ -1717,6 +1720,7 @@
     },
     "account": {
       "title": "Konto",
+      "overview": "Overblik",
       "orders": "Ordrer",
       "favourites": "Favoritter",
       "profile": "Profil",
@@ -1783,7 +1787,12 @@
       "addPhone": "Tilføj nummer",
       "changePhone": "Skift nummer",
       "phoneSaved": "Dit nummer er bekræftet.",
-      "readOnly": "Navn og email kan ikke ændres her endnu. Skriv til support, hvis de skal rettes."
+      "readOnly": "Navn og email kan ikke ændres her endnu. Skriv til support, hvis de skal rettes.",
+      "work": {
+        "title": "Her arbejder du",
+        "body": "Restauranter, hvor du har en rolle. Kun ejeren eller manageren kan ændre den.",
+        "open": "Åbn"
+      }
     },
     "addresses": {
       "title": "Adresser",
@@ -2019,6 +2028,28 @@
     "recent": {
       "title": "Senest set",
       "clear": "Ryd"
+    },
+    "overview": {
+      "title": "Hej, {name}",
+      "titleNoName": "Din konto",
+      "intro": "Dine ordrer, favoritter og oplysninger samlet ét sted.",
+      "activeTitle": "I gang lige nu",
+      "follow": "Følg ordren",
+      "recentTitle": "Seneste ordrer",
+      "seeAll": "Se alle",
+      "favouritesTitle": "Dine favoritter",
+      "savedAddresses": "{count, plural, one {# adresse} other {# adresser}}",
+      "favouriteCount": "{count, plural, one {# restaurant} other {# restauranter}}",
+      "unread": "{count, plural, one {# ny besked} other {# nye beskeder}}",
+      "profileHint": "Navn, telefon og adgangskode",
+      "ordersHint": "Kvitteringer, anmeldelser og genbestilling",
+      "todoEmail": "Din email er ikke bekræftet endnu.",
+      "todoPhone": "Tilføj dit mobilnummer, så restauranten og buddet kan få fat i dig.",
+      "todoPhoneVerify": "Dit mobilnummer er ikke bekræftet endnu.",
+      "privacyHint": "Dine data og samtykker",
+      "noAddresses": "Ingen gemt",
+      "noFavourites": "Ingen endnu",
+      "noUnread": "Intet nyt"
     }
   },
   "merchant": {
@@ -3516,7 +3547,9 @@
         "system": "System",
         "admin": "Platform-support",
         "staff": "Personale",
-        "user": "Bruger"
+        "user": "Bruger",
+        "platform_support": "Platformens support",
+        "invitee": "Inviteret"
       },
       "fields": {
         "name": "Navn",
@@ -3621,7 +3654,8 @@
           "device_created": "tilføjede køkkenskærmen",
           "device_code_issued": "lavede en parringskode til en skærm",
           "device_paired": "blev parret",
-          "device_revoked": "fjernede køkkenskærmen"
+          "device_revoked": "fjernede køkkenskærmen",
+          "device_renamed": "omdøbte køkkenskærmen"
         },
         "order": {
           "cancel": "annullerede en ordre"
@@ -3648,6 +3682,32 @@
         "review": {
           "replied": "svarede på en anmeldelse",
           "reply_edited": "rettede et svar på en anmeldelse"
+        },
+        "admin": {
+          "support_session_started": "åbnede en supportsession",
+          "support_session_ended": "afsluttede en supportsession",
+          "review_published": "offentliggjorde en anmeldelse",
+          "review_hidden": "skjulte en anmeldelse",
+          "complaint_opened": "oprettede en klage",
+          "complaint_updated": "opdaterede en klage"
+        },
+        "auth": {
+          "login": "loggede ind",
+          "step_up_failed": "kunne ikke bekræfte sin identitet"
+        },
+        "customer": {
+          "complaint_opened": "meldte et problem med en ordre"
+        },
+        "merchant": {
+          "applied": "sendte ansøgningen",
+          "approved": "godkendte virksomheden",
+          "rejected": "afviste ansøgningen",
+          "suspended": "suspenderede virksomheden",
+          "reinstated": "genåbnede virksomheden",
+          "pos_grace_started": "gav virksomheden længere tid til at få en terminal"
+        },
+        "payment_account": {
+          "created": "oprettede betalingskontoen"
         }
       }
     },
@@ -4012,6 +4072,18 @@
     "notifications": {
       "labelUnread": "Notifikationer, {count} ulæste",
       "emptyBody": "Her ser du beskeder om nye bestillinger, leveringer og anmeldelser."
+    },
+    "workplace": {
+      "label": "Du arbejder hos",
+      "switch": "skift arbejdsplads",
+      "yours": "Dine arbejdspladser",
+      "supportSession": "Support · midlertidig adgang",
+      "platform": "{brand} platform",
+      "team": {
+        "super": "Superadmin",
+        "support": "Supportteam",
+        "sales": "Salgsteam"
+      }
     }
   }
 }

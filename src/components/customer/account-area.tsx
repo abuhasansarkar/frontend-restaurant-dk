@@ -3,17 +3,21 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Suspense, useEffect, type ReactNode } from 'react';
-import { Bell, Heart, LogOut, MapPin, Receipt, Shield, User } from 'lucide-react';
+import { Bell, Heart, LayoutGrid, LogOut, MapPin, Receipt, Shield, User } from 'lucide-react';
+import { Avatar } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState, PermissionState } from '@/components/ui/states';
-import { useSession, type Session } from '@/lib/auth/session';
+import { displayName, useSession, type Session } from '@/lib/auth/session';
 import { useLogout } from '@/lib/auth/use-logout';
+import { findActiveHref } from '@/components/shell/nav-config';
 import { cn } from '@/lib/cn';
+import { useHydrated } from '@/lib/use-hydrated';
 import type { MessageKey } from '@/i18n/translate';
 import { useHref, useT } from '@/i18n/client';
 import { usePublicPath } from '@/i18n/use-public-path';
 
 const ITEMS: { href: string; label: MessageKey; icon: typeof User }[] = [
+  { href: '/account', label: 'customer.account.overview', icon: LayoutGrid },
   { href: '/account/orders', label: 'customer.account.orders', icon: Receipt },
   {
     href: '/account/favourites',
@@ -46,7 +50,7 @@ export function AccountArea({ children }: { children: ReactNode }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">
       <nav aria-label={t('customer.account.title')} className="lg:sticky lg:top-20">
-        <p className="mb-2 hidden text-caption font-semibold tracking-wide text-ink-600 uppercase lg:block">{t('customer.account.title')}</p>
+        <Identity />
         <Suspense fallback={<NavList />}>
           <ActiveNav />
         </Suspense>
@@ -67,9 +71,11 @@ export function AccountArea({ children }: { children: ReactNode }) {
 /** Shows the page only to a signed-in customer; signed out → sign-in with `next`. */
 export function AccountGate({ children }: { children: ReactNode }) {
   const session = useSession();
+  // Another part of the page may have the session before this part hydrates; start like the server did.
+  const hydrated = useHydrated();
   return (
     <>
-      {session.isPending ? (
+      {!hydrated || session.isPending ? (
         <Skeleton className="h-64 rounded-lg" />
       ) : session.isError ? (
         <ErrorState error={session.error} onRetry={() => session.refetch()} />
@@ -106,7 +112,31 @@ function ToLogin() {
 
 function ActiveNav() {
   const path = usePublicPath();
-  return <NavList active={ITEMS.find((i) => path === i.href || path.startsWith(`${i.href}/`))?.href} />;
+  return (
+    <NavList
+      active={findActiveHref(
+        ITEMS.map((i) => i.href),
+        path,
+      )}
+    />
+  );
+}
+
+/** Whose account this is, above the side menu on large screens. */
+function Identity() {
+  const session = useSession();
+  const hydrated = useHydrated();
+  if (!hydrated || !session.data) return null;
+  const name = displayName(session.data);
+  return (
+    <div className="mb-3 hidden items-center gap-3 border-b border-border-subtle px-3 pb-4 lg:flex">
+      <Avatar name={name} />
+      <div className="min-w-0">
+        <p className="truncate text-body font-semibold text-ink-900">{name}</p>
+        {session.data.user.email && session.data.user.email !== name ? <p className="truncate text-caption text-ink-600">{session.data.user.email}</p> : null}
+      </div>
+    </div>
+  );
 }
 
 function NavList({ active }: { active?: string }) {

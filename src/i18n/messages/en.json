@@ -1121,8 +1121,8 @@
       "amount": "Amount",
       "open": "Open",
       "methods": {
-        "online_card": "Card",
-        "online_mobilepay": "MobilePay"
+        "card": "Card",
+        "mobilepay": "MobilePay"
       },
       "noSessions": "No payment pages",
       "noAccounts": "No payment accounts",
@@ -1599,12 +1599,15 @@
       "summary": "Order summary",
       "discount": "Discount",
       "serviceFee": "Service fee",
-      "commission": "Commission",
       "commissionHint": "We take 0% commission from the restaurant.",
       "grandTotal": "Total",
       "placeOne": "Place order",
       "placeMany": "Place {count} orders",
-      "terms": "By ordering you accept the terms.",
+      "requiredNote": "Fields with a star are required. The rest is optional.",
+      "addressRequired": "Choose a delivery address.",
+      "slotRequired": "Choose a time, or choose “As soon as possible”.",
+      "missingTitle": "Still needed before you can order:",
+      "termsPrefix": "By ordering you accept the",
       "pickupAt": "Pickup: {address}",
       "deliveryTo": "Delivered to: {address}",
       "priceChanged": "Prices have changed. Check the new total and place the order again.",
@@ -1717,6 +1720,7 @@
     },
     "account": {
       "title": "Account",
+      "overview": "Overview",
       "orders": "Orders",
       "favourites": "Favourites",
       "profile": "Profile",
@@ -1783,7 +1787,12 @@
       "addPhone": "Add number",
       "changePhone": "Change number",
       "phoneSaved": "Your number is verified.",
-      "readOnly": "Name and email can't be changed here yet. Write to support if they need correcting."
+      "readOnly": "Name and email can't be changed here yet. Write to support if they need correcting.",
+      "work": {
+        "title": "Where you work",
+        "body": "Restaurants where you have a role. Only the owner or manager can change it.",
+        "open": "Open"
+      }
     },
     "addresses": {
       "title": "Addresses",
@@ -2019,6 +2028,28 @@
     "recent": {
       "title": "Recently viewed",
       "clear": "Clear"
+    },
+    "overview": {
+      "title": "Hi, {name}",
+      "titleNoName": "Your account",
+      "intro": "Your orders, favourites and details in one place.",
+      "activeTitle": "In progress right now",
+      "follow": "Follow order",
+      "recentTitle": "Recent orders",
+      "seeAll": "See all",
+      "favouritesTitle": "Your favourites",
+      "savedAddresses": "{count, plural, one {# address} other {# addresses}}",
+      "favouriteCount": "{count, plural, one {# restaurant} other {# restaurants}}",
+      "unread": "{count, plural, one {# new message} other {# new messages}}",
+      "profileHint": "Name, phone and password",
+      "ordersHint": "Receipts, reviews and reorder",
+      "todoEmail": "Your email is not verified yet.",
+      "todoPhone": "Add your mobile number, so the restaurant and the driver can reach you.",
+      "todoPhoneVerify": "Your mobile number is not verified yet.",
+      "privacyHint": "Your data and consents",
+      "noAddresses": "None saved",
+      "noFavourites": "None yet",
+      "noUnread": "Nothing new"
     }
   },
   "merchant": {
@@ -3516,7 +3547,9 @@
         "system": "System",
         "admin": "Platform support",
         "staff": "Staff",
-        "user": "User"
+        "user": "User",
+        "platform_support": "Platform support",
+        "invitee": "Invited"
       },
       "fields": {
         "name": "Name",
@@ -3621,7 +3654,8 @@
           "device_created": "added the kitchen screen",
           "device_code_issued": "issued a pairing code for a screen",
           "device_paired": "was paired",
-          "device_revoked": "removed the kitchen screen"
+          "device_revoked": "removed the kitchen screen",
+          "device_renamed": "renamed the kitchen screen"
         },
         "order": {
           "cancel": "cancelled an order"
@@ -3648,6 +3682,32 @@
         "review": {
           "replied": "replied to a review",
           "reply_edited": "edited a review reply"
+        },
+        "admin": {
+          "support_session_started": "opened a support session",
+          "support_session_ended": "ended a support session",
+          "review_published": "published a review",
+          "review_hidden": "hid a review",
+          "complaint_opened": "opened a complaint",
+          "complaint_updated": "updated a complaint"
+        },
+        "auth": {
+          "login": "signed in",
+          "step_up_failed": "could not confirm their identity"
+        },
+        "customer": {
+          "complaint_opened": "reported a problem with an order"
+        },
+        "merchant": {
+          "applied": "sent the application",
+          "approved": "approved the business",
+          "rejected": "rejected the application",
+          "suspended": "suspended the business",
+          "reinstated": "reinstated the business",
+          "pos_grace_started": "gave the business more time to get a terminal"
+        },
+        "payment_account": {
+          "created": "created the payment account"
         }
       }
     },
@@ -4012,6 +4072,18 @@
     "notifications": {
       "labelUnread": "Notifications, {count} unread",
       "emptyBody": "Messages about new orders, deliveries and reviews show up here."
+    },
+    "workplace": {
+      "label": "You work at",
+      "switch": "switch workplace",
+      "yours": "Your workplaces",
+      "supportSession": "Support · temporary access",
+      "platform": "{brand} platform",
+      "team": {
+        "super": "Super admin",
+        "support": "Support team",
+        "sales": "Sales team"
+      }
     }
   }
 }

@@ -29,6 +29,8 @@ export function PhoneVerify({
   verifiedPhone,
   onVerified,
   onChange,
+  required,
+  requiredError,
 }: {
   purpose: Purpose;
   initialPhone?: string | null;
@@ -37,6 +39,10 @@ export function PhoneVerify({
   onVerified: (result: VerifyResult, phone: string) => void;
   /** The user wants to use another number. */
   onChange: () => void;
+  /** Marks the number as required (checkout). */
+  required?: boolean;
+  /** Shown at the field when the form was sent without a verified number. */
+  requiredError?: string;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -65,7 +71,13 @@ export function PhoneVerify({
     setError(null);
     try {
       const { data } = await api.POST('/api/v1/auth/otp/request', { body: { phone: normalised, purpose, locale } });
-      setSentTo(data?.phone ?? normalised);
+      const to = data?.phone ?? normalised;
+      if (data?.codeRequired === false) {
+        // Local development (DEV_SKIP_PHONE_OTP): no SMS was sent and any code is accepted.
+        await confirm(to, '000000');
+        return;
+      }
+      setSentTo(to);
       setCode('');
     } catch (err) {
       setError(message(err));
@@ -74,14 +86,18 @@ export function PhoneVerify({
     }
   }
 
+  async function confirm(to: string, value: string) {
+    const { data } = await api.POST('/api/v1/auth/otp/verify', { body: { phone: to, purpose, code: value } });
+    onVerified(data as VerifyResult, to);
+    setSentTo(null);
+  }
+
   async function verify(value: string) {
     if (!sentTo || value.length !== 6 || busy) return;
     setBusy(true);
     setError(null);
     try {
-      const { data } = await api.POST('/api/v1/auth/otp/verify', { body: { phone: sentTo, purpose, code: value } });
-      onVerified(data as VerifyResult, sentTo);
-      setSentTo(null);
+      await confirm(sentTo, value);
     } catch (err) {
       setError(message(err));
       setCode('');
@@ -112,12 +128,14 @@ export function PhoneVerify({
       {!sentTo ? (
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-end gap-3">
-            <Field label={t('customer.checkout.phone')} className="min-w-56 flex-1">
+            <Field label={t('customer.checkout.phone')} required={required} className="min-w-56 flex-1">
               <Input
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
                 value={phone}
+                aria-invalid={!!requiredError || undefined}
+                aria-describedby="phone-help"
                 placeholder={t('customer.checkout.phonePlaceholder')}
                 onChange={(e) => setPhone(e.target.value)}
                 onKeyDown={(e) => {
@@ -128,17 +146,21 @@ export function PhoneVerify({
                 }}
               />
             </Field>
-            <Button variant="secondary" loading={busy} disabled={blocked} onClick={send}>
+            <Button variant="secondary" loading={busy} disabled={blocked} onClick={send} className="h-11">
               {t('customer.checkout.sendCode')}
             </Button>
           </div>
-          <p className="text-caption text-ink-600">{t('customer.checkout.phoneHint')}</p>
+          <div id="phone-help" className="flex flex-col gap-1 text-caption">
+            {requiredError ? <p className="text-danger-ink">{requiredError}</p> : null}
+            <p className="text-ink-600">{t('customer.checkout.phoneHint')}</p>
+          </div>
         </div>
       ) : (
         <div className="flex flex-col gap-3">
           <p id="otp-help" className="text-body text-ink-800">
             {t('customer.checkout.codeSent', { phone: formatPhone(sentTo) })}
           </p>
+          {requiredError ? <p className="text-caption text-danger-ink">{requiredError}</p> : null}
           <span id="otp-label" className="sr-only">
             {t('customer.checkout.codeLabel')}
           </span>

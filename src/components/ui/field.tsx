@@ -36,6 +36,15 @@ export interface FieldProps {
   children: ReactNode;
 }
 
+/** The red star of a required field. Hidden from screen readers: the control itself says it is required. */
+export function RequiredMark() {
+  return (
+    <span aria-hidden className="ml-0.5 text-danger">
+      *
+    </span>
+  );
+}
+
 /** Label + control + hint + error, wired with aria-describedby and aria-invalid. */
 export function Field({ label, hint, error, required, optionalText, className, id, children }: FieldProps) {
   const generated = useId();
@@ -49,13 +58,7 @@ export function Field({ label, hint, error, required, optionalText, className, i
       <div className={cn('flex flex-col gap-1.5', className)}>
         <label htmlFor={fieldId} className="text-caption font-semibold text-ink-900">
           {label}
-          {required ? (
-            <span aria-hidden className="ml-0.5 text-danger">
-              *
-            </span>
-          ) : optionalText ? (
-            <span className="ml-1 font-normal text-ink-500">({optionalText})</span>
-          ) : null}
+          {required ? <RequiredMark /> : optionalText ? <span className="ml-1 font-normal text-ink-500">({optionalText})</span> : null}
         </label>
         {children}
         {error ? (

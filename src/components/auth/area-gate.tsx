@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ErrorState, PermissionState } from '@/components/ui/states';
 import { useSession, type Session } from '@/lib/auth/session';
 import { useLogout } from '@/lib/auth/use-logout';
+import { useHydrated } from '@/lib/use-hydrated';
 import { useT } from '@/i18n/client';
 import { FullPageLoading, RedirectToLogin } from './require-session';
 
@@ -60,7 +61,10 @@ export function AreaGate({ children }: { children: ReactNode }) {
   const t = useT();
   const { state, loginPath, tone } = useContext(AreaContext);
   const logout = useLogout(loginPath);
+  // The layout may know the session before this page hydrates; start like the server did.
+  const hydrated = useHydrated();
 
+  if (!hydrated) return <FullPageLoading tone={tone} />;
   switch (state.status) {
     case 'ready':
       return <>{children}</>;

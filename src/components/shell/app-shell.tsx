@@ -31,8 +31,8 @@ export type AppShellProps = AreaProps & {
   brandKey: MessageKey;
   /** Extra top-bar controls (merchant: live dot, pause control; admin: env badge). */
   topBarExtra?: ReactNode;
-  /** Bottom of the sidebar (restaurant switcher, role badge, help). */
-  sidebarFooter?: ReactNode;
+  /** Start of the top bar at every width: where the viewer works and as what (`WorkplaceBadge`). */
+  workplace: ReactNode;
   children: ReactNode;
 };
 
@@ -134,7 +134,7 @@ export function SkipLink() {
 }
 
 export function AppShell(props: AppShellProps) {
-  const { user, brandKey, topBarExtra, sidebarFooter, children } = props;
+  const { user, brandKey, topBarExtra, workplace, children } = props;
   const area: AreaProps = props.area === 'admin' ? { area: 'admin', role: props.role } : { area: 'merchant', permissions: props.permissions };
   const t = useT();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -153,7 +153,6 @@ export function AppShell(props: AppShellProps) {
         <Suspense fallback={<NavFallback />}>
           <NavList area={area} variant="sidebar" />
         </Suspense>
-        {sidebarFooter ? <div className="hidden border-t border-border-subtle p-3 xl:block">{sidebarFooter}</div> : null}
       </aside>
 
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
@@ -165,7 +164,6 @@ export function AppShell(props: AppShellProps) {
             <Suspense fallback={<NavFallback />}>
               <NavList area={area} variant="drawer" onNavigate={() => setDrawerOpen(false)} />
             </Suspense>
-            {sidebarFooter ? <div className="border-t border-border-subtle p-3">{sidebarFooter}</div> : null}
           </div>
         </SheetContent>
       </Sheet>
@@ -175,10 +173,7 @@ export function AppShell(props: AppShellProps) {
           <IconButton label={t('common.openMenu')} className="md:hidden" onClick={() => setDrawerOpen(true)}>
             <Menu />
           </IconButton>
-          <span className="md:hidden">
-            <Wordmark brandKey={brandKey} compact />
-          </span>
-          <div className="flex-1" />
+          <div className="flex min-w-0 flex-1">{workplace}</div>
           {topBarExtra}
           <LanguageSwitch className="hidden sm:inline-flex" />
           <NotificationBell />

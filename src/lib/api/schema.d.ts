@@ -755,7 +755,7 @@ export interface paths {
         put?: never;
         /**
          * Send an SMS code
-         * @description `verify_phone` requires a signed-in user; `guest_checkout` is public. Limits: 3 per phone per 15 min, 10 per day, 5 per IP per hour.
+         * @description `verify_phone` requires a signed-in user; `guest_checkout` is public. Limits: 3 per phone per 15 min, 10 per day, 5 per IP per hour. `codeRequired` is false only in local development with DEV_SKIP_PHONE_OTP=true: no SMS is sent and `/auth/otp/verify` accepts any 6 digits.
          */
         post: {
             parameters: {
@@ -785,6 +785,7 @@ export interface paths {
                         "application/json": {
                             phone: string;
                             expiresInSeconds: number;
+                            codeRequired: boolean;
                         };
                     };
                 };

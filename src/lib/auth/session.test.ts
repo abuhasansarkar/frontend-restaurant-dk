@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { displayName, landingPath, pickRestaurant, primaryRole, safeNext, type Session, type StaffRole } from './session';
+import { displayName, landingPath, pickRestaurant, primaryRole, safeNext, workplaces, type Session, type StaffRole } from './session';
 
 /** A minimal session: only the fields the helpers read. */
 function session(opts: { kind?: string; admin?: boolean; owner?: boolean; roles?: StaffRole[]; firstName?: string }): Session {
@@ -17,6 +17,32 @@ describe('safeNext (AU01 §8)', () => {
   });
   it.each(['//evil.example/x', 'https://evil.example', '/\\evil.example', 'javascript:alert(1)', '', null, undefined])('rejects %s', (value) => {
     expect(safeNext(value)).toBeNull();
+  });
+});
+
+describe('workplaces', () => {
+  const at = (id: string, name: string, roles: StaffRole[]) => ({ id, name, status: 'live', roles });
+  const worker = (isOwner: boolean, restaurants: ReturnType<typeof at>[]) =>
+    ({ ...session({}), memberships: [{ merchantId: 'm1', merchantName: 'Madhus ApS', isOwner, restaurants }] }) as unknown as Session;
+
+  it('names the restaurant, the company, the role and its screens', () => {
+    expect(workplaces(worker(false, [at('r1', 'Pizza Bar', ['cashier', 'kitchen'])]))).toEqual([
+      { id: 'r1', name: 'Pizza Bar', company: 'Madhus ApS', role: 'cashier', href: '/merchant/r1' },
+    ]);
+    expect(workplaces(worker(false, [at('r1', 'Pizza Bar', ['kitchen'])]))[0]).toMatchObject({ role: 'kitchen', href: '/kitchen/r1' });
+  });
+  it('keeps different roles in different restaurants apart, and driving as its own job', () => {
+    const jobs = workplaces(worker(false, [at('r1', 'Pizza Bar', ['manager', 'driver']), at('r2', 'Sushi', ['driver'])]));
+    expect(jobs.map((j) => [j.name, j.role, j.href])).toEqual([
+      ['Pizza Bar', 'manager', '/merchant/r1'],
+      ['Pizza Bar', 'driver', '/delivery'],
+      ['Sushi', 'driver', '/delivery'],
+    ]);
+  });
+  it('makes an owner the owner of every restaurant, and gives customers and applicants none', () => {
+    expect(workplaces(worker(true, [at('r1', 'A', []), at('r2', 'B', [])])).map((j) => j.role)).toEqual(['owner', 'owner']);
+    expect(workplaces(worker(true, []))).toEqual([]);
+    expect(workplaces(session({}))).toEqual([]);
   });
 });
 

@@ -9,7 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, ArrowLeft, Lock, MapPin, ShoppingBag } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Field, Input, NativeSelect, Textarea } from '@/components/ui/field';
+import { Field, Input, NativeSelect, RequiredMark, Textarea } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { FullPageLoading } from '@/components/auth/require-session';
@@ -21,6 +21,8 @@ import { CART_KEY, sameAddress, useCart, useSetCartAddress, useSetPrefs, useSync
 import { guestPhone, placeCheckout, useQuote, useSlots, type PaymentMethod, type PlaceBody, type QuoteBody, type QuoteGroup } from '@/lib/customer/checkout';
 import { ONLINE_METHODS, alignOnlineMethod, effectiveMethod } from '@/lib/customer/payment';
 import { customerErrorMessage } from '@/lib/customer/errors';
+import { comboPartsText } from '@/lib/customer/combo';
+import { nameOf } from '@/lib/customer/localized';
 import { useHydrated } from '@/lib/use-hydrated';
 import { useLocationState } from '@/lib/customer/location';
 import { usePlatformStatus } from '@/lib/customer/platform';
@@ -37,6 +39,26 @@ interface GroupChoice {
   /** The applied code (sent to quote and checkout). */
   coupon?: string;
   note?: string;
+  /** "Schedule" (true) or "as soon as possible" (false) was chosen; unset = what the cart says. */
+  scheduling?: boolean;
+}
+
+/** Something the customer still has to do before ordering, and the element to go to. */
+interface Missing {
+  id: string;
+  text: string;
+}
+
+const isScheduling = (group: CartGroup, choice?: GroupChoice) => choice?.scheduling ?? !!group.scheduledFor;
+
+/** Scrolls to a part of the form and focuses its first control. */
+function goTo(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+  const control = el.matches('input, select, button') ? el : el.querySelector<HTMLElement>('input:not(:disabled), select, button');
+  control?.focus({ preventScroll: true });
 }
 
 const COUPON_CODES = [
@@ -77,11 +99,12 @@ function useCouponText() {
   };
 }
 
-function Section({ title, children, id }: { title: string; children: ReactNode; id: string }) {
+function Section({ title, children, id, required }: { title: string; children: ReactNode; id: string; required?: boolean }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4 rounded-lg border border-border-subtle bg-surface p-5 shadow-e1">
       <h2 id={id} className="text-h3 font-bold text-ink-900">
         {title}
+        {required ? <RequiredMark /> : null}
       </h2>
       {children}
     </section>
@@ -102,9 +125,13 @@ export function CheckoutView() {
   const location = useLocationState();
   const addressSave = useSyncCartAddress(cart.data, location?.address);
   const couponText = useCouponText();
+  const issueText = useIssueText();
   const platform = usePlatformStatus();
 
   const [name, setName] = useState<string | null>(null);
+  const [nameLeft, setNameLeft] = useState(false);
+  /** The order button was pressed while something was missing: show it at the fields too. */
+  const [tried, setTried] = useState(false);
   const [guestVerified, setGuestVerified] = useState<string | null>(() => guestPhone.get());
   const [userPhoneEditing, setUserPhoneEditing] = useState(false);
   const [choices, setChoices] = useState<Record<string, GroupChoice>>({});
@@ -194,20 +221,36 @@ export function CheckoutView() {
   const hasDelivery = groups.some((g) => g.fulfilment === 'delivery');
   const maintenance = !!platform.data?.maintenance;
   const charges = quoteGroups.filter((q) => ONLINE_METHODS.has(methodFor(q.restaurant.id) ?? '')).length;
-  const ready =
-    (!hasDelivery || (!addressSave.isError && !addressSave.isPending)) &&
-    !placing &&
-    !!quote.data?.orderable &&
+  const addressMissing = hasDelivery && (!a || addressSave.isError);
+  const missing: Missing[] = [];
+  if (!contactName) missing.push({ id: 'checkout-name', text: t('customer.checkout.contactRequired') });
+  if (!verifiedPhone) missing.push({ id: 'checkout-phone', text: t('customer.checkout.phoneNotVerified') });
+  if (addressMissing) missing.push({ id: 'checkout-address', text: t('customer.checkout.addressRequired') });
+  for (const g of groups) {
+    const prefix = groups.length > 1 ? `${g.restaurant.name}: ` : '';
+    if (isScheduling(g, choices[g.restaurant.id]) && !g.scheduledFor)
+      missing.push({ id: `time-${g.restaurant.id}`, text: prefix + t('customer.checkout.slotRequired') });
+    for (const issue of (quoteFor(g.restaurant.id)?.issues ?? []) as CartGroup['issues'])
+      if (issue.blocking && !(addressMissing && issue.code === 'ADDRESS_REQUIRED'))
+        missing.push({ id: `checkout-group-${g.restaurant.id}`, text: prefix + issueText(issue) });
+  }
+  // The answers above are settled: nothing is being saved or priced right now.
+  const settled =
+    !!quote.data &&
     !quote.isFetching &&
-    !!contactName &&
-    !!verifiedPhone &&
-    !maintenance;
+    !(hasDelivery && addressSave.isPending) &&
+    groups.every((g) => isScheduling(g, choices[g.restaurant.id]) || !g.scheduledFor);
+  const canPress = settled && !placing && !maintenance;
+  const ready = canPress && !missing.length && !!quote.data?.orderable;
 
   async function place() {
     setFormError(null);
-    if (!contactName) return setFormError(t('customer.checkout.contactRequired'));
-    if (!verifiedPhone) return setFormError(t('customer.checkout.phoneNotVerified'));
-    if (!quote.data) return;
+    if (missing.length) {
+      setTried(true);
+      goTo(missing[0]!.id);
+      return;
+    }
+    if (!quote.data || !verifiedPhone) return;
     const body: PlaceBody = {
       contact: { name: contactName },
       locale,
@@ -308,6 +351,12 @@ export function CheckoutView() {
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
         <div className="flex flex-col gap-4">
+          <p className="text-caption text-ink-700">
+            <span aria-hidden className="font-semibold text-danger">
+              *{' '}
+            </span>
+            {t('customer.checkout.requiredNote')}
+          </p>
           <Section id="contact-title" title={t('customer.checkout.contact')}>
             {!user ? (
               <p className="text-body text-ink-800">
@@ -317,27 +366,43 @@ export function CheckoutView() {
                 </Link>
               </p>
             ) : null}
-            <Field label={t('customer.checkout.name')} className="max-w-md">
-              <Input autoComplete="name" value={name ?? defaultName} maxLength={80} onChange={(e) => setName(e.target.value)} />
+            <Field
+              id="checkout-name"
+              label={t('customer.checkout.name')}
+              required
+              error={(tried || nameLeft) && !contactName ? t('customer.checkout.contactRequired') : undefined}
+              className="max-w-md"
+            >
+              <Input
+                autoComplete="name"
+                value={name ?? defaultName}
+                maxLength={80}
+                onChange={(e) => setName(e.target.value)}
+                onBlur={() => setNameLeft(true)}
+              />
             </Field>
-            <PhoneVerify
-              purpose={user ? 'verify_phone' : 'guest_checkout'}
-              initialPhone={user?.phone}
-              verifiedPhone={verifiedPhone}
-              onChange={() => (user ? setUserPhoneEditing(true) : (guestPhone.clear(), setGuestVerified(null)))}
-              onVerified={(result, phone) => {
-                if ('user' in result) {
-                  setSession(result as Schemas['Session']);
-                  setUserPhoneEditing(false);
-                } else {
-                  guestPhone.set(phone);
-                  setGuestVerified(phone);
-                }
-              }}
-            />
+            <div id="checkout-phone">
+              <PhoneVerify
+                required
+                requiredError={tried ? t('customer.checkout.phoneNotVerified') : undefined}
+                purpose={user ? 'verify_phone' : 'guest_checkout'}
+                initialPhone={user?.phone}
+                verifiedPhone={verifiedPhone}
+                onChange={() => (user ? setUserPhoneEditing(true) : (guestPhone.clear(), setGuestVerified(null)))}
+                onVerified={(result, phone) => {
+                  if ('user' in result) {
+                    setSession(result as Schemas['Session']);
+                    setUserPhoneEditing(false);
+                  } else {
+                    guestPhone.set(phone);
+                    setGuestVerified(phone);
+                  }
+                }}
+              />
+            </div>
           </Section>
 
-          {hasDelivery ? <AddressSection key={location?.address?.providerId} setAddress={addressSave} /> : null}
+          {hasDelivery ? <AddressSection key={location?.address?.providerId} setAddress={addressSave} showMissing={tried} /> : null}
 
           {groups.map((group) => (
             <GroupSection
@@ -346,6 +411,7 @@ export function CheckoutView() {
               quote={quoteFor(group.restaurant.id)}
               choice={choices[group.restaurant.id] ?? {}}
               method={methodFor(group.restaurant.id)}
+              showMissing={tried}
               onChoice={(patch) => update(group.restaurant.id, patch)}
             />
           ))}
@@ -366,34 +432,62 @@ export function CheckoutView() {
             <div aria-busy={quote.isFetching} className={cn('flex flex-col gap-4', quote.isFetching && 'opacity-60')}>
               {charges > 1 ? <Alert tone="info">{t('common.separateCharges', { count: charges })}</Alert> : null}
               {quoteGroups.map((q) => (
-                <QuoteSummary key={q.restaurant.id} quote={q} />
+                <QuoteSummary key={q.restaurant.id} quote={q} lines={groups.find((g) => g.restaurant.id === q.restaurant.id)?.lines ?? []} />
               ))}
               <p className="tnum flex justify-between border-t border-border-subtle pt-3 text-h3 font-bold text-ink-900">
                 <span>{t('customer.checkout.grandTotal')}</span>
                 <span>{formatMoney(quote.data.totalOre, locale)}</span>
               </p>
-              <p className="flex justify-between text-caption text-ink-600">
-                <span>{t('customer.checkout.commission')}: 0 %</span>
-                <span>{t('customer.checkout.commissionHint')}</span>
-              </p>
+              <p className="text-caption text-ink-600">{t('customer.checkout.commissionHint')}</p>
             </div>
           )}
           {maintenance ? <Alert tone="warning">{t('customer.maintenance.checkout')}</Alert> : null}
           <FormError message={formError} />
+          {settled && missing.length ? (
+            <div id="checkout-missing" className="rounded-md border border-warning/40 bg-warning-tint p-3 text-caption text-ink-900">
+              <p className="font-semibold">{t('customer.checkout.missingTitle')}</p>
+              <ul className="mt-1 flex flex-col">
+                {missing.map((m) => (
+                  <li key={m.id + m.text}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTried(true);
+                        goTo(m.id);
+                      }}
+                      className="min-h-8 py-1 text-left underline underline-offset-2 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-brand-600"
+                    >
+                      {m.text}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border-subtle bg-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:static lg:border-0 lg:p-0">
-            <Button size="xl" block loading={placing} disabled={!ready} onClick={place}>
+            <Button size="xl" block loading={placing} disabled={!canPress} aria-describedby={missing.length ? 'checkout-missing' : undefined} onClick={place}>
               {placeLabel}
               {quote.data ? ` · ${formatMoney(quote.data.totalOre, locale)}` : ''}
             </Button>
           </div>
-          <p className="text-caption text-ink-600">{t('customer.checkout.terms')}</p>
+          <p className="text-caption text-ink-600">
+            {t('customer.checkout.termsPrefix')}{' '}
+            <Link href={href('/terms')} target="_blank" className="font-semibold text-brand-800 underline">
+              {t('auth.register.terms')}
+            </Link>{' '}
+            {t('auth.register.and')}{' '}
+            <Link href={href('/privacy')} target="_blank" className="font-semibold text-brand-800 underline">
+              {t('auth.register.privacy')}
+            </Link>
+            .
+          </p>
         </aside>
       </div>
     </div>
   );
 }
 
-function AddressSection({ setAddress }: { setAddress: ReturnType<typeof useSetCartAddress> }) {
+function AddressSection({ setAddress, showMissing }: { setAddress: ReturnType<typeof useSetCartAddress>; showMissing: boolean }) {
   const t = useT();
   const cart = useCart();
   const location = useLocationState();
@@ -411,10 +505,10 @@ function AddressSection({ setAddress }: { setAddress: ReturnType<typeof useSetCa
   }
 
   return (
-    <Section id="address-title" title={t('customer.checkout.address')}>
-      <div className="flex flex-wrap items-center gap-3">
+    <Section id="address-title" title={t('customer.checkout.address')} required>
+      <div id="checkout-address" className="flex flex-wrap items-center gap-3">
         <MapPin aria-hidden className="size-5 text-brand-700" />
-        <p className="min-w-48 flex-1 text-body text-ink-900">
+        <p className={cn('min-w-48 flex-1 text-body', !address && showMissing ? 'text-danger-ink' : 'text-ink-900')}>
           {address ? `${address.street} ${address.houseNo}, ${address.postcode} ${address.city}` : t('customer.checkout.chooseAddress')}
         </p>
         <AddressPill />
@@ -442,7 +536,7 @@ function AddressSection({ setAddress }: { setAddress: ReturnType<typeof useSetCa
       {address ? (
         <div className="flex flex-col gap-1.5">
           <div className="grid max-w-md grid-cols-2 gap-3">
-            <Field label={t('customer.address.floor')}>
+            <Field label={t('customer.address.floor')} optionalText={t('common.optional')}>
               <Input
                 autoComplete="address-line2"
                 maxLength={10}
@@ -452,7 +546,7 @@ function AddressSection({ setAddress }: { setAddress: ReturnType<typeof useSetCa
                 onBlur={save}
               />
             </Field>
-            <Field label={t('customer.address.door')}>
+            <Field label={t('customer.address.door')} optionalText={t('common.optional')}>
               <Input
                 autoComplete="address-line3"
                 maxLength={10}
@@ -475,12 +569,14 @@ function GroupSection({
   quote,
   choice,
   method,
+  showMissing,
   onChoice,
 }: {
   group: CartGroup;
   quote: QuoteGroup | undefined;
   choice: GroupChoice;
   method: PaymentMethod | undefined;
+  showMissing: boolean;
   onChoice: (patch: GroupChoice) => void;
 }) {
   const t = useT();
@@ -490,7 +586,9 @@ function GroupSection({
   const couponText = useCouponText();
   const id = group.restaurant.id;
   const name = group.restaurant.name ?? '';
-  const [scheduling, setScheduling] = useState(!!group.scheduledFor);
+  const scheduling = isScheduling(group, choice);
+  const setScheduling = (value: boolean) => onChoice({ scheduling: value });
+  const slotMissing = scheduling && !group.scheduledFor;
   const slots = useSlots(id, group.fulfilment, scheduling);
   const [couponInput, setCouponInput] = useState('');
   const [prefsError, setPrefsError] = useState<string | null>(null);
@@ -499,7 +597,12 @@ function GroupSection({
     setPrefsError(null);
     prefs.mutate(
       { restaurantId: id, fulfilment: patch.fulfilment ?? group.fulfilment, scheduledFor: patch.scheduledFor ?? null, note: group.note },
-      { onError: (err) => setPrefsError(customerErrorMessage(t, err)) },
+      {
+        onError: (err) => {
+          setPrefsError(customerErrorMessage(t, err));
+          onChoice({ scheduling: undefined }); // back to what the cart still says
+        },
+      },
     );
   }
 
@@ -514,7 +617,7 @@ function GroupSection({
   return (
     <Section id={`group-${id}-title`} title={name}>
       {issues.length ? (
-        <ul className="flex flex-col gap-1">
+        <ul id={`checkout-group-${id}`} className="flex flex-col gap-1">
           {issues.map((issue, i) => (
             <li key={`${issue.code}-${i}`} className={cn('flex items-start gap-2 text-caption', issue.blocking ? 'text-danger-ink' : 'text-warning-ink')}>
               <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
@@ -526,14 +629,17 @@ function GroupSection({
       <FormError message={prefsError} />
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-body font-semibold text-ink-900">{t('customer.mode.label')}</legend>
+        <legend className="mb-2 text-body font-semibold text-ink-900">
+          {t('customer.mode.label')}
+          <RequiredMark />
+        </legend>
         <div className="flex flex-wrap gap-2">
           {(['delivery', 'pickup'] as const).map((value) => (
             <label key={value} className={choiceClass(group.fulfilment === value)}>
               <input
                 type="radio"
                 name={`fulfilment-${id}`}
-                className="size-5 accent-brand-700"
+                className="size-5 shrink-0 accent-brand-700"
                 checked={group.fulfilment === value}
                 disabled={prefs.isPending}
                 onChange={() => {
@@ -547,14 +653,17 @@ function GroupSection({
         </div>
       </fieldset>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-body font-semibold text-ink-900">{t('customer.checkout.time')}</legend>
+      <fieldset id={`time-${id}`} className="flex flex-col gap-2">
+        <legend className="mb-2 text-body font-semibold text-ink-900">
+          {t('customer.checkout.time')}
+          <RequiredMark />
+        </legend>
         <div className="flex flex-wrap gap-2">
           <label className={choiceClass(!scheduling)}>
             <input
               type="radio"
               name={`time-${id}`}
-              className="size-5 accent-brand-700"
+              className="size-5 shrink-0 accent-brand-700"
               checked={!scheduling}
               onChange={() => {
                 setScheduling(false);
@@ -566,7 +675,7 @@ function GroupSection({
               : t('customer.checkout.asap')}
           </label>
           <label className={choiceClass(scheduling)}>
-            <input type="radio" name={`time-${id}`} className="size-5 accent-brand-700" checked={scheduling} onChange={() => setScheduling(true)} />
+            <input type="radio" name={`time-${id}`} className="size-5 shrink-0 accent-brand-700" checked={scheduling} onChange={() => setScheduling(true)} />
             {t('customer.checkout.scheduled')}
           </label>
         </div>
@@ -578,8 +687,12 @@ function GroupSection({
           ) : slots.data.length === 0 ? (
             <p className="text-caption text-ink-600">{t('customer.checkout.noSlots')}</p>
           ) : (
-            <label className="flex max-w-xs flex-col gap-1.5 text-caption font-semibold text-ink-900">
-              {t('customer.checkout.chooseSlot')}
+            <Field
+              label={t('customer.checkout.chooseSlot')}
+              required
+              error={slotMissing && showMissing ? t('customer.checkout.slotRequired') : undefined}
+              className="max-w-xs"
+            >
               <NativeSelect
                 value={group.scheduledFor ?? ''}
                 disabled={prefs.isPending}
@@ -592,20 +705,23 @@ function GroupSection({
                   </option>
                 ))}
               </NativeSelect>
-            </label>
+            </Field>
           )
         ) : null}
       </fieldset>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-body font-semibold text-ink-900">{t('customer.checkout.payment')}</legend>
+        <legend className="mb-2 text-body font-semibold text-ink-900">
+          {t('customer.checkout.payment')}
+          <RequiredMark />
+        </legend>
         {quote ? (
           quote.paymentMethods.map((m) => (
             <label key={m} className={cn(choiceClass(method === m), 'w-full')}>
               <input
                 type="radio"
                 name={`payment-${id}`}
-                className="size-5 accent-brand-700"
+                className="size-5 shrink-0 accent-brand-700"
                 checked={method === m}
                 onChange={() => onChoice({ paymentMethod: m })}
               />
@@ -621,7 +737,9 @@ function GroupSection({
       </fieldset>
 
       <div className="flex flex-col gap-2">
-        <span className="text-body font-semibold text-ink-900">{t('customer.checkout.coupon')}</span>
+        <span className="text-body font-semibold text-ink-900">
+          {t('customer.checkout.coupon')} <span className="text-caption font-normal text-ink-500">({t('common.optional')})</span>
+        </span>
         {choice.coupon && !quote?.couponError ? (
           <p className="flex flex-wrap items-center gap-3 text-body text-success-ink">
             {quote?.coupon
@@ -648,7 +766,7 @@ function GroupSection({
               onChange={(e) => setCouponInput(e.target.value)}
               aria-invalid={!!quote?.couponError || undefined}
             />
-            <Button type="submit" variant="outline">
+            <Button type="submit" variant="outline" className="h-11">
               {t('customer.checkout.apply')}
             </Button>
           </form>
@@ -660,7 +778,7 @@ function GroupSection({
         ) : null}
       </div>
 
-      <Field label={t('customer.checkout.note')}>
+      <Field label={t('customer.checkout.note')} optionalText={t('common.optional')}>
         <Textarea
           rows={2}
           maxLength={500}
@@ -680,7 +798,7 @@ function choiceClass(active: boolean) {
   );
 }
 
-function QuoteSummary({ quote: q }: { quote: QuoteGroup }) {
+function QuoteSummary({ quote: q, lines }: { quote: QuoteGroup; lines: CartGroup['lines'] }) {
   const t = useT();
   const locale = useLocale();
   const vat = q.vatBreakdown.reduce((sum, v) => sum + v.vatOre, 0);
@@ -696,6 +814,24 @@ function QuoteSummary({ quote: q }: { quote: QuoteGroup }) {
   return (
     <div className="flex flex-col gap-1">
       <p className="font-semibold text-ink-900">{q.restaurant.name}</p>
+      <ul className="mb-1 flex flex-col gap-1.5 text-caption text-ink-900">
+        {lines.map((line) => {
+          const details = [
+            line.variant ? nameOf(locale, line.variant) : null,
+            ...line.options.map((o) => nameOf(locale, o)),
+            comboPartsText(locale, line.combo),
+          ].filter(Boolean);
+          return (
+            <li key={line.id} className="tnum flex justify-between gap-3">
+              <span className="min-w-0">
+                {line.qty} × {nameOf(locale, line)}
+                {details.length ? <span className="block text-ink-600">{details.join(', ')}</span> : null}
+              </span>
+              <span className="shrink-0">{formatMoney(line.lineTotalOre, locale)}</span>
+            </li>
+          );
+        })}
+      </ul>
       <dl className="tnum flex flex-col gap-1 text-caption text-ink-800">
         {row(t('customer.cart.subtotal'), q.itemsSubtotalOre)}
         {q.fulfilment === 'delivery' ? row(t('customer.cart.deliveryFee'), q.deliveryFeeOre) : null}
@@ -705,8 +841,8 @@ function QuoteSummary({ quote: q }: { quote: QuoteGroup }) {
           <dt>{t('customer.checkout.restaurantTotal', { name: q.restaurant.name ?? '' })}</dt>
           <dd>{formatMoney(q.totalOre, locale)}</dd>
         </div>
-        {vat ? <p className="text-ink-600">{t('customer.checkout.vat', { amount: formatMoney(vat, locale) })}</p> : null}
       </dl>
+      {vat ? <p className="text-caption text-ink-600">{t('customer.checkout.vat', { amount: formatMoney(vat, locale) })}</p> : null}
     </div>
   );
 }

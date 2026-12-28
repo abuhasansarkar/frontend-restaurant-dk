@@ -185,7 +185,7 @@ export const CUSTOMER_TABS: NavItem[] = [
   { label: 'nav.home', href: '/', icon: House },
   { label: 'nav.search', href: '/search', icon: Search },
   { label: 'nav.orders', href: '/account/orders', icon: ShoppingBag },
-  { label: 'nav.account', href: '/account/profile', icon: User },
+  { label: 'nav.account', href: '/account', icon: User },
 ];
 
 /** Driver PWA bottom tabs. */

@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Check, ExternalLink, Loader2, MapPin, Navigation, Phone, Receipt, Radio } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -15,8 +15,8 @@ import { toast } from '@/components/ui/toast';
 import { api } from '@/lib/api/client';
 import { isApiError } from '@/lib/api/errors';
 import { useSession } from '@/lib/auth/session';
-import { CART_KEY } from '@/lib/customer/cart';
-import { cancelOrder, FINAL_STATUSES, reorder, useCheckout, type CheckoutOrder } from '@/lib/customer/checkout';
+import { ReorderButton } from '@/components/customer/reorder-button';
+import { cancelOrder, FINAL_STATUSES, useCheckout, type CheckoutOrder } from '@/lib/customer/checkout';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { ReportProblem } from '@/components/customer/report-problem';
 import { comboPartsText } from '@/lib/customer/combo';
@@ -285,10 +285,8 @@ export function OrderCard({
   const t = useT();
   const locale = useLocale();
   const href = useHref();
-  const router = useRouter();
-  const queryClient = useQueryClient();
   const [confirmCancel, setConfirmCancel] = useState(false);
-  const [busy, setBusy] = useState<'cancel' | 'reorder' | null>(null);
+  const [busy, setBusy] = useState<'cancel' | null>(null);
   const ended = FINAL_STATUSES.has(o.status);
   const failed = ended && !['delivered', 'completed'].includes(o.status);
   const count = o.items.reduce((n, i) => n + i.qty, 0);
@@ -309,19 +307,6 @@ export function OrderCard({
       toast.error({ title: customerErrorMessage(t, err) });
       onChanged();
     } finally {
-      setBusy(null);
-    }
-  }
-
-  async function doReorder() {
-    setBusy('reorder');
-    try {
-      const cart = await reorder(o.id);
-      queryClient.setQueryData(CART_KEY, cart);
-      toast.success({ title: t('customer.order.reordered') });
-      router.push(href('/cart'));
-    } catch (err) {
-      toast.error({ title: customerErrorMessage(t, err) });
       setBusy(null);
     }
   }
@@ -461,11 +446,7 @@ export function OrderCard({
             <Link href={href(`/account/orders/${checkoutId}/review/${o.id}`)}>{t('customer.order.review')}</Link>
           </Button>
         ) : null}
-        {ended && signedIn ? (
-          <Button variant="secondary" loading={busy === 'reorder'} onClick={doReorder}>
-            {t('customer.order.reorder')}
-          </Button>
-        ) : null}
+        {ended && signedIn ? <ReorderButton orderId={o.id} restaurant={o.restaurant.name} variant="secondary" /> : null}
       </div>
 
       {o.status !== 'placed' ? <ReportProblem orderId={o.id} orderNumber={o.orderNumber} createdAt={o.createdAt} restaurantPhone={o.restaurant.phone} /> : null}

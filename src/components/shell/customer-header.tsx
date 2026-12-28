@@ -34,7 +34,7 @@ export function CustomerHeader() {
             <Search aria-hidden className="size-5" />
           </Link>
           <LanguageSwitch />
-          <Link href={href('/account/profile')} className={cn(iconLink, 'hidden md:inline-flex')} aria-label={t('nav.account')}>
+          <Link href={href('/account')} className={cn(iconLink, 'hidden md:inline-flex')} aria-label={t('nav.account')}>
             <User aria-hidden className="size-5" />
           </Link>
           <CartDrawerButton className={iconLink} />

@@ -157,7 +157,7 @@ export function OrderActions({
       if (!isDelivery && can('order.handover')) {
         buttons.push(
           payable && can('order.payment.mark_paid') ? (
-            <Button key="pay" size={big} className="flex-1" onClick={() => setDialog('pay')}>
+            <Button key="pay" size={big} className="min-w-0 flex-1 px-3 leading-tight whitespace-normal" onClick={() => setDialog('pay')}>
               {t('merchant.actions.payAndHandOver')}
             </Button>
           ) : (

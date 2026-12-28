@@ -108,3 +108,6 @@ export function useMyOrders(enabled: boolean) {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 }
+
+/** One checkout in the order history. */
+export type MyCheckout = NonNullable<ReturnType<typeof useMyOrders>['data']>['pages'][number]['items'][number];

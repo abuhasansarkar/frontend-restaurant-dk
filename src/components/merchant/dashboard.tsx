@@ -82,7 +82,7 @@ export function MerchantDashboard() {
   const t = useT();
   const locale = useLocale();
   const href = useHref();
-  const { rid, restaurantName, can } = useMerchant();
+  const { rid, restaurantName, company, role, can } = useMerchant();
   const [period, setPeriod] = usePeriod();
   const n = DAYS[period];
   const from = reportDay(-(n - 1));
@@ -119,7 +119,7 @@ export function MerchantDashboard() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={t('nav.dashboard')}
-        description={restaurantName}
+        description={[restaurantName, company, role && t(`role.${role}`)].filter(Boolean).join(' · ')}
         className="mb-0"
         actions={
           <label className="flex items-center gap-2 text-caption font-semibold text-ink-800">

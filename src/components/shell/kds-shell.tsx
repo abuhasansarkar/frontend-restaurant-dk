@@ -75,7 +75,18 @@ function StaffSignOut() {
 }
 
 /** Kitchen display shell: fullscreen dark theme, no sidebar (01 §2.5, P04). */
-export function KdsShell({ restaurantName, queueCount, children }: { restaurantName?: string; queueCount?: number; children: ReactNode }) {
+export function KdsShell({
+  restaurantName,
+  viewer,
+  queueCount,
+  children,
+}: {
+  restaurantName?: string;
+  /** Who is signed in and as what, e.g. "Omar Said · Kitchen". */
+  viewer?: string;
+  queueCount?: number;
+  children: ReactNode;
+}) {
   const t = useT();
   const online = useOnline();
   const socket = useSocketConnected();
@@ -84,9 +95,12 @@ export function KdsShell({ restaurantName, queueCount, children }: { restaurantN
   return (
     <div className="flex min-h-dvh flex-col bg-kds-bg text-kds-text">
       <header className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/10 px-4 py-2 md:px-6">
-        <h1 className="text-body-lg font-bold">
-          {restaurantName ?? t('brand.kitchen')} <span className="font-normal text-kds-muted">· {t('nav.kitchenDisplay')}</span>
-        </h1>
+        <div className="min-w-0">
+          <h1 className="text-body-lg font-bold">
+            {restaurantName ?? t('brand.kitchen')} <span className="font-normal text-kds-muted">· {t('nav.kitchenDisplay')}</span>
+          </h1>
+          {viewer ? <p className="text-caption text-kds-muted">{viewer}</p> : null}
+        </div>
         <span
           role="status"
           className={cn(

@@ -5,6 +5,7 @@ test.use({ storageState: AUTH('customer') });
 
 test.describe('customer account pages are accessible', () => {
   for (const path of [
+    '/account',
     '/account/profile',
     '/account/addresses',
     '/account/orders',

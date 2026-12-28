@@ -50,8 +50,10 @@ test.describe.serial('delivery order, end to end', () => {
     for (const line of cart.groups.flatMap((g) => g.lines)) await ctx.customer.api('DELETE', `/cart/items/${line.id}`);
     await cancelLeftoverOrders(ctx.customer.api);
     // A run that stopped half-way leaves the driver with tasks, and a shift can't end with tasks.
-    type Task = { id: string; status: string; version: number; order: { id: string } };
+    type Task = { id: string; status: string; version: number; order: { id: string }; restaurant: { id: string } };
     for (const task of (await ctx.driver.api<{ items: Task[] }>('GET', '/delivery/tasks?status=active')).items) {
+      // The demo driver also drives for another restaurant; those tasks are none of this test's business.
+      if (task.restaurant.id !== RID) continue;
       if (task.status === 'assigned' || task.status === 'accepted') {
         await ctx.owner.api('POST', `/merchant/restaurants/${RID}/orders/${task.order.id}/unassign`);
         continue;
@@ -61,8 +63,8 @@ test.describe.serial('delivery order, end to end', () => {
       await ctx.driver.api('POST', `/delivery/tasks/${task.id}/fail`, { reason: 'other', note: 'E2E: oprydning', version });
       await ctx.owner.api('POST', `/merchant/restaurants/${RID}/orders/${task.order.id}/delivery-close`, {});
     }
-    const shifts = await ctx.driver.api<{ items: { id: string }[] }>('GET', '/delivery/shifts/current');
-    for (const s of shifts.items) await ctx.driver.api('POST', `/delivery/shifts/${s.id}/end`, {});
+    const shifts = await ctx.driver.api<{ items: { id: string; restaurantId: string }[] }>('GET', '/delivery/shifts/current');
+    for (const s of shifts.items.filter((x) => x.restaurantId === RID)) await ctx.driver.api('POST', `/delivery/shifts/${s.id}/end`, {});
     const waiting = await ctx.owner.api<{ items: { id: string; cash: { expectedOre: number } }[] }>(
       'GET',
       `/merchant/restaurants/${RID}/shifts?status=to_reconcile`,
