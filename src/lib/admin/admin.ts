@@ -264,6 +264,9 @@ export interface Checklist {
   cvrVerified: boolean;
   cvrActive: boolean | null;
   companyName: string;
+  /** The applicant typed the company details; missing on older applications. */
+  enteredManually?: boolean;
+  register?: { result: 'found' | 'not_found' | 'unavailable'; name: string | null };
   posMatches: { posDeviceId: string; serialNo: string; matchResult: string }[];
 }
 

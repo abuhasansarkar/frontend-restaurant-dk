@@ -54,6 +54,8 @@ export async function lookupCvr(cvr: string): Promise<CvrCompany | 'unavailable'
 
 export type ApplyInput = {
   cvr: string;
+  /** The details below are typed by the applicant instead of taken from the CVR register. */
+  manual?: boolean;
   legalName?: string;
   address?: { street: string; postcode: string; city: string };
   companyPhone: string;

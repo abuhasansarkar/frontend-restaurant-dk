@@ -587,6 +587,9 @@
       "cvrCheck": "CVR-tjek",
       "cvrOk": "Fundet i CVR",
       "cvrManual": "Skal tjekkes manuelt",
+      "register": "CVR-registret",
+      "registerNotFound": "Ikke fundet",
+      "registerNoAnswer": "Svarede ikke",
       "terminals": "Terminaler",
       "mismatches": "{n} afviger",
       "allMatch": "{n} matcher",
@@ -3772,6 +3775,13 @@
       "cvr": "CVR-nummer",
       "lookup": "Slå op",
       "lookupFirst": "Slå CVR-nummeret op først.",
+      "source": {
+        "label": "Virksomhedens oplysninger",
+        "register": "Hent fra CVR",
+        "manual": "Skriv selv",
+        "registerHint": "Skriv CVR-nummeret, så henter vi navn og adresse fra CVR-registret.",
+        "manualHint": "Skriv virksomhedens oplysninger selv. Vi tjekker dem manuelt, før ansøgningen godkendes."
+      },
       "fromCvr": "Fra CVR-registret",
       "manualTitle": "CVR-registret svarer ikke",
       "manualBody": "Skriv virksomhedens navn og adresse. Vi tjekker dem manuelt.",
@@ -3825,7 +3835,7 @@
       "errors": {
         "required": "Skal udfyldes.",
         "cvrInvalid": "Skriv et gyldigt CVR-nummer (8 cifre).",
-        "cvrNotFound": "Vi fandt ingen virksomhed med det CVR-nummer.",
+        "cvrNotFound": "Vi fandt ingen virksomhed med det CVR-nummer. Tjek nummeret, eller vælg “Skriv selv”.",
         "cvrNotActive": "Virksomheden er ikke aktiv i CVR-registret.",
         "detailsRequired": "Skriv virksomhedens navn og adresse.",
         "terms": "Accepter vilkårene for at fortsætte.",

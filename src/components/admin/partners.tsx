@@ -263,6 +263,20 @@ export function ApplicationDetailPage() {
                       <Badge tone="warning">{t('admin.applications.cvrManual')}</Badge>
                     ),
                   ],
+                  // Typed by the applicant: what the register calls this number, to compare with.
+                  ...(app.data.checklist.enteredManually && app.data.checklist.register
+                    ? [
+                        [
+                          t('admin.applications.register'),
+                          app.data.checklist.register.name ??
+                            t(
+                              app.data.checklist.register.result === 'not_found'
+                                ? 'admin.applications.registerNotFound'
+                                : 'admin.applications.registerNoAnswer',
+                            ),
+                        ] as [string, string],
+                      ]
+                    : []),
                   [t('admin.col.address'), addressLine(app.data.merchant.address) || '—'],
                   [t('admin.applications.phone'), app.data.merchant.companyPhone ? formatPhone(app.data.merchant.companyPhone) : '—'],
                   [t('admin.applications.email'), app.data.merchant.contactEmail],

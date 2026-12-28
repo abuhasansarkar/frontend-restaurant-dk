@@ -11758,7 +11758,7 @@
             }
           },
           "503": {
-            "description": "CVR_UNAVAILABLE (enter legalName and address manually)",
+            "description": "CVR_UNAVAILABLE (apply with manual: true, legalName and address)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11778,7 +11778,7 @@
         "x-permissions": [],
         "x-tenant-scope": "user",
         "summary": "Apply as a merchant (creates the merchant, owner membership and terminal claim)",
-        "description": "Requires a verified email and the current terms version. Applying again while pending returns the existing application (200).",
+        "description": "Requires a verified email and the current terms version. Applying again while pending returns the existing application (200). Company details come from the CVR register, or from legalName and address with manual: true; typed details stay unverified until an admin confirms them.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -11788,6 +11788,9 @@
                   "cvr": {
                     "type": "string",
                     "maxLength": 20
+                  },
+                  "manual": {
+                    "type": "boolean"
                   },
                   "legalName": {
                     "type": "string",
@@ -11907,7 +11910,7 @@
             }
           },
           "400": {
-            "description": "CVR_INVALID, CVR_NOT_ACTIVE, CVR_DETAILS_REQUIRED, TERMS_NOT_ACCEPTED, POS_SERIAL_INVALID, PHONE_INVALID",
+            "description": "CVR_INVALID, CVR_NOT_ACTIVE, CVR_DETAILS_REQUIRED (legalName and address), TERMS_NOT_ACCEPTED, POS_SERIAL_INVALID, PHONE_INVALID",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -40080,7 +40083,7 @@
           "admin.merchant.review"
         ],
         "summary": "Approve: merchant verified, pending terminals verified (except rejectPosDeviceIds)",
-        "description": "A note is required when a terminal does not match our sales records. If the CVR register was unavailable at application time, cvrVerifiedManually must be true.",
+        "description": "A note is required when a terminal does not match our sales records. If the company details were typed by the applicant (checklist.cvrVerified = false), cvrVerifiedManually must be true.",
         "parameters": [
           {
             "schema": {

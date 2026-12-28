@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Building2, Check, CircleCheck, Clock, Store } from 'lucide-react';
+import { Building2, Check, CircleCheck, Clock, PencilLine, Search, Store } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -12,6 +12,7 @@ import { Field, Input } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/ui/states';
 import { StatusChip } from '@/components/ui/status-chip';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toast';
 import { FormError } from '@/components/auth/form-error';
 import { RequireSession } from '@/components/auth/require-session';
@@ -95,9 +96,16 @@ function Apply({ session }: { session: Session }) {
 
 // ---- Wizard --------------------------------------------------------------------------------------
 
+/** Where the company details come from: the CVR register, or typed by the applicant. */
+type Source = 'register' | 'manual';
+
 type Form = {
+  source: Source;
   cvr: string;
-  company: CvrCompany | 'unavailable' | null;
+  /** The answer from the register for `cvr`. */
+  company: CvrCompany | null;
+  /** The company the typed details were prefilled from, so switching tabs keeps later corrections. */
+  prefilledFrom: string | null;
   legalName: string;
   street: string;
   postcode: string;
@@ -111,14 +119,23 @@ type Form = {
   terms: boolean;
 };
 
+/** The "enter it yourself" tab, prefilled with what the register answered. */
+function toManual(f: Form): Form {
+  const c = f.company;
+  if (!c || c.cvr === f.prefilledFrom) return { ...f, source: 'manual' };
+  return { ...f, source: 'manual', prefilledFrom: c.cvr, legalName: c.name, ...c.address };
+}
+
 function Wizard({ session }: { session: Session }) {
   const t = useT();
   const href = useHref();
   const queryClient = useQueryClient();
   const [step, setStep] = useState<Step>('company');
   const [form, setForm] = useState<Form>({
+    source: 'register',
     cvr: '',
     company: null,
+    prefilledFrom: null,
     legalName: '',
     street: '',
     postcode: '',
@@ -134,9 +151,22 @@ function Wizard({ session }: { session: Session }) {
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const [registerDown, setRegisterDown] = useState(false);
+  const clearError = (key: keyof Form) => setErrors((e) => ({ ...e, [key]: undefined }));
+  const set = <K extends keyof Form>(key: K, value: Form[K]) => {
+    clearError(key);
+    setForm((f) => ({ ...f, [key]: value }));
+  };
   const index = STEPS.indexOf(step);
-  const manual = form.company === 'unavailable';
+  const manual = form.source === 'manual';
+
+  /** Switches tab. Details that were looked up are a starting point for typing them. */
+  function chooseSource(source: Source) {
+    setErrors({});
+    setError(null);
+    setRegisterDown(false);
+    setForm((f) => (source === 'manual' ? toManual(f) : { ...f, source }));
+  }
 
   async function lookup() {
     const cvr = normalizeCvr(form.cvr);
@@ -146,11 +176,15 @@ function Wizard({ session }: { session: Session }) {
     setError(null);
     try {
       const company = await lookupCvr(cvr);
-      if (company !== 'unavailable' && company.status !== 'active') {
+      // The number or the tab changed while we waited: the answer is no longer about this form.
+      const stillAsked = (f: Form) => f.source === 'register' && normalizeCvr(f.cvr) === cvr;
+      if (company === 'unavailable') {
+        setRegisterDown(true);
+        setForm((f) => (stillAsked(f) ? toManual({ ...f, cvr, company: null }) : f));
+      } else if (company.status !== 'active') {
         set('company', null);
-        return setErrors({ cvr: t('merchant.apply.errors.cvrNotActive') });
-      }
-      setForm((f) => ({ ...f, cvr, company }));
+        setErrors({ cvr: t('merchant.apply.errors.cvrNotActive') });
+      } else setForm((f) => (stillAsked(f) ? { ...f, cvr, company } : f));
     } catch (e) {
       set('company', null);
       setErrors({ cvr: merchantErrorMessage(t, e, APPLY_ERRORS) });
@@ -163,7 +197,8 @@ function Wizard({ session }: { session: Session }) {
   function check(s: Step): Partial<Record<keyof Form, string>> {
     const e: Partial<Record<keyof Form, string>> = {};
     if (s === 'company') {
-      if (!form.company || normalizeCvr(form.cvr) === null) e.cvr = t('merchant.apply.lookupFirst');
+      if (normalizeCvr(form.cvr) === null) e.cvr = t('merchant.apply.errors.cvrInvalid');
+      else if (!manual && !form.company) e.cvr = t('merchant.apply.lookupFirst');
       if (manual) {
         if (form.legalName.trim().length < 2) e.legalName = t('merchant.apply.errors.required');
         if (form.street.trim().length < 2) e.street = t('merchant.apply.errors.required');
@@ -188,6 +223,8 @@ function Wizard({ session }: { session: Session }) {
   }
 
   function next() {
+    // "Next" (or Enter) with a number that isn't looked up yet: look it up and show the company first.
+    if (step === 'company' && !manual && !form.company) return busy ? undefined : void lookup();
     const e = check(step);
     setErrors(e);
     if (Object.keys(e).length) return;
@@ -201,12 +238,14 @@ function Wizard({ session }: { session: Session }) {
       return setErrors(check(firstBad));
     }
     const input: ApplyInput = {
-      cvr: form.cvr,
+      cvr: normalizeCvr(form.cvr) ?? form.cvr,
       companyPhone: form.phone.trim(),
       ...(form.email.trim() ? { contactEmail: form.email.trim() } : {}),
       pos: { serialNo: form.serial.trim().toUpperCase(), invoiceNo: form.invoice.trim() },
       ...(form.regNo ? { bankAccount: { regNo: form.regNo, accountNo: form.accountNo } } : {}),
-      ...(manual ? { legalName: form.legalName.trim(), address: { street: form.street.trim(), postcode: form.postcode, city: form.city.trim() } } : {}),
+      ...(manual
+        ? { manual: true, legalName: form.legalName.trim(), address: { street: form.street.trim(), postcode: form.postcode, city: form.city.trim() } }
+        : {}),
     };
     setBusy(true);
     setError(null);
@@ -218,6 +257,11 @@ function Wizard({ session }: { session: Session }) {
       void queryClient.invalidateQueries({ queryKey: SESSION_KEY });
     } catch (e) {
       setError(merchantErrorMessage(t, e, APPLY_ERRORS));
+      // The register went down after the lookup: carry on with the same details, typed.
+      if (isApiError(e) && e.code === 'CVR_DETAILS_REQUIRED') {
+        setRegisterDown(true);
+        setForm(toManual);
+      }
       if (isApiError(e) && ['CVR_INVALID', 'CVR_NOT_FOUND', 'CVR_NOT_ACTIVE', 'CVR_DETAILS_REQUIRED', 'MERCHANT_EXISTS'].includes(e.code)) setStep('company');
       if (isApiError(e) && ['POS_SERIAL_INVALID', 'POS_SERIAL_CLAIMED'].includes(e.code)) setStep('pos');
       if (isApiError(e) && e.code === 'PHONE_INVALID') setStep('contact');
@@ -226,7 +270,20 @@ function Wizard({ session }: { session: Session }) {
     }
   }
 
-  const company = form.company && form.company !== 'unavailable' ? form.company : null;
+  const cvrField = (
+    <Field label={t('merchant.apply.cvr')} required error={errors.cvr} className="flex-1">
+      <Input
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={11}
+        value={form.cvr}
+        onChange={(e) => {
+          clearError('cvr');
+          setForm((f) => ({ ...f, cvr: e.target.value, company: null }));
+        }}
+      />
+    </Field>
+  );
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-6">
@@ -269,58 +326,72 @@ function Wizard({ session }: { session: Session }) {
         <FormError message={error} />
 
         {step === 'company' ? (
-          <>
-            <div className="flex items-end gap-2">
-              <Field label={t('merchant.apply.cvr')} required error={errors.cvr} className="flex-1">
-                <Input
-                  inputMode="numeric"
-                  autoComplete="off"
-                  maxLength={9}
-                  value={form.cvr}
-                  onChange={(e) => setForm((f) => ({ ...f, cvr: e.target.value, company: null }))}
-                />
-              </Field>
-              <Button type="button" variant="outline" loading={busy} onClick={() => void lookup()} className={errors.cvr ? 'mb-7' : undefined}>
-                {t('merchant.apply.lookup')}
-              </Button>
-            </div>
-            {company ? (
-              <div role="status" className="flex items-start gap-3 rounded-md bg-success-tint p-3 text-ink-900">
-                <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-success-ink" />
-                <div>
-                  <p className="font-semibold">{company.name}</p>
-                  <p className="text-body text-ink-800">
-                    {company.address.street}, {company.address.postcode} {company.address.city}
-                  </p>
-                  <p className="text-caption text-ink-600">
-                    {t('merchant.apply.fromCvr')}
-                    {company.companyType ? ` · ${company.companyType}` : ''}
-                  </p>
-                </div>
+          <Tabs value={form.source} onValueChange={(v) => chooseSource(v as Source)}>
+            <TabsList aria-label={t('merchant.apply.source.label')}>
+              <TabsTrigger value="register">
+                <Search aria-hidden className="size-4" />
+                {t('merchant.apply.source.register')}
+              </TabsTrigger>
+              <TabsTrigger value="manual">
+                <PencilLine aria-hidden className="size-4" />
+                {t('merchant.apply.source.manual')}
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="register" className="flex flex-col gap-5">
+              <p className="text-body text-ink-700">{t('merchant.apply.source.registerHint')}</p>
+              <div className="flex items-end gap-2">
+                {cvrField}
+                <Button type="button" variant="outline" loading={busy} onClick={() => void lookup()} className={errors.cvr ? 'mb-7' : undefined}>
+                  {t('merchant.apply.lookup')}
+                </Button>
               </div>
-            ) : null}
-            {manual ? (
-              <>
+              {form.company ? (
+                <div role="status" className="flex items-start gap-3 rounded-md bg-success-tint p-3 text-ink-900">
+                  <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-success-ink" />
+                  <div>
+                    <p className="font-semibold">{form.company.name}</p>
+                    <p className="text-body text-ink-800">
+                      {form.company.address.street}, {form.company.address.postcode} {form.company.address.city}
+                    </p>
+                    <p className="text-caption text-ink-600">
+                      {t('merchant.apply.fromCvr')}
+                      {form.company.companyType ? ` · ${form.company.companyType}` : ''}
+                    </p>
+                  </div>
+                </div>
+              ) : null}
+            </TabsContent>
+            <TabsContent value="manual" className="flex flex-col gap-5">
+              {registerDown ? (
                 <Alert tone="warning" title={t('merchant.apply.manualTitle')}>
                   {t('merchant.apply.manualBody')}
                 </Alert>
-                <Field label={t('merchant.apply.legalName')} required error={errors.legalName}>
-                  <Input value={form.legalName} maxLength={200} onChange={(e) => set('legalName', e.target.value)} />
+              ) : (
+                <p className="text-body text-ink-700">{t('merchant.apply.source.manualHint')}</p>
+              )}
+              {cvrField}
+              <Field label={t('merchant.apply.legalName')} required error={errors.legalName}>
+                <Input value={form.legalName} maxLength={200} autoComplete="organization" onChange={(e) => set('legalName', e.target.value)} />
+              </Field>
+              <Field label={t('merchant.apply.street')} required error={errors.street}>
+                <Input value={form.street} maxLength={200} autoComplete="street-address" onChange={(e) => set('street', e.target.value)} />
+              </Field>
+              <div className="grid grid-cols-[8rem_1fr] gap-3">
+                <Field label={t('merchant.apply.postcode')} required error={errors.postcode}>
+                  <Input
+                    inputMode="numeric"
+                    autoComplete="postal-code"
+                    maxLength={4}
+                    value={form.postcode}
+                    onChange={(e) => set('postcode', e.target.value.replace(/\D/g, ''))}
+                  />
                 </Field>
-                <Field label={t('merchant.apply.street')} required error={errors.street}>
-                  <Input value={form.street} maxLength={200} autoComplete="street-address" onChange={(e) => set('street', e.target.value)} />
+                <Field label={t('merchant.apply.city')} required error={errors.city}>
+                  <Input value={form.city} maxLength={100} autoComplete="address-level2" onChange={(e) => set('city', e.target.value)} />
                 </Field>
-                <div className="grid grid-cols-[8rem_1fr] gap-3">
-                  <Field label={t('merchant.apply.postcode')} required error={errors.postcode}>
-                    <Input inputMode="numeric" maxLength={4} value={form.postcode} onChange={(e) => set('postcode', e.target.value)} />
-                  </Field>
-                  <Field label={t('merchant.apply.city')} required error={errors.city}>
-                    <Input value={form.city} maxLength={100} onChange={(e) => set('city', e.target.value)} />
-                  </Field>
-                </div>
-              </>
-            ) : null}
-          </>
+              </div>
+            </TabsContent>
+          </Tabs>
         ) : null}
 
         {step === 'contact' ? (
@@ -404,7 +475,7 @@ function Wizard({ session }: { session: Session }) {
 
 function Summary({ form }: { form: Form }) {
   const t = useT();
-  const company = form.company && form.company !== 'unavailable' ? form.company : null;
+  const company = form.source === 'register' ? form.company : null;
   const rows: [string, string][] = [
     [t('merchant.apply.cvr'), form.cvr],
     [t('merchant.apply.legalName'), company?.name ?? form.legalName],
@@ -429,7 +500,10 @@ function Summary({ form }: { form: Form }) {
           </div>
         ))}
       </dl>
-      <Alert tone="info">{t('merchant.apply.review')}</Alert>
+      <Alert tone="info">
+        {t('merchant.apply.review')}
+        {company ? null : ` ${t('merchant.apply.cvrManual')}`}
+      </Alert>
     </>
   );
 }

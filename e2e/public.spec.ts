@@ -80,7 +80,7 @@ test.describe('restaurant page (C04)', () => {
     await setDemoAddress(page);
     await page.goto(`/r/${DEMO.restaurantSlug}`);
     await expect(page.getByRole('heading', { level: 2, name: 'Drikke' })).toBeVisible();
-    await page.getByRole('button', { name: 'Læg Danskvand 0,5 l i kurven' }).click();
+    await page.getByRole('button', { name: 'Læg Danskvand 0,5 l i kurven' }).first().click();
     await expect(page.getByText('Danskvand 0,5 l er lagt i kurven')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('banner').getByRole('button', { name: /^Kurv: \d+ var/ })).toBeVisible();

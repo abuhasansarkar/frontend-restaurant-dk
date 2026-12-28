@@ -46,7 +46,14 @@ export function OtpInput({
   const allowed = mode === 'numeric' ? /[0-9]/g : /[A-Za-z0-9]/g;
   const clean = (raw: string) => (raw.match(allowed) ?? []).join('').toUpperCase();
 
-  const focus = (i: number) => refs.current[Math.max(0, Math.min(length - 1, i))]?.focus();
+  // True while we move the focus ourselves: `value` is then still the one from before the keystroke,
+  // so the "first empty box" rule in onFocus would send the focus back and lose every second digit.
+  const moving = useRef(false);
+  const focus = (i: number) => {
+    moving.current = true;
+    refs.current[Math.max(0, Math.min(length - 1, i))]?.focus();
+    moving.current = false;
+  };
 
   function setFrom(index: number, raw: string) {
     const chars = clean(raw);
@@ -98,7 +105,7 @@ export function OtpInput({
           onPaste={(e) => onPaste(e, i)}
           onFocus={(e) => {
             // Always type into the first empty box.
-            if (i > value.length) focus(value.length);
+            if (!moving.current && i > value.length) focus(value.length);
             else e.target.select();
           }}
           inputMode={mode === 'numeric' ? 'numeric' : 'text'}

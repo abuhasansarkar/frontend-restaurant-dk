@@ -587,6 +587,9 @@
       "cvrCheck": "CVR check",
       "cvrOk": "Found in CVR",
       "cvrManual": "Check manually",
+      "register": "CVR register",
+      "registerNotFound": "Not found",
+      "registerNoAnswer": "Did not answer",
       "terminals": "Terminals",
       "mismatches": "{n} differ",
       "allMatch": "{n} match",
@@ -3772,6 +3775,13 @@
       "cvr": "CVR number",
       "lookup": "Look up",
       "lookupFirst": "Look up the CVR number first.",
+      "source": {
+        "label": "Company details",
+        "register": "Get from CVR",
+        "manual": "Enter manually",
+        "registerHint": "Enter the CVR number and we get the name and address from the CVR register.",
+        "manualHint": "Enter the company details yourself. We check them by hand before the application is approved."
+      },
       "fromCvr": "From the CVR register",
       "manualTitle": "The CVR register isn't answering",
       "manualBody": "Enter the company's name and address. We check them by hand.",
@@ -3825,7 +3835,7 @@
       "errors": {
         "required": "Required.",
         "cvrInvalid": "Enter a valid CVR number (8 digits).",
-        "cvrNotFound": "We found no company with that CVR number.",
+        "cvrNotFound": "We found no company with that CVR number. Check the number, or choose “Enter manually”.",
         "cvrNotActive": "The company isn't active in the CVR register.",
         "detailsRequired": "Enter the company's name and address.",
         "terms": "Accept the terms to continue.",
