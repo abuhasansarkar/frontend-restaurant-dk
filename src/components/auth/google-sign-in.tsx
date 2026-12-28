@@ -153,15 +153,20 @@ export function GoogleSignInComplete() {
   const next = useSearchParams().get('next');
   const completeSignIn = useCompleteSignIn();
   const [failed, setFailed] = useState(false);
+  const [appLink, setAppLink] = useState<string | null>(null);
   const started = useRef(false);
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
     if (window.location.hash.startsWith('#code=')) {
-      // If the native app did not claim the HTTPS link, restart web login.
+      // Only the mobile app starts a sign-in that ends with a code, in the phone's browser. Hand it
+      // back: the code is worthless without the secret the app kept. Browsers that open an app only
+      // after a tap show the button.
+      const link = `restaurantdk://login/google${window.location.hash}`;
       window.history.replaceState(null, '', window.location.pathname);
-      router.replace(href('/login'));
+      queueMicrotask(() => setAppLink(link));
+      window.location.assign(link);
       return;
     }
     api
@@ -173,6 +178,20 @@ export function GoogleSignInComplete() {
       .catch(() => setFailed(true));
   }, [completeSignIn, next, href, router]);
 
+  if (appLink) {
+    return (
+      <AuthCard title={t('auth.google.appTitle')}>
+        <div className="flex flex-col gap-5">
+          <Button asChild size="lg" block>
+            <a href={appLink}>{t('auth.google.openApp')}</a>
+          </Button>
+          <Link href={href('/login')} className="text-center text-caption font-semibold text-brand-800 hover:underline">
+            {t('auth.google.backToLogin')}
+          </Link>
+        </div>
+      </AuthCard>
+    );
+  }
   if (failed) {
     return (
       <AuthCard title={t('auth.google.failedTitle')}>

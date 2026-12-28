@@ -38,7 +38,8 @@ export function OrderView() {
   const locale = useLocale();
   const href = useHref();
   const { checkoutId } = useParams<{ checkoutId: string }>();
-  const returned = useSearchParams().get('payment') === 'return';
+  const payment = useSearchParams().get('payment');
+  const returned = payment === 'return';
   const checkout = useCheckout(checkoutId);
   const session = useSession();
   const { refetch } = checkout;
@@ -74,6 +75,32 @@ export function OrderView() {
   }
   if (checkout.isError) {
     const missing = isApiError(checkout.error) && (checkout.error.status === 404 || checkout.error.status === 401);
+    // Paid from the mobile app: this browser is not signed in, so it only shows the way back.
+    if (missing && payment) {
+      return (
+        <EmptyState
+          variant="page"
+          icon={<Receipt />}
+          title={t('customer.order.appTitle')}
+          body={t('customer.order.appBody')}
+          action={
+            <div className="flex flex-col items-center gap-3">
+              <Button asChild size="lg">
+                <a href={`restaurantdk://tracking?id=${encodeURIComponent(checkoutId)}`}>{t('customer.order.openApp')}</a>
+              </Button>
+              {session.data ? null : (
+                <Link
+                  href={href(`/login?next=${encodeURIComponent(`/orders/${checkoutId}`)}`)}
+                  className="text-caption font-semibold text-brand-800 hover:underline"
+                >
+                  {t('customer.order.signIn')}
+                </Link>
+              )}
+            </div>
+          }
+        />
+      );
+    }
     return missing ? (
       <EmptyState
         variant="page"

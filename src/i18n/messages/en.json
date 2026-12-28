@@ -1146,6 +1146,8 @@
       "signingIn": "Signing you in…",
       "failedTitle": "We couldn't sign you in",
       "backToLogin": "Back to sign in",
+      "appTitle": "You’re almost done",
+      "openApp": "Open the app",
       "home": "Go to the front page",
       "errors": {
         "unavailable": "Sign in with Google isn't available right now. Use your email and password.",
@@ -1625,6 +1627,9 @@
       "amountDue": "To pay: {amount}",
       "paidOnline": "Paid",
       "live": "Updates live",
+      "appTitle": "Go back to the app",
+      "appBody": "Your payment continues in the app. Open it to see your order.",
+      "openApp": "Open the app",
       "notFoundTitle": "Order not found",
       "notFoundBody": "Sign in with the account or phone number you ordered with.",
       "createAccount": "Save your details for next time",

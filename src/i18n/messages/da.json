@@ -1146,6 +1146,8 @@
       "signingIn": "Logger dig ind…",
       "failedTitle": "Vi kunne ikke logge dig ind",
       "backToLogin": "Tilbage til log ind",
+      "appTitle": "Du er næsten færdig",
+      "openApp": "Åbn appen",
       "home": "Gå til forsiden",
       "errors": {
         "unavailable": "Log ind med Google er ikke tilgængeligt lige nu. Brug din e-mail og adgangskode.",
@@ -1625,6 +1627,9 @@
       "amountDue": "Betales: {amount}",
       "paidOnline": "Betalt",
       "live": "Opdateres live",
+      "appTitle": "Gå tilbage til appen",
+      "appBody": "Betalingen fortsætter i appen. Åbn den for at se din ordre.",
+      "openApp": "Åbn appen",
       "notFoundTitle": "Bestillingen findes ikke",
       "notFoundBody": "Log ind med den konto eller det telefonnummer, du bestilte med.",
       "createAccount": "Gem dine oplysninger til næste gang",
