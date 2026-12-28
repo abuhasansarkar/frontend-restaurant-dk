@@ -324,12 +324,15 @@ export interface Cuisine {
   nameEn: string;
   sort: number;
   restaurants?: number;
+  image: Schemas['Image'];
 }
 
 export interface Banner {
   id: string;
   titleDa: string;
   titleEn: string | null;
+  /** null for an image hosted elsewhere. */
+  image: Schemas['Image'];
   imageUrl: string;
   linkUrl: string | null;
   startsAt: string;
@@ -367,6 +370,7 @@ export const adminKeys = {
   reviews: ['admin', 'reviews'] as const,
   cuisines: ['admin', 'cuisines'] as const,
   banners: ['admin', 'banners'] as const,
+  platformImages: ['admin', 'platform-images'] as const,
   serviceAreas: ['admin', 'service-areas'] as const,
   supportSessions: ['admin', 'support-sessions'] as const,
   adminUsers: ['admin', 'admin-users'] as const,
@@ -551,6 +555,15 @@ export function useBanners() {
   return useQuery({
     queryKey: adminKeys.banners,
     queryFn: async () => ((await api.GET('/api/v1/admin/banners')).data as unknown as { items: Banner[] }).items,
+  });
+}
+
+export type PlatformImage = Schemas['PlatformImage'];
+
+export function usePlatformImageSlots() {
+  return useQuery({
+    queryKey: adminKeys.platformImages,
+    queryFn: async () => (await api.GET('/api/v1/admin/platform-images')).data!.items,
   });
 }
 

@@ -270,7 +270,7 @@ function ItemForm({ menu, item }: { menu: MerchantMenu; item: MenuItem | null })
       const I = { ...P, itemId: item.id };
       await api.PATCH('/api/v1/merchant/restaurants/{restaurantId}/menu/items/{itemId}', {
         params: { path: I },
-        body: { ...base, ...(form.imageMediaId ? { imageMediaId: form.imageMediaId } : {}) },
+        body: { ...base, ...(form.imageMediaId || (item.image && !form.image) ? { imageMediaId: form.imageMediaId } : {}) },
       });
       // Variants: add, change, then remove (the default moves before its old row goes).
       const wanted = form.priceMode === 'variants' ? v.variants : [];
@@ -434,9 +434,22 @@ function ItemForm({ menu, item }: { menu: MerchantMenu; item: MenuItem | null })
                   aria-label={t('merchant.item.addImage')}
                   onChange={(e) => pickImage(e.target.files?.[0])}
                 />
-                <Button type="button" variant="outline" loading={upload !== null} onClick={() => fileRef.current?.click()}>
-                  {form.image ? t('merchant.item.changeImage') : t('merchant.item.addImage')}
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" variant="outline" loading={upload !== null} onClick={() => fileRef.current?.click()}>
+                    {form.image ? t('merchant.item.changeImage') : t('merchant.item.addImage')}
+                  </Button>
+                  {form.image && upload === null ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="text-danger-ink"
+                      onClick={() => setForm((f) => ({ ...f, imageMediaId: null, image: null }))}
+                    >
+                      <Trash2 aria-hidden />
+                      {t('merchant.profile.removeImage')}
+                    </Button>
+                  ) : null}
+                </div>
                 <p className="text-caption text-ink-600" aria-live="polite">
                   {upload ? t(`merchant.upload.stage.${upload}`) : t('merchant.item.imageHint')}
                 </p>
@@ -771,7 +784,7 @@ function ItemForm({ menu, item }: { menu: MerchantMenu; item: MenuItem | null })
         <Button asChild variant="outline">
           <Link href={back}>{t('common.cancel')}</Link>
         </Button>
-        <Button loading={busy} disabled={!dirty && !!item} onClick={save}>
+        <Button loading={busy} disabled={(!dirty && !!item) || upload !== null} onClick={save}>
           {t('common.save')}
         </Button>
       </div>

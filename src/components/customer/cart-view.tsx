@@ -8,7 +8,7 @@ import { Button, IconButton } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
-import { ApiImage } from '@/lib/customer/api-image';
+import { RestaurantLogo } from './restaurant-images';
 import { cartItemCount, useCart, useRemoveRestaurant, useSetPrefs, useSyncCartAddress, type CartGroup } from '@/lib/customer/cart';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { useLocationState } from '@/lib/customer/location';
@@ -195,7 +195,7 @@ function GroupCard({ group }: { group: CartGroup }) {
     <section aria-labelledby={`group-${restaurantId}`} className="rounded-lg border border-border-subtle bg-surface shadow-e1">
       <header className="flex flex-wrap items-center gap-3 border-b border-border-subtle p-4">
         <span className="size-10 shrink-0 overflow-hidden rounded-md bg-surface-sunken">
-          <ApiImage image={group.restaurant.logo} size="thumb" alt="" className="size-full" />
+          <RestaurantLogo logo={group.restaurant.logo} name={name} />
         </span>
         <div className="min-w-40 flex-1">
           <h2 id={`group-${restaurantId}`} className="text-body-lg font-bold text-ink-900">

@@ -10,36 +10,76 @@ export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+export type UploadStage = 'uploading' | 'processing';
+type Slot = Schemas['UploadSlot'];
+type OnStage = (stage: UploadStage) => void;
+
 /**
  * Upload an image the way the API asks: presign → POST the file straight to storage → complete →
  * poll until processed. Resolves with the ready media; rejects with an ApiError-like code.
  */
-export async function uploadImage(rid: string, purpose: Media['purpose'], file: File, onStage?: (stage: 'uploading' | 'processing') => void): Promise<Media> {
+async function upload(
+  file: File,
+  calls: {
+    presign: (body: { contentType: ImageType; size: number }) => Promise<Slot>;
+    complete: (mediaId: string) => Promise<unknown>;
+    get: (mediaId: string) => Promise<Media>;
+  },
+  onStage?: OnStage,
+): Promise<Media> {
   if (!(ACCEPTED_IMAGES as readonly string[]).includes(file.type)) throw new UploadError('UNSUPPORTED_FORMAT');
   if (file.size > MAX_IMAGE_BYTES) throw new UploadError('FILE_TOO_LARGE');
-  const p = { params: { path: { restaurantId: rid } } };
   onStage?.('uploading');
-  const { data: slot } = await api.POST('/api/v1/merchant/restaurants/{restaurantId}/uploads/presign', {
-    ...p,
-    body: { purpose, contentType: file.type as ImageType, size: file.size },
-  });
+  const slot = await calls.presign({ contentType: file.type as ImageType, size: file.size });
   const form = new FormData();
-  for (const [k, v] of Object.entries(slot!.upload.fields)) form.append(k, v);
+  for (const [k, v] of Object.entries(slot.upload.fields)) form.append(k, v);
   form.append('file', file);
-  const put = await fetch(slot!.upload.url, { method: 'POST', body: form });
+  const put = await fetch(slot.upload.url, { method: 'POST', body: form });
   if (!put.ok) throw new UploadError('UPLOAD_FAILED');
 
   onStage?.('processing');
-  const mediaPath = { params: { path: { restaurantId: rid, mediaId: slot!.media.id } } };
-  await api.POST('/api/v1/merchant/restaurants/{restaurantId}/uploads/{mediaId}/complete', mediaPath);
+  await calls.complete(slot.media.id);
   for (let i = 0; i < 60; i++) {
-    const { data } = await api.GET('/api/v1/merchant/restaurants/{restaurantId}/uploads/{mediaId}', mediaPath);
-    const media = data as unknown as Media;
+    const media = await calls.get(slot.media.id);
     if (media.status === 'ready') return media;
     if (media.status === 'failed') throw new UploadError(media.failureReason ?? 'PROCESSING_ERROR');
     await sleep(i < 10 ? 500 : 1500);
   }
   throw new UploadError('PROCESSING_TIMEOUT');
+}
+
+/** A restaurant's own image (owner or manager of that restaurant). */
+export function uploadImage(rid: string, purpose: 'logo' | 'cover' | 'menu_item' | 'combo', file: File, onStage?: OnStage): Promise<Media> {
+  const path = (mediaId: string) => ({ params: { path: { restaurantId: rid, mediaId } } });
+  return upload(
+    file,
+    {
+      presign: async (body) =>
+        (
+          await api.POST('/api/v1/merchant/restaurants/{restaurantId}/uploads/presign', {
+            params: { path: { restaurantId: rid } },
+            body: { purpose, ...body },
+          })
+        ).data!,
+      complete: (id) => api.POST('/api/v1/merchant/restaurants/{restaurantId}/uploads/{mediaId}/complete', path(id)),
+      get: async (id) => (await api.GET('/api/v1/merchant/restaurants/{restaurantId}/uploads/{mediaId}', path(id))).data as unknown as Media,
+    },
+    onStage,
+  );
+}
+
+/** An image of the platform itself (super admins only). */
+export function uploadPlatformImage(purpose: 'banner' | 'cuisine' | 'platform', file: File, onStage?: OnStage): Promise<Media> {
+  const path = (mediaId: string) => ({ params: { path: { mediaId } } });
+  return upload(
+    file,
+    {
+      presign: async (body) => (await api.POST('/api/v1/admin/uploads/presign', { body: { purpose, ...body } })).data!,
+      complete: (id) => api.POST('/api/v1/admin/uploads/{mediaId}/complete', path(id)),
+      get: async (id) => (await api.GET('/api/v1/admin/uploads/{mediaId}', path(id))).data as unknown as Media,
+    },
+    onStage,
+  );
 }
 
 export class UploadError extends Error {

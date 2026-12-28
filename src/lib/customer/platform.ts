@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { api } from '@/lib/api/client';
+import { api, type Schemas } from '@/lib/api/client';
 
 /** At most this many home banners are shown (C01). */
 export const MAX_BANNERS = 5;
@@ -23,6 +23,21 @@ export function useBanners(city: string | undefined) {
     queryKey: ['banners', city ?? null],
     queryFn: async () => (await api.GET('/api/v1/banners', { params: { query: city ? { city } : {} } })).data!.items.slice(0, MAX_BANNERS),
     staleTime: 60_000,
+  });
+}
+
+export type PlatformImageSlot = Schemas['PlatformImage']['slot'];
+
+/** The images super admins chose for fixed places (home hero, default cover …), by place. */
+export function usePlatformImages() {
+  return useQuery({
+    queryKey: ['platform-images'],
+    queryFn: async () =>
+      Object.fromEntries((await api.GET('/api/v1/platform-images')).data!.items.map((i) => [i.slot, i.image])) as Partial<
+        Record<PlatformImageSlot, Schemas['Image'] | null>
+      >,
+    staleTime: 5 * 60_000,
+    retry: 1,
   });
 }
 

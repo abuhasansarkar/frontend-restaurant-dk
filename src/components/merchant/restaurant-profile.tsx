@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ExternalLink, ImagePlus, Lock, MapPin, Star, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ExternalLink, Lock, MapPin, Star } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Textarea } from '@/components/ui/field';
@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
 import { FormError } from '@/components/auth/form-error';
+import { ImageField } from '@/components/media/image-field';
 import { AddressSearch } from '@/components/customer/address-search';
 import { PageHeader } from '@/components/shell/page-header';
 import { useMerchant } from '@/components/shell/merchant-area';
@@ -18,10 +19,10 @@ import { ApiImage } from '@/lib/customer/api-image';
 import { cn } from '@/lib/cn';
 import { formatRating } from '@/lib/format';
 import { merchantErrorMessage } from '@/lib/merchant/errors';
-import { uploadErrorCode, uploadImage } from '@/lib/merchant/media';
+import { uploadImage } from '@/lib/merchant/media';
 import { useMerchantRestaurant } from '@/lib/merchant/orders';
 import { MAX_CUISINES, useCuisines, useRestaurantActions, type MerchantRestaurant, type RestaurantPatch } from '@/lib/merchant/restaurant';
-import { translateDynamic, type MessageKey } from '@/i18n/translate';
+import type { MessageKey } from '@/i18n/translate';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { SettingsTabs } from './settings-nav';
 
@@ -81,7 +82,8 @@ export function RestaurantProfile() {
       ) : restaurant.isError ? (
         <ErrorState error={restaurant.error} onRetry={() => restaurant.refetch()} variant="page" />
       ) : (
-        <ProfileEditor key={restaurant.dataUpdatedAt} restaurant={restaurant.data} />
+        // Starts again only when what is saved changed: a refetch (e.g. back from another tab) keeps unsaved edits.
+        <ProfileEditor key={JSON.stringify(initialForm(restaurant.data))} restaurant={restaurant.data} />
       )}
     </div>
   );
@@ -99,6 +101,8 @@ function ProfileEditor({ restaurant }: { restaurant: MerchantRestaurant }) {
   const [errors, setErrors] = useState<Partial<Record<'name' | 'phone' | 'cuisines', string>>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Logo and cover can upload at the same time.
+  const [uploading, setUploading] = useState(0);
   const [editAddress, setEditAddress] = useState(false);
   const dirty = comparable(form) !== comparable(initial);
   const live = restaurant.status !== 'draft';
@@ -248,23 +252,26 @@ function ProfileEditor({ restaurant }: { restaurant: MerchantRestaurant }) {
               {t('merchant.profile.images')}
             </h2>
             <div className="grid gap-4 md:grid-cols-[12rem_minmax(0,1fr)]">
-              <ImageSlot
+              <ImageField
                 id="logo-image"
-                purpose="logo"
+                upload={(file, onStage) => uploadImage(rid, 'logo', file, onStage)}
                 label={t('merchant.profile.logo')}
                 hint={t('merchant.profile.logoHint')}
                 value={form.logo.image}
-                square
+                shape="square"
+                required={live}
                 disabled={!canUpload}
+                onBusyChange={(on) => setUploading((n) => n + (on ? 1 : -1))}
                 onChange={(v) => setForm((f) => ({ ...f, logo: v }))}
               />
-              <ImageSlot
+              <ImageField
                 id="cover-image"
-                purpose="cover"
+                upload={(file, onStage) => uploadImage(rid, 'cover', file, onStage)}
                 label={t('merchant.profile.cover')}
                 hint={t('merchant.profile.coverHint')}
                 value={form.cover.image}
                 disabled={!canUpload}
+                onBusyChange={(on) => setUploading((n) => n + (on ? 1 : -1))}
                 onChange={(v) => setForm((f) => ({ ...f, cover: v }))}
               />
             </div>
@@ -365,97 +372,10 @@ function ProfileEditor({ restaurant }: { restaurant: MerchantRestaurant }) {
             {t('merchant.groups.discard')}
           </Button>
         ) : null}
-        <Button loading={busy} disabled={!dirty} onClick={save}>
+        <Button loading={busy} disabled={!dirty || uploading > 0} onClick={save}>
           {t('common.save')}
         </Button>
       </div>
     </>
-  );
-}
-
-function ImageSlot({
-  id,
-  purpose,
-  label,
-  hint,
-  value,
-  square,
-  disabled,
-  onChange,
-}: {
-  id: string;
-  purpose: 'logo' | 'cover';
-  label: string;
-  hint: string;
-  value: Image | null;
-  square?: boolean;
-  disabled?: boolean;
-  onChange: (v: { mediaId: string | null; image: Image | null }) => void;
-}) {
-  const t = useT();
-  const { rid } = useMerchant();
-  const ref = useRef<HTMLInputElement>(null);
-  const [stage, setStage] = useState<'uploading' | 'processing' | null>(null);
-
-  async function pick(file: File | undefined) {
-    if (!file) return;
-    try {
-      const media = await uploadImage(rid, purpose, file, setStage);
-      onChange({ mediaId: media.id, image: media.variants });
-    } catch (err) {
-      toast.error({ title: translateDynamic(t, `merchant.upload.${uploadErrorCode(err)}`, t('merchant.upload.UPLOAD_FAILED')) });
-    } finally {
-      setStage(null);
-      if (ref.current) ref.current.value = '';
-    }
-  }
-
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="text-body font-semibold text-ink-900">{label}</p>
-      <div
-        className={cn(
-          'overflow-hidden rounded-lg border border-border-subtle bg-surface-sunken',
-          square ? 'aspect-square w-40' : 'aspect-[16/9] w-full max-w-md',
-        )}
-      >
-        {value ? (
-          <ApiImage image={value} size="card" alt="" className="size-full object-cover" />
-        ) : (
-          <div className="flex size-full items-center justify-center text-ink-500">
-            <ImagePlus aria-hidden className="size-8" />
-          </div>
-        )}
-      </div>
-      <input
-        ref={ref}
-        id={id}
-        type="file"
-        tabIndex={-1}
-        aria-label={label}
-        accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-        className="sr-only"
-        onChange={(e) => void pick(e.target.files?.[0])}
-      />
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" size="sm" disabled={disabled} loading={!!stage} onClick={() => ref.current?.click()}>
-          {stage ? t(`merchant.upload.stage.${stage}`) : value ? t('merchant.profile.changeImage') : t('merchant.profile.addImage')}
-        </Button>
-        {value && !stage ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={disabled}
-            className="text-danger-ink"
-            onClick={() => onChange({ mediaId: null, image: null })}
-          >
-            <Trash2 aria-hidden />
-            {t('merchant.profile.removeImage')}
-          </Button>
-        ) : null}
-      </div>
-      <p className="text-caption text-ink-600">{hint}</p>
-    </div>
   );
 }

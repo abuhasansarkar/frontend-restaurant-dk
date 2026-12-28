@@ -16,6 +16,8 @@ import { isApiError } from '@/lib/api/errors';
 import { useAddToCart } from '@/lib/customer/cart';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { ApiImage, imageUrl } from '@/lib/customer/api-image';
+import { usePlatformImages } from '@/lib/customer/platform';
+import { RestaurantCover, RestaurantLogo } from './restaurant-images';
 import { recentActions } from '@/lib/customer/recent';
 import { locationActions, useLocationState } from '@/lib/customer/location';
 import { descriptionOf, nameOf } from '@/lib/customer/localized';
@@ -120,6 +122,8 @@ function RestaurantHeader({ restaurant: r }: { restaurant: PublicRestaurant }) {
   const location = useLocationState();
   const mode = location?.mode ?? 'delivery';
   const [infoOpen, setInfoOpen] = useState(false);
+  const standardCover = usePlatformImages().data?.restaurant_cover;
+  const hasCover = !!(r.cover ?? standardCover);
   // Null when the restaurant does not offer this service at all.
   const service = r.status[mode] ?? { open: false, acceptingOrders: false, closesAt: null, lastOrderAt: null, nextOpenAt: null };
   const delivery = r.eligibility?.delivery;
@@ -153,12 +157,12 @@ function RestaurantHeader({ restaurant: r }: { restaurant: PublicRestaurant }) {
 
   return (
     <header className="flex flex-col gap-4">
-      <div className={cn('relative -mx-4 overflow-hidden bg-brand-100 md:mx-0 md:rounded-xl', r.cover ? 'h-40 md:h-56' : 'h-24 md:h-32')}>
-        <ApiImage image={r.cover} size="full" alt="" loading="eager" className="size-full" />
+      <div className={cn('relative -mx-4 overflow-hidden bg-brand-100 md:mx-0 md:rounded-xl', hasCover ? 'h-40 md:h-56' : 'h-24 md:h-32')}>
+        <RestaurantCover cover={r.cover} size="full" loading="eager" className="size-full" />
       </div>
       <div className="flex flex-wrap items-end gap-4">
-        <span className="-mt-14 size-20 shrink-0 overflow-hidden rounded-xl border-4 border-surface bg-surface shadow-e2 md:size-24">
-          <ApiImage image={r.logo} size="card" alt="" loading="eager" className="size-full" />
+        <span className="relative -mt-14 size-20 shrink-0 overflow-hidden rounded-xl border-4 border-surface bg-surface shadow-e2 md:size-24">
+          <RestaurantLogo logo={r.logo} name={r.name} size="card" loading="eager" className="text-h1" />
         </span>
         <div className="min-w-0 flex-1">
           <h1 className="text-h1 font-bold text-ink-900">{r.name}</h1>
@@ -634,11 +638,12 @@ function ComboRow({ combo, itemsById, onOpen }: { combo: PublicCombo; itemsById:
   const locale = useLocale();
   const description = descriptionOf(locale, combo);
   const parts = combo.slots.map((s) => nameOf(locale, s)).join(' · ');
-  // Combos have no photo of their own: show the first pictured choice of up to three slots.
-  const images = combo.slots
+  // The combo's own photo, else the first pictured choice of up to three slots.
+  const partPhotos = combo.slots
     .map((slot) => slot.choices.map((c) => itemsById.get(c.itemId)?.image).find(Boolean))
     .filter((img): img is NonNullable<MenuItem['image']> => !!img)
     .slice(0, 3);
+  const images = combo.image ? [combo.image] : partPhotos;
   return (
     <button
       type="button"

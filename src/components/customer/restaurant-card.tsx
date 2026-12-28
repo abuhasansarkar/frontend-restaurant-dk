@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Bike, Clock, Star, Store } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { ApiImage } from '@/lib/customer/api-image';
+import { RestaurantCover, RestaurantLogo } from './restaurant-images';
 import { nameOf } from '@/lib/customer/localized';
 import type { RestaurantCardData } from '@/lib/customer/restaurants';
 import { formatEtaRange, formatMoney, formatNumber, formatRating, formatTime } from '@/lib/format';
@@ -41,9 +41,8 @@ export function RestaurantCard({
     >
       <div className="relative aspect-[16/9] shrink-0 bg-surface-sunken">
         <div className="absolute inset-0 overflow-hidden">
-          <ApiImage
-            image={r.cover}
-            alt=""
+          <RestaurantCover
+            cover={r.cover}
             className={cn('absolute inset-0 size-full transition-transform duration-700 ease-out-soft group-hover:scale-105', closed && 'grayscale-[60%]')}
           />
         </div>
@@ -57,7 +56,7 @@ export function RestaurantCard({
           {!r.modes.delivery ? <Badge tone="transit">{t('customer.card.pickupOnly')}</Badge> : null}
         </div>
         <span className="absolute -bottom-6 left-4 size-12 overflow-hidden rounded-lg border-2 border-surface bg-surface shadow-e1">
-          <ApiImage image={r.logo} size="thumb" alt="" className="size-full" />
+          <RestaurantLogo logo={r.logo} name={r.name} />
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-1 px-4 pt-8 pb-4">

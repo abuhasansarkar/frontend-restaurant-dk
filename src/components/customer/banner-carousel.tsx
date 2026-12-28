@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { IconButton } from '@/components/ui/button';
+import { cn } from '@/lib/cn';
+import { ApiImage } from '@/lib/customer/api-image';
 import { useBanners } from '@/lib/customer/platform';
 import { useLocale, useT } from '@/i18n/client';
 
@@ -32,9 +34,20 @@ export function BannerCarousel({ city }: { city: string | undefined }) {
           const title = (locale === 'en' && b.titleEn) || b.title;
           const content = (
             <>
-              {/* Banner images are plain URLs chosen by admins (no API image variants). */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={b.imageUrl} alt="" loading={i === 0 ? 'eager' : 'lazy'} className="absolute inset-0 size-full object-cover" />
+              <ApiImage
+                image={b.image}
+                size="full"
+                alt=""
+                loading={i === 0 ? 'eager' : 'lazy'}
+                className="absolute inset-0 size-full"
+                fallback={
+                  b.image ? null : (
+                    // An external image: a plain URL without variants.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={b.imageUrl} alt="" loading={i === 0 ? 'eager' : 'lazy'} className="absolute inset-0 size-full object-cover" />
+                  )
+                }
+              />
               <span className="absolute inset-0 bg-linear-to-t from-ink-900/80 via-ink-900/30 to-transparent" aria-hidden />
               <span className="relative mt-auto p-4 text-body-lg font-bold text-white md:text-h3">{title}</span>
             </>
@@ -65,13 +78,14 @@ export function BannerCarousel({ city }: { city: string | undefined }) {
           );
         })}
       </ul>
-      {items.length > 1 ? (
+      {/* Two fit side by side from `sm`, three from `xl`: arrows only when there is more to see. */}
+      {items.length > 2 ? (
         <>
           <IconButton
             variant="secondary"
             label={t('customer.banners.previous')}
             onClick={() => scroll(-1)}
-            className="absolute top-1/2 -left-3 hidden -translate-y-1/2 rounded-full shadow-e2 sm:inline-flex"
+            className={cn('absolute top-1/2 -left-3 hidden -translate-y-1/2 rounded-full shadow-e2 sm:inline-flex', items.length === 3 && 'xl:hidden')}
           >
             <ChevronLeft aria-hidden />
           </IconButton>
@@ -79,7 +93,7 @@ export function BannerCarousel({ city }: { city: string | undefined }) {
             variant="secondary"
             label={t('customer.banners.next')}
             onClick={() => scroll(1)}
-            className="absolute top-1/2 -right-3 hidden -translate-y-1/2 rounded-full shadow-e2 sm:inline-flex"
+            className={cn('absolute top-1/2 -right-3 hidden -translate-y-1/2 rounded-full shadow-e2 sm:inline-flex', items.length === 3 && 'xl:hidden')}
           >
             <ChevronRight aria-hidden />
           </IconButton>

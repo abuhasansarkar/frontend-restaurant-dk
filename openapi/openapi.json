@@ -1043,7 +1043,30 @@
           "card",
           "full"
         ],
-        "description": "CDN URLs per variant (longest side 160 / 480 / 1200 px)"
+        "description": "CDN URLs per variant (longest side 160 / 480 / 1200 px; banners and app images: 1920 px for `full`)"
+      },
+      "CuisineListItem": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "nameDa": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "image": {
+            "$ref": "#/components/schemas/Image"
+          }
+        },
+        "required": [
+          "code",
+          "nameDa",
+          "nameEn",
+          "image"
+        ]
       },
       "MerchantRestaurant": {
         "type": "object",
@@ -1560,7 +1583,11 @@
             "enum": [
               "logo",
               "cover",
-              "menu_item"
+              "menu_item",
+              "combo",
+              "banner",
+              "cuisine",
+              "platform"
             ]
           },
           "status": {
@@ -1611,6 +1638,40 @@
           "variants",
           "attached",
           "createdAt"
+        ]
+      },
+      "UploadSlot": {
+        "type": "object",
+        "properties": {
+          "media": {
+            "$ref": "#/components/schemas/Media"
+          },
+          "upload": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "expiresAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "fields",
+              "expiresAt"
+            ]
+          }
+        },
+        "required": [
+          "media",
+          "upload"
         ]
       },
       "ComboLine": {
@@ -1773,6 +1834,16 @@
             "type": "integer",
             "description": "The price with the cheapest picks: price + the lowest supplements each slot needs"
           },
+          "image": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Image"
+              },
+              {
+                "description": "The combo’s own photo, if it has one"
+              }
+            ]
+          },
           "slots": {
             "type": "array",
             "items": {
@@ -1925,6 +1996,7 @@
           "descriptionEn",
           "priceOre",
           "fromPriceOre",
+          "image",
           "slots",
           "allergens",
           "allergensDependOnChoices",
@@ -1978,6 +2050,9 @@
           "version": {
             "type": "integer",
             "description": "Send it back with PATCH"
+          },
+          "image": {
+            "$ref": "#/components/schemas/Image"
           },
           "slots": {
             "type": "array",
@@ -2133,6 +2208,7 @@
           "isAvailable",
           "sort",
           "version",
+          "image",
           "slots",
           "createdAt",
           "updatedAt"
@@ -4015,7 +4091,7 @@
                             "$ref": "#/components/schemas/Image"
                           },
                           {
-                            "description": "The dish photo; null for combos and dishes without one"
+                            "description": "The photo of the dish or combo; null without one"
                           }
                         ]
                       },
@@ -7432,8 +7508,19 @@
               "null"
             ]
           },
+          "image": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Image"
+              },
+              {
+                "description": "null for an external image"
+              }
+            ]
+          },
           "imageUrl": {
-            "type": "string"
+            "type": "string",
+            "description": "The uploaded or external image, as one URL"
           },
           "linkUrl": {
             "type": [
@@ -7469,6 +7556,7 @@
           "id",
           "titleDa",
           "titleEn",
+          "image",
           "imageUrl",
           "linkUrl",
           "startsAt",
@@ -7508,6 +7596,37 @@
           "postcodes",
           "active",
           "updatedAt"
+        ]
+      },
+      "PlatformImage": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "string",
+            "enum": [
+              "home_hero",
+              "restaurant_cover",
+              "app_welcome_1",
+              "app_welcome_2",
+              "app_welcome_3",
+              "app_login",
+              "app_signup"
+            ]
+          },
+          "image": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Image"
+              },
+              {
+                "description": "null = the app shows its built-in look"
+              }
+            ]
+          }
+        },
+        "required": [
+          "slot",
+          "image"
         ]
       },
       "AppSetting": {
@@ -13443,7 +13562,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Cuisine"
+                        "$ref": "#/components/schemas/CuisineListItem"
                       }
                     }
                   },
@@ -13467,7 +13586,7 @@
         ],
         "x-tenant-scope": "restaurant",
         "summary": "Start an image upload: returns a presigned POST straight to storage",
-        "description": "POST multipart/form-data to `upload.url` with every field of `upload.fields` first and the file last (field name `file`). The policy enforces the content type and at most 10 MB; it expires after 10 minutes. Logo/cover need restaurant.write, menu images menu.write. Then call …/complete.",
+        "description": "POST multipart/form-data to `upload.url` with every field of `upload.fields` first and the file last (field name `file`). The policy enforces the content type and at most 10 MB; it expires after 10 minutes. Logo/cover need restaurant.write, menu and combo images menu.write. Then call …/complete.",
         "parameters": [
           {
             "schema": {
@@ -13490,7 +13609,8 @@
                     "enum": [
                       "logo",
                       "cover",
-                      "menu_item"
+                      "menu_item",
+                      "combo"
                     ]
                   },
                   "contentType": {
@@ -13523,38 +13643,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "media": {
-                      "$ref": "#/components/schemas/Media"
-                    },
-                    "upload": {
-                      "type": "object",
-                      "properties": {
-                        "url": {
-                          "type": "string"
-                        },
-                        "fields": {
-                          "type": "object",
-                          "additionalProperties": {
-                            "type": "string"
-                          }
-                        },
-                        "expiresAt": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "url",
-                        "fields",
-                        "expiresAt"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "media",
-                    "upload"
-                  ]
+                  "$ref": "#/components/schemas/UploadSlot"
                 }
               }
             }
@@ -13939,6 +14028,13 @@
                     "minimum": 0,
                     "maximum": 100000
                   },
+                  "imageMediaId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
+                  },
                   "slots": {
                     "type": "array",
                     "items": {
@@ -14247,6 +14343,13 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 100000
+                  },
+                  "imageMediaId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
                   },
                   "slots": {
                     "type": "array",
@@ -32624,13 +32727,17 @@
                           },
                           "restaurants": {
                             "type": "integer"
+                          },
+                          "image": {
+                            "$ref": "#/components/schemas/Image"
                           }
                         },
                         "required": [
                           "code",
                           "nameDa",
                           "nameEn",
-                          "sort"
+                          "sort",
+                          "image"
                         ]
                       }
                     }
@@ -32706,6 +32813,13 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 10000
+                  },
+                  "imageMediaId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
                   }
                 },
                 "required": [
@@ -32740,13 +32854,17 @@
                     },
                     "restaurants": {
                       "type": "integer"
+                    },
+                    "image": {
+                      "$ref": "#/components/schemas/Image"
                     }
                   },
                   "required": [
                     "code",
                     "nameDa",
                     "nameEn",
-                    "sort"
+                    "sort",
+                    "image"
                   ]
                 }
               }
@@ -32835,6 +32953,13 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 10000
+                  },
+                  "imageMediaId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
                   }
                 },
                 "additionalProperties": false
@@ -32864,13 +32989,17 @@
                     },
                     "restaurants": {
                       "type": "integer"
+                    },
+                    "image": {
+                      "$ref": "#/components/schemas/Image"
                     }
                   },
                   "required": [
                     "code",
                     "nameDa",
                     "nameEn",
-                    "sort"
+                    "sort",
+                    "image"
                   ]
                 }
               }
@@ -33062,7 +33191,7 @@
           "Admin"
         ],
         "summary": "Add a banner",
-        "description": "https images and links (or an app path). `cities` are service area names; empty = everywhere.",
+        "description": "The image is a ready upload (`imageMediaId`, purpose `banner`) or an external https URL (`imageUrl`). Links are https or an app path. `cities` are service area names; empty = everywhere.",
         "x-permissions": [
           "admin.settings.write"
         ],
@@ -33084,6 +33213,10 @@
                     ],
                     "minLength": 1,
                     "maxLength": 120
+                  },
+                  "imageMediaId": {
+                    "type": "string",
+                    "format": "uuid"
                   },
                   "imageUrl": {
                     "type": "string",
@@ -33137,7 +33270,6 @@
                 },
                 "required": [
                   "titleDa",
-                  "imageUrl",
                   "startsAt"
                 ],
                 "additionalProperties": false
@@ -33227,6 +33359,10 @@
                     ],
                     "minLength": 1,
                     "maxLength": 120
+                  },
+                  "imageMediaId": {
+                    "type": "string",
+                    "format": "uuid"
                   },
                   "imageUrl": {
                     "type": "string",
@@ -33391,6 +33527,456 @@
           },
           "404": {
             "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/uploads/presign": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Start uploading a platform image",
+        "description": "Purposes `banner`, `cuisine` and `platform` (fixed places in the apps). Works like the restaurant upload.",
+        "x-permissions": [
+          "admin.settings.write"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "banner",
+                      "cuisine",
+                      "platform"
+                    ]
+                  },
+                  "contentType": {
+                    "type": "string",
+                    "enum": [
+                      "image/jpeg",
+                      "image/png",
+                      "image/webp",
+                      "image/heic",
+                      "image/heif"
+                    ]
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "purpose",
+                  "contentType",
+                  "size"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Upload slot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadSlot"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, ADMIN_IP_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "STORAGE_NOT_CONFIGURED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/uploads/{mediaId}/complete": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "The file is uploaded: start processing (idempotent)",
+        "x-permissions": [
+          "admin.settings.write"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "mediaId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Already processed (ready or failed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Media"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Processing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Media"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, ADMIN_IP_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "UPLOAD_MISSING",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/uploads/{mediaId}": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Upload status and variant URLs (poll until ready or failed)",
+        "x-permissions": [
+          "admin.settings.write"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "mediaId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Upload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Media"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, ADMIN_IP_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/platform-images": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Images of the fixed places in the apps",
+        "x-permissions": [
+          "admin.settings.write"
+        ],
+        "responses": {
+          "200": {
+            "description": "Every slot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PlatformImage"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, ADMIN_IP_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/platform-images/{slot}": {
+      "put": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Choose the image of a place in the apps",
+        "description": "A ready upload with purpose `platform`; null goes back to the built-in look.",
+        "x-permissions": [
+          "admin.settings.write"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "home_hero",
+                "restaurant_cover",
+                "app_welcome_1",
+                "app_welcome_2",
+                "app_welcome_3",
+                "app_login",
+                "app_signup"
+              ]
+            },
+            "required": true,
+            "name": "slot",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "imageMediaId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "imageMediaId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Every slot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PlatformImage"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, ADMIN_IP_NOT_ALLOWED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -35147,6 +35733,38 @@
         }
       }
     },
+    "/api/v1/platform-images": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Images super admins chose for fixed places in the apps",
+        "description": "Every slot; `image` is null where the app shows its built-in look. Cached 60 s.",
+        "responses": {
+          "200": {
+            "description": "Platform images",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PlatformImage"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/banners": {
       "get": {
         "tags": [
@@ -35192,6 +35810,9 @@
                               "null"
                             ]
                           },
+                          "image": {
+                            "$ref": "#/components/schemas/Image"
+                          },
                           "imageUrl": {
                             "type": "string"
                           },
@@ -35206,6 +35827,7 @@
                           "id",
                           "title",
                           "titleEn",
+                          "image",
                           "imageUrl",
                           "linkUrl"
                         ]

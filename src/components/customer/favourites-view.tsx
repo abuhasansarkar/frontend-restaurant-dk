@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { useFavorites } from '@/lib/customer/account';
-import { ApiImage } from '@/lib/customer/api-image';
+import { RestaurantCover, RestaurantLogo } from './restaurant-images';
 import { cn } from '@/lib/cn';
 import { formatRating } from '@/lib/format';
 import { useHref, useLocale, useT } from '@/i18n/client';
@@ -55,7 +55,7 @@ export function FavouritesView() {
             >
               <div className="relative aspect-[16/9] shrink-0 bg-surface-sunken">
                 <div className="absolute inset-0 overflow-hidden">
-                  <ApiImage image={f.cover} alt="" className={cn('absolute inset-0 size-full', f.status !== 'live' && 'grayscale-[60%]')} />
+                  <RestaurantCover cover={f.cover} className={cn('absolute inset-0 size-full', f.status !== 'live' && 'grayscale-[60%]')} />
                 </div>
                 {f.status !== 'live' ? (
                   <span className="absolute top-2 left-2">
@@ -63,7 +63,7 @@ export function FavouritesView() {
                   </span>
                 ) : null}
                 <span className="absolute -bottom-6 left-4 size-12 overflow-hidden rounded-lg border-2 border-surface bg-surface shadow-e1">
-                  <ApiImage image={f.logo} size="thumb" alt="" className="size-full" />
+                  <RestaurantLogo logo={f.logo} name={f.name} />
                 </span>
               </div>
               {/* The heart sits above the stretched link so it stays its own control. */}

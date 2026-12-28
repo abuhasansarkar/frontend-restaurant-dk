@@ -2,21 +2,37 @@
 
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { ImageOff, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button, IconButton } from '@/components/ui/button';
 import { Switch } from '@/components/ui/checkbox';
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog';
 import { Field, Input, Textarea } from '@/components/ui/field';
 import { toast } from '@/components/ui/toast';
+import { ImageField, type ImageValue } from '@/components/media/image-field';
 import { FormError } from '@/components/auth/form-error';
 import { PageHeader } from '@/components/shell/page-header';
 import { api } from '@/lib/api/client';
 import { isApiError } from '@/lib/api/errors';
-import { adminErrorMessage, adminKeys, useBanners, useCuisines, useServiceAreas, type Banner, type Cuisine, type ServiceArea } from '@/lib/admin/admin';
+import {
+  adminErrorMessage,
+  adminKeys,
+  useBanners,
+  useCuisines,
+  usePlatformImageSlots,
+  useServiceAreas,
+  type Banner,
+  type Cuisine,
+  type PlatformImage,
+  type ServiceArea,
+} from '@/lib/admin/admin';
+import { ApiImage } from '@/lib/customer/api-image';
 import { formatDate } from '@/lib/format';
+import { uploadPlatformImage } from '@/lib/merchant/media';
 import { useLocale, useT } from '@/i18n/client';
 import { DataTable, ListState, Need, Section, td } from './common';
+
+const NO_IMAGE: ImageValue = { mediaId: null, image: null };
 
 /** A small create/edit dialog: fields as children, `onSave` throws on failure. */
 function EditDialog({
@@ -26,6 +42,7 @@ function EditDialog({
   onSave,
   children,
   errors,
+  disabled,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -33,6 +50,8 @@ function EditDialog({
   onSave: () => Promise<void>;
   children: React.ReactNode;
   errors?: Parameters<typeof adminErrorMessage>[2];
+  /** While an image uploads. */
+  disabled?: boolean;
 }) {
   const t = useT();
   const [busy, setBusy] = useState(false);
@@ -58,7 +77,7 @@ function EditDialog({
             <DialogClose asChild>
               <Button variant="outline">{t('common.cancel')}</Button>
             </DialogClose>
-            <Button loading={busy} onClick={() => void save()}>
+            <Button loading={busy} disabled={disabled} onClick={() => void save()}>
               {t('common.save')}
             </Button>
           </>
@@ -73,17 +92,18 @@ function EditDialog({
   );
 }
 
-// ---- AD10 cuisines & banners --------------------------------------------------------------------
+// ---- AD10 cuisines, banners & app images --------------------------------------------------------------------
 
-/** `/admin/catalog` (AD10, super): cuisine tags and home-page banners. */
+/** `/admin/catalog` (AD10, super): the platform's own content: banners, app images and cuisine tags. */
 export function CatalogPage() {
   const t = useT();
   return (
     <Need perm="admin.settings.write">
       <div className="flex max-w-5xl flex-col gap-6">
         <PageHeader className="mb-0" title={t('nav.admin.catalog')} />
-        <Cuisines />
         <Banners />
+        <PlatformImages />
+        <Cuisines />
       </div>
     </Need>
   );
@@ -94,21 +114,31 @@ function Cuisines() {
   const queryClient = useQueryClient();
   const list = useCuisines();
   const [edit, setEdit] = useState<Cuisine | 'new' | null>(null);
-  const [form, setForm] = useState({ code: '', nameDa: '', nameEn: '', sort: '0' });
+  const [form, setForm] = useState({ code: '', nameDa: '', nameEn: '', sort: '0', photo: NO_IMAGE });
+  const [uploading, setUploading] = useState(false);
   const rows = list.data ?? [];
-  const refresh = () => void queryClient.invalidateQueries({ queryKey: adminKeys.cuisines });
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: adminKeys.cuisines });
+    void queryClient.invalidateQueries({ queryKey: ['cuisines'] });
+  };
 
   function open(c: Cuisine | 'new') {
     setForm(
       c === 'new'
-        ? { code: '', nameDa: '', nameEn: '', sort: String((rows.at(-1)?.sort ?? 0) + 10) }
-        : { code: c.code, nameDa: c.nameDa, nameEn: c.nameEn, sort: String(c.sort) },
+        ? { code: '', nameDa: '', nameEn: '', sort: String((rows.at(-1)?.sort ?? 0) + 10), photo: NO_IMAGE }
+        : { code: c.code, nameDa: c.nameDa, nameEn: c.nameEn, sort: String(c.sort), photo: { mediaId: null, image: c.image } },
     );
     setEdit(c);
   }
 
   async function save() {
-    const body = { nameDa: form.nameDa.trim(), nameEn: form.nameEn.trim(), sort: Number(form.sort) || 0 };
+    const imageChanged = form.photo.mediaId || (edit !== 'new' && edit?.image && !form.photo.image);
+    const body = {
+      nameDa: form.nameDa.trim(),
+      nameEn: form.nameEn.trim(),
+      sort: Number(form.sort) || 0,
+      ...(imageChanged ? { imageMediaId: form.photo.mediaId } : {}),
+    };
     if (!body.nameDa || !body.nameEn) throw new Error(t('admin.catalog.namesRequired'));
     if (edit === 'new') {
       if (!/^[a-z0-9_-]{1,40}$/.test(form.code)) throw new Error(t('admin.catalog.codeInvalid'));
@@ -145,6 +175,7 @@ function Cuisines() {
         <DataTable
           caption={t('admin.catalog.cuisines')}
           columns={[
+            t('admin.catalog.image'),
             t('admin.catalog.code'),
             t('admin.catalog.nameDa'),
             t('admin.catalog.nameEn'),
@@ -152,10 +183,15 @@ function Cuisines() {
             t('admin.merchants.restaurants'),
             '',
           ]}
-          numeric={[3, 4]}
+          numeric={[4, 5]}
         >
           {rows.map((c) => (
             <tr key={c.code}>
+              <td className={td}>
+                <span aria-hidden className="flex size-10 items-center justify-center overflow-hidden rounded-full bg-brand-50 text-brand-800">
+                  <ApiImage image={c.image} size="thumb" alt="" className="size-full" fallback={<ImageOff className="size-4" />} />
+                </span>
+              </td>
               <th scope="row" className={`${td} font-mono text-caption`}>
                 {c.code}
               </th>
@@ -181,6 +217,7 @@ function Cuisines() {
         title={edit === 'new' ? t('admin.catalog.addCuisine') : t('admin.catalog.editCuisine')}
         onSave={save}
         errors={{ CUISINE_EXISTS: 'admin.catalog.exists' }}
+        disabled={uploading}
       >
         <Field label={t('admin.catalog.code')} hint={t('admin.catalog.codeHint')} required>
           <Input value={form.code} disabled={edit !== 'new'} maxLength={40} onChange={(e) => setForm({ ...form, code: e.target.value.toLowerCase() })} />
@@ -191,10 +228,62 @@ function Cuisines() {
         <Field label={t('admin.catalog.nameEn')} required>
           <Input value={form.nameEn} maxLength={60} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} />
         </Field>
+        <ImageField
+          id="cuisine-image"
+          label={t('admin.catalog.image')}
+          hint={t('admin.catalog.cuisineImageHint')}
+          value={form.photo.image}
+          shape="square"
+          upload={(file, onStage) => uploadPlatformImage('cuisine', file, onStage)}
+          onChange={(photo) => setForm((f) => ({ ...f, photo }))}
+          onBusyChange={setUploading}
+        />
         <Field label={t('admin.catalog.sort')}>
           <Input type="number" min={0} max={10000} value={form.sort} onChange={(e) => setForm({ ...form, sort: e.target.value })} />
         </Field>
       </EditDialog>
+    </Section>
+  );
+}
+
+/** The images of fixed places in the web and mobile apps; each change is saved at once. */
+function PlatformImages() {
+  const t = useT();
+  const queryClient = useQueryClient();
+  const list = usePlatformImageSlots();
+
+  async function save(slot: PlatformImage['slot'], imageMediaId: string | null) {
+    if (!imageMediaId && !window.confirm(t('admin.catalog.useBuiltIn'))) return;
+    try {
+      const { data } = await api.PUT('/api/v1/admin/platform-images/{slot}', { params: { path: { slot } }, body: { imageMediaId } });
+      queryClient.setQueryData(adminKeys.platformImages, data!.items);
+      void queryClient.invalidateQueries({ queryKey: ['platform-images'] });
+      toast.success({ title: t('admin.catalog.saved') });
+    } catch (e) {
+      toast.error({ title: adminErrorMessage(t, e) });
+    }
+  }
+
+  return (
+    <Section title={t('admin.catalog.appImages')}>
+      <p className="mb-4 text-body text-ink-600">{t('admin.catalog.appImagesIntro')}</p>
+      <ListState query={list} empty={false} emptyTitle="">
+        <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          {(list.data ?? []).map(({ slot, image }) => (
+            <li key={slot}>
+              <ImageField
+                id={`slot-${slot}`}
+                label={t(`admin.catalog.slot.${slot}.name`)}
+                hint={image ? t(`admin.catalog.slot.${slot}.hint`) : `${t('admin.catalog.builtIn')} ${t(`admin.catalog.slot.${slot}.hint`)}`}
+                value={image}
+                shape={slot.startsWith('app_welcome') ? 'portrait' : 'wide'}
+                upload={(file, onStage) => uploadPlatformImage('platform', file, onStage)}
+                onChange={(v) => void save(slot, v.mediaId)}
+              />
+            </li>
+          ))}
+        </ul>
+      </ListState>
     </Section>
   );
 }
@@ -213,6 +302,8 @@ function Banners() {
   const empty = {
     titleDa: '',
     titleEn: '',
+    photo: NO_IMAGE,
+    /** Older banners may point at an image hosted elsewhere. */
     imageUrl: '',
     linkUrl: '',
     startsAt: toLocalInput(new Date().toISOString()),
@@ -222,7 +313,11 @@ function Banners() {
     sort: '0',
   };
   const [form, setForm] = useState(empty);
-  const refresh = () => void queryClient.invalidateQueries({ queryKey: adminKeys.banners });
+  const [uploading, setUploading] = useState(false);
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: adminKeys.banners });
+    void queryClient.invalidateQueries({ queryKey: ['banners'] });
+  };
 
   function open(b: Banner | 'new') {
     setForm(
@@ -231,7 +326,8 @@ function Banners() {
         : {
             titleDa: b.titleDa,
             titleEn: b.titleEn ?? '',
-            imageUrl: b.imageUrl,
+            photo: { mediaId: null, image: b.image },
+            imageUrl: b.image ? '' : b.imageUrl,
             linkUrl: b.linkUrl ?? '',
             startsAt: toLocalInput(b.startsAt),
             endsAt: toLocalInput(b.endsAt),
@@ -245,13 +341,13 @@ function Banners() {
 
   async function save() {
     if (!form.titleDa.trim()) throw new Error(t('admin.catalog.titleRequired'));
-    if (!form.imageUrl.startsWith('https://')) throw new Error(t('admin.catalog.httpsOnly'));
+    if (!form.photo.image && !form.imageUrl) throw new Error(t('admin.catalog.imageRequired'));
     const startsAt = fromLocalInput(form.startsAt);
     if (!startsAt) throw new Error(t('admin.catalog.startRequired'));
     const body = {
       titleDa: form.titleDa.trim(),
       titleEn: form.titleEn.trim() || null,
-      imageUrl: form.imageUrl.trim(),
+      ...(form.photo.mediaId ? { imageMediaId: form.photo.mediaId } : {}),
       linkUrl: form.linkUrl.trim() || null,
       startsAt,
       endsAt: fromLocalInput(form.endsAt),
@@ -289,12 +385,20 @@ function Banners() {
         </Button>
       }
     >
+      <p className="mb-4 text-body text-ink-600">{t('admin.catalog.bannersNote')}</p>
       <ListState query={list} empty={rows.length === 0} emptyTitle={t('admin.catalog.noBanners')}>
         <ul className="grid gap-4 md:grid-cols-2">
           {rows.map((b) => (
             <li key={b.id} className="flex flex-col overflow-hidden rounded-lg border border-border-subtle">
-              {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of an external https image */}
-              <img src={b.imageUrl} alt="" className="aspect-[3/1] w-full bg-surface-sunken object-cover" />
+              <ApiImage
+                image={b.image}
+                alt=""
+                className="aspect-[16/9] w-full bg-surface-sunken"
+                fallback={
+                  // eslint-disable-next-line @next/next/no-img-element -- an external https image
+                  <img src={b.imageUrl} alt="" className="aspect-[16/9] w-full bg-surface-sunken object-cover" />
+                }
+              />
               <div className="flex flex-col gap-2 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-semibold text-ink-900">{b.titleDa}</p>
@@ -323,15 +427,24 @@ function Banners() {
         onOpenChange={(o) => !o && setEdit(null)}
         title={edit === 'new' ? t('admin.catalog.addBanner') : t('admin.catalog.editBanner')}
         onSave={save}
+        disabled={uploading}
       >
+        <ImageField
+          id="banner-image"
+          label={t('admin.catalog.image')}
+          hint={t('admin.catalog.bannerImageHint')}
+          value={form.photo.image}
+          url={form.imageUrl}
+          required
+          upload={(file, onStage) => uploadPlatformImage('banner', file, onStage)}
+          onChange={(photo) => setForm((f) => ({ ...f, photo }))}
+          onBusyChange={setUploading}
+        />
         <Field label={t('admin.catalog.titleDa')} required>
           <Input value={form.titleDa} maxLength={120} onChange={(e) => setForm({ ...form, titleDa: e.target.value })} />
         </Field>
         <Field label={t('admin.catalog.titleEn')} optionalText={t('common.optional')}>
           <Input value={form.titleEn} maxLength={120} onChange={(e) => setForm({ ...form, titleEn: e.target.value })} />
-        </Field>
-        <Field label={t('admin.catalog.imageUrl')} hint={t('admin.catalog.imageHint')} required>
-          <Input type="url" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} placeholder="https://" />
         </Field>
         <Field label={t('admin.catalog.linkUrl')} hint={t('admin.catalog.linkHint')} optionalText={t('common.optional')}>
           <Input value={form.linkUrl} onChange={(e) => setForm({ ...form, linkUrl: e.target.value })} placeholder="/restauranter/pizza" />

@@ -3605,7 +3605,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            items: components["schemas"]["Cuisine"][];
+                            items: components["schemas"]["CuisineListItem"][];
                         };
                     };
                 };
@@ -3630,7 +3630,7 @@ export interface paths {
         put?: never;
         /**
          * Start an image upload: returns a presigned POST straight to storage
-         * @description POST multipart/form-data to `upload.url` with every field of `upload.fields` first and the file last (field name `file`). The policy enforces the content type and at most 10 MB; it expires after 10 minutes. Logo/cover need restaurant.write, menu images menu.write. Then call …/complete.
+         * @description POST multipart/form-data to `upload.url` with every field of `upload.fields` first and the file last (field name `file`). The policy enforces the content type and at most 10 MB; it expires after 10 minutes. Logo/cover need restaurant.write, menu and combo images menu.write. Then call …/complete.
          */
         post: {
             parameters: {
@@ -3645,7 +3645,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        purpose: "logo" | "cover" | "menu_item";
+                        purpose: "logo" | "cover" | "menu_item" | "combo";
                         /** @enum {string} */
                         contentType: "image/jpeg" | "image/png" | "image/webp" | "image/heic" | "image/heif";
                         size: number;
@@ -3659,16 +3659,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            media: components["schemas"]["Media"];
-                            upload: {
-                                url: string;
-                                fields: {
-                                    [key: string]: string;
-                                };
-                                expiresAt: string;
-                            };
-                        };
+                        "application/json": components["schemas"]["UploadSlot"];
                     };
                 };
                 /** @description VALIDATION_FAILED, FILE_TOO_LARGE */
@@ -3971,6 +3962,8 @@ export interface paths {
                         categoryId?: string | null;
                         isAvailable?: boolean;
                         sort?: number;
+                        /** Format: uuid */
+                        imageMediaId?: string | null;
                         slots: {
                             nameDa: string;
                             nameEn?: string | null;
@@ -4199,6 +4192,8 @@ export interface paths {
                         categoryId?: string | null;
                         isAvailable?: boolean;
                         sort?: number;
+                        /** Format: uuid */
+                        imageMediaId?: string | null;
                         slots?: {
                             nameDa: string;
                             nameEn?: string | null;
@@ -16650,6 +16645,7 @@ export interface paths {
                                 nameEn: string;
                                 sort: number;
                                 restaurants?: number;
+                                image: components["schemas"]["Image"];
                             }[];
                         };
                     };
@@ -16699,6 +16695,8 @@ export interface paths {
                         nameDa: string;
                         nameEn: string;
                         sort?: number;
+                        /** Format: uuid */
+                        imageMediaId?: string | null;
                     };
                 };
             };
@@ -16715,6 +16713,7 @@ export interface paths {
                             nameEn: string;
                             sort: number;
                             restaurants?: number;
+                            image: components["schemas"]["Image"];
                         };
                     };
                 };
@@ -16856,6 +16855,8 @@ export interface paths {
                         nameDa?: string;
                         nameEn?: string;
                         sort?: number;
+                        /** Format: uuid */
+                        imageMediaId?: string | null;
                     };
                 };
             };
@@ -16872,6 +16873,7 @@ export interface paths {
                             nameEn: string;
                             sort: number;
                             restaurants?: number;
+                            image: components["schemas"]["Image"];
                         };
                     };
                 };
@@ -16975,7 +16977,7 @@ export interface paths {
         put?: never;
         /**
          * Add a banner
-         * @description https images and links (or an app path). `cities` are service area names; empty = everywhere.
+         * @description The image is a ready upload (`imageMediaId`, purpose `banner`) or an external https URL (`imageUrl`). Links are https or an app path. `cities` are service area names; empty = everywhere.
          */
         post: {
             parameters: {
@@ -16989,8 +16991,10 @@ export interface paths {
                     "application/json": {
                         titleDa: string;
                         titleEn?: string | null;
+                        /** Format: uuid */
+                        imageMediaId?: string;
                         /** Format: uri */
-                        imageUrl: string;
+                        imageUrl?: string;
                         linkUrl?: string | null;
                         /** Format: date-time */
                         startsAt: string;
@@ -17131,6 +17135,8 @@ export interface paths {
                     "application/json": {
                         titleDa?: string;
                         titleEn?: string | null;
+                        /** Format: uuid */
+                        imageMediaId?: string;
                         /** Format: uri */
                         imageUrl?: string;
                         linkUrl?: string | null;
@@ -17192,6 +17198,408 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/api/v1/admin/uploads/presign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start uploading a platform image
+         * @description Purposes `banner`, `cuisine` and `platform` (fixed places in the apps). Works like the restaurant upload.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        purpose: "banner" | "cuisine" | "platform";
+                        /** @enum {string} */
+                        contentType: "image/jpeg" | "image/png" | "image/webp" | "image/heic" | "image/heif";
+                        size: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Upload slot */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UploadSlot"];
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, ADMIN_IP_NOT_ALLOWED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description STORAGE_NOT_CONFIGURED */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/uploads/{mediaId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The file is uploaded: start processing (idempotent) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    mediaId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Already processed (ready or failed) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Media"];
+                    };
+                };
+                /** @description Processing */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Media"];
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, ADMIN_IP_NOT_ALLOWED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UPLOAD_MISSING */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/uploads/{mediaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Upload status and variant URLs (poll until ready or failed) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    mediaId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Upload */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Media"];
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, ADMIN_IP_NOT_ALLOWED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/platform-images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Images of the fixed places in the apps */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Every slot */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["PlatformImage"][];
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, ADMIN_IP_NOT_ALLOWED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/platform-images/{slot}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose the image of a place in the apps
+         * @description A ready upload with purpose `platform`; null goes back to the built-in look.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slot: "home_hero" | "restaurant_cover" | "app_welcome_1" | "app_welcome_2" | "app_welcome_3" | "app_login" | "app_signup";
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        imageMediaId: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Every slot */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["PlatformImage"][];
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, ADMIN_IP_NOT_ALLOWED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/service-areas": {
@@ -18586,6 +18994,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform-images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Images super admins chose for fixed places in the apps
+         * @description Every slot; `image` is null where the app shows its built-in look. Cached 60 s.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Platform images */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["PlatformImage"][];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/banners": {
         parameters: {
             query?: never;
@@ -18620,6 +19069,7 @@ export interface paths {
                                 id: string;
                                 title: string;
                                 titleEn: string | null;
+                                image: components["schemas"]["Image"];
                                 imageUrl: string;
                                 linkUrl: string | null;
                             }[];
@@ -22666,7 +23116,7 @@ export interface components {
             nameDa: string;
             nameEn: string;
         };
-        /** @description CDN URLs per variant (longest side 160 / 480 / 1200 px) */
+        /** @description CDN URLs per variant (longest side 160 / 480 / 1200 px; banners and app images: 1920 px for `full`) */
         Image: {
             thumb: {
                 width: number;
@@ -22693,6 +23143,12 @@ export interface components {
                 jpeg?: string;
             };
         } | null;
+        CuisineListItem: {
+            code: string;
+            nameDa: string;
+            nameEn: string;
+            image: components["schemas"]["Image"];
+        };
         MerchantRestaurant: {
             logo: components["schemas"]["Image"];
             cover: components["schemas"]["Image"];
@@ -22802,7 +23258,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            purpose: "logo" | "cover" | "menu_item";
+            purpose: "logo" | "cover" | "menu_item" | "combo" | "banner" | "cuisine" | "platform";
             /** @enum {string} */
             status: "pending" | "processing" | "ready" | "failed";
             /** @description UNSUPPORTED_FORMAT, CORRUPT_IMAGE, FILE_TOO_LARGE, IMAGE_TOO_LARGE, IMAGE_TOO_SMALL, PROCESSING_TIMEOUT, UPLOAD_MISSING, PROCESSING_ERROR */
@@ -22812,6 +23268,16 @@ export interface components {
             variants: components["schemas"]["Image"];
             attached: boolean;
             createdAt: string;
+        };
+        UploadSlot: {
+            media: components["schemas"]["Media"];
+            upload: {
+                url: string;
+                fields: {
+                    [key: string]: string;
+                };
+                expiresAt: string;
+            };
         };
         /** @description F28: the parts picked per slot. On a cart line that cannot be ordered, only the stored picks are shown (names null). */
         ComboLine: {
@@ -22858,6 +23324,7 @@ export interface components {
             priceOre: number;
             /** @description The price with the cheapest picks: price + the lowest supplements each slot needs */
             fromPriceOre: number;
+            image: components["schemas"]["Image"] & unknown;
             slots: {
                 /** Format: uuid */
                 id: string;
@@ -22908,6 +23375,7 @@ export interface components {
             sort: number;
             /** @description Send it back with PATCH */
             version: number;
+            image: components["schemas"]["Image"];
             slots: {
                 /** Format: uuid */
                 id: string;
@@ -24258,6 +24726,8 @@ export interface components {
             id: string;
             titleDa: string;
             titleEn: string | null;
+            image: components["schemas"]["Image"] & unknown;
+            /** @description The uploaded or external image, as one URL */
             imageUrl: string;
             linkUrl: string | null;
             /** Format: date-time */
@@ -24276,6 +24746,11 @@ export interface components {
             active: boolean;
             /** Format: date-time */
             updatedAt: string;
+        };
+        PlatformImage: {
+            /** @enum {string} */
+            slot: "home_hero" | "restaurant_cover" | "app_welcome_1" | "app_welcome_2" | "app_welcome_3" | "app_login" | "app_signup";
+            image: components["schemas"]["Image"] & unknown;
         };
         AppSetting: {
             /** @enum {string} */

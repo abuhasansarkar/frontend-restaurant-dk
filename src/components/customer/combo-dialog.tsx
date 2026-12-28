@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { ApiImage } from '@/lib/customer/api-image';
 import { Textarea } from '@/components/ui/field';
 import { toast } from '@/components/ui/toast';
 import { FormError } from '@/components/auth/form-error';
@@ -91,6 +92,7 @@ function ComboDialogBody({ combo, onDone }: { combo: PublicCombo; onDone: () => 
       }
     >
       <div className="flex flex-col gap-6">
+        <ApiImage image={combo.image} size="full" alt="" loading="eager" className="aspect-[16/9] w-full rounded-lg" />
         <p className="text-body text-ink-800">
           {description ? `${description} · ` : null}
           <span className="tnum font-semibold text-ink-900">{t('customer.combo.price', { price: formatMoney(combo.priceOre, locale) })}</span>

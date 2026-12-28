@@ -22,7 +22,9 @@ import {
   Wheat,
   type LucideIcon,
 } from 'lucide-react';
+import type { Schemas } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
+import { ApiImage } from '@/lib/customer/api-image';
 import { nameOf } from '@/lib/customer/localized';
 import { useCuisines } from '@/lib/customer/restaurants';
 import { useLocale, useT } from '@/i18n/client';
@@ -56,13 +58,13 @@ const ICONS: Record<string, LucideIcon> = {
   cafe: Coffee,
 };
 
-/** Horizontal cuisine filter with round icons (C01/C02). `value` undefined = all. */
+/** Horizontal cuisine filter (C01/C02) with the image super admins chose, else a round icon. `value` undefined = all. */
 export function CuisineRail({ value, onChange }: { value?: string; onChange: (code: string | undefined) => void }) {
   const t = useT();
   const locale = useLocale();
   const cuisines = useCuisines();
 
-  const item = (code: string | undefined, label: string, Icon: LucideIcon) => {
+  const item = (code: string | undefined, label: string, Icon: LucideIcon, image?: Schemas['Image'] | null) => {
     const active = value === code;
     return (
       <button
@@ -75,11 +77,12 @@ export function CuisineRail({ value, onChange }: { value?: string; onChange: (co
         <span
           aria-hidden
           className={cn(
-            'flex size-14 items-center justify-center rounded-full transition-colors',
+            'flex size-14 items-center justify-center overflow-hidden rounded-full transition-colors',
+            image && active && 'ring-2 ring-ink-900 ring-offset-2 ring-offset-surface',
             active ? 'bg-ink-900 text-white' : 'bg-brand-50 text-brand-800 group-hover:bg-brand-100',
           )}
         >
-          <Icon className="size-6" />
+          <ApiImage image={image} size="thumb" alt="" className="size-full" fallback={<Icon className="size-6" />} />
         </span>
         <span className={cn('line-clamp-2 text-center text-caption leading-tight', active ? 'font-bold text-ink-900' : 'font-semibold text-ink-800')}>
           {label}
@@ -95,7 +98,7 @@ export function CuisineRail({ value, onChange }: { value?: string; onChange: (co
       className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
     >
       {item(undefined, t('customer.home.allCuisines'), LayoutGrid)}
-      {(cuisines.data ?? []).map((c) => item(c.code, nameOf(locale, c), ICONS[c.code] ?? UtensilsCrossed))}
+      {(cuisines.data ?? []).map((c) => item(c.code, nameOf(locale, c), ICONS[c.code] ?? UtensilsCrossed, c.image))}
     </div>
   );
 }

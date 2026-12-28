@@ -50,6 +50,6 @@ export function useCuisines() {
   return useQuery({
     queryKey: ['cuisines'],
     queryFn: async () => (await api.GET('/api/v1/cuisines')).data!.items,
-    staleTime: 60 * 60_000,
+    staleTime: 5 * 60_000,
   });
 }

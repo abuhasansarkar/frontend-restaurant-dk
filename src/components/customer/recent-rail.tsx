@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { History, Store } from 'lucide-react';
+import { History } from 'lucide-react';
 import { recentActions, useRecentRestaurants } from '@/lib/customer/recent';
 import { useHref, useT } from '@/i18n/client';
 
@@ -34,12 +34,15 @@ export function RecentRail({ id = 'recent', excludeId }: { id?: string; excludeI
               href={href(`/r/${r.slug}`)}
               className="flex h-12 max-w-64 items-center gap-2 rounded-full border border-border-subtle bg-surface py-1 pr-4 pl-1 shadow-e1 transition-shadow hover:shadow-e2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
             >
-              <span aria-hidden className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-sunken text-ink-500">
+              <span
+                aria-hidden
+                className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-50 text-body font-bold text-brand-800"
+              >
                 {r.logo ? (
                   // eslint-disable-next-line @next/next/no-img-element -- object-store URL, already a small thumb
                   <img src={r.logo} alt="" width={40} height={40} className="size-full object-cover" loading="lazy" />
                 ) : (
-                  <Store className="size-5" />
+                  r.name.trim().charAt(0).toUpperCase()
                 )}
               </span>
               <span className="truncate text-body font-semibold text-ink-900">{r.name}</span>

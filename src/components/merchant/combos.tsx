@@ -16,9 +16,11 @@ import { StatusChip } from '@/components/ui/status-chip';
 import { toast } from '@/components/ui/toast';
 import { FormError } from '@/components/auth/form-error';
 import { PageHeader } from '@/components/shell/page-header';
+import { ImageField, type ImageValue } from '@/components/media/image-field';
 import { useMerchant } from '@/components/shell/merchant-area';
 import { api } from '@/lib/api/client';
 import { isApiError } from '@/lib/api/errors';
+import { ApiImage } from '@/lib/customer/api-image';
 import { nameOf } from '@/lib/customer/localized';
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/format';
@@ -33,6 +35,7 @@ import {
   type ComboProblem,
 } from '@/lib/merchant/combos';
 import { merchantErrorMessage } from '@/lib/merchant/errors';
+import { uploadImage } from '@/lib/merchant/media';
 import { menuKey, useMerchantMenu, type MenuItem, type MerchantMenu } from '@/lib/merchant/menu';
 import { kroner, parseKroner } from '@/lib/merchant/money';
 import type { MessageKey, Translate } from '@/i18n/translate';
@@ -43,6 +46,7 @@ const ERRORS: Partial<Record<string, MessageKey>> = {
   COMBO_INVALID: 'merchant.combos.errors.COMBO_INVALID',
   COMBO_LIMIT: 'merchant.combos.errors.COMBO_LIMIT',
   VERSION_CONFLICT: 'merchant.combos.errors.VERSION_CONFLICT',
+  MEDIA_NOT_READY: 'merchant.item.errors.MEDIA_NOT_READY',
 };
 
 function problemText(t: Translate, p: ComboProblem): string {
@@ -125,9 +129,12 @@ export function ComboList() {
             return (
               <li key={combo.id} className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface p-5 shadow-e1">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="text-h3 font-bold text-ink-900">{nameOf(locale, combo)}</h2>
-                    <p className="tnum text-body font-semibold text-ink-800">{formatMoney(combo.priceOre, locale)}</p>
+                  <div className="flex min-w-0 items-center gap-3">
+                    {combo.image ? <ApiImage image={combo.image} size="thumb" alt="" className="size-14 shrink-0 rounded-md" /> : null}
+                    <div className="min-w-0">
+                      <h2 className="text-h3 font-bold text-ink-900">{nameOf(locale, combo)}</h2>
+                      <p className="tnum text-body font-semibold text-ink-800">{formatMoney(combo.priceOre, locale)}</p>
+                    </div>
                   </div>
                   <StatusChip domain="menuItem" value={!combo.isAvailable ? 'unavailable' : problems.length ? 'draft' : 'available'} />
                 </div>
@@ -199,6 +206,7 @@ interface ComboForm {
   descriptionEn: string;
   price: string;
   categoryId: string;
+  photo: ImageValue;
   slots: SlotRow[];
 }
 
@@ -214,6 +222,7 @@ function initialForm(combo: Combo | null, t: Translate): ComboForm {
     descriptionEn: combo?.descriptionEn ?? '',
     price: combo ? kroner(combo.priceOre) : '',
     categoryId: combo?.categoryId ?? '',
+    photo: { mediaId: null, image: combo?.image ?? null },
     slots: combo
       ? combo.slots.map((s) => ({
           key: s.id,
@@ -238,7 +247,7 @@ function initialForm(combo: Combo | null, t: Translate): ComboForm {
 /** Only what is saved: keys and labels never make the form dirty. */
 const slotsKey = (slots: SlotRow[]) =>
   JSON.stringify(slots.map((s) => [s.nameDa, s.nameEn, s.min, s.max, s.allowRepeat, s.choices.map((c) => [c.itemId, c.variantId, c.supplement])]));
-const comparable = (f: ComboForm) => JSON.stringify({ ...f, slots: slotsKey(f.slots) });
+const comparable = (f: ComboForm) => JSON.stringify({ ...f, photo: [f.photo.mediaId, !!f.photo.image], slots: slotsKey(f.slots) });
 
 /** M10 editor — `/menu/combos/new` creates, `/menu/combos/<id>` edits. */
 export function ComboEditor() {
@@ -261,12 +270,13 @@ function ComboForm({ combo, menu }: { combo: Combo | null; menu: MerchantMenu })
   const href = useHref();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { rid } = useMerchant();
+  const { rid, can } = useMerchant();
   const initial = useMemo(() => initialForm(combo, t), [combo, t]);
   const [form, setForm] = useState<ComboForm>(initial);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const back = href(`/merchant/${rid}/menu/combos`);
   const dirty = comparable(form) !== comparable(initial);
@@ -364,6 +374,8 @@ function ComboForm({ combo, menu }: { combo: Combo | null; menu: MerchantMenu })
       descriptionEn: form.descriptionEn.trim() || null,
       priceOre: priceOre!,
       categoryId: form.categoryId || null,
+      // Only when the photo changed: a new upload, or null to remove it.
+      ...(form.photo.mediaId || (initial.photo.image && !form.photo.image) ? { imageMediaId: form.photo.mediaId } : {}),
     };
     const P = { restaurantId: rid };
     try {
@@ -479,6 +491,17 @@ function ComboForm({ combo, menu }: { combo: Combo | null; menu: MerchantMenu })
               </NativeSelect>
             </Field>
           </div>
+          <ImageField
+            id="combo-image"
+            label={t('merchant.combos.photo')}
+            hint={t('merchant.combos.photoHint')}
+            value={form.photo.image}
+            shape="square"
+            disabled={!can('media.upload')}
+            upload={(file, onStage) => uploadImage(rid, 'combo', file, onStage)}
+            onChange={(photo) => setForm((f) => ({ ...f, photo }))}
+            onBusyChange={setUploading}
+          />
           {priceOre !== null && singlesOre > 0 ? (
             <p className="text-caption text-ink-600">
               {singlesOre > priceOre
@@ -536,7 +559,7 @@ function ComboForm({ combo, menu }: { combo: Combo | null; menu: MerchantMenu })
         <Button asChild variant="outline">
           <Link href={back}>{t('common.cancel')}</Link>
         </Button>
-        <Button loading={busy} disabled={!dirty && !!combo} onClick={save}>
+        <Button loading={busy} disabled={(!dirty && !!combo) || uploading} onClick={save}>
           {t('common.save')}
         </Button>
       </div>

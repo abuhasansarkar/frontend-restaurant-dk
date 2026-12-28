@@ -89,6 +89,19 @@ export function apiOf(context: BrowserContext, origin: string): Call {
 }
 
 /**
+ * Waits until this machine has API requests left. The API allows 300 a minute per IP, which a whole
+ * run can use up; a page opened then shows errors that say nothing about the page.
+ */
+export async function waitForRequestQuota(context: BrowserContext, needed = 60) {
+  await expect
+    .poll(async () => Number((await context.request.get(`${API_URL}/api/v1/status`)).headers()['ratelimit-remaining'] ?? 0), {
+      timeout: 70_000,
+      intervals: [1_000, 3_000],
+    })
+    .toBeGreaterThan(needed);
+}
+
+/**
  * `next dev` floats its dev-tools badge in the bottom corner, where it can cover sticky save bars.
  * It never exists in production; hide it so clicks reach the page.
  */

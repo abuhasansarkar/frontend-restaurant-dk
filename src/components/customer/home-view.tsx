@@ -8,6 +8,8 @@ import { useSession } from '@/lib/auth/session';
 import { locationActions, useLocationState } from '@/lib/customer/location';
 import { useRestaurantList, type ListFilters } from '@/lib/customer/restaurants';
 import { useHref, useT } from '@/i18n/client';
+import { ApiImage } from '@/lib/customer/api-image';
+import { usePlatformImages } from '@/lib/customer/platform';
 import { AddressSearch } from './address-search';
 import { BannerCarousel } from './banner-carousel';
 import { RestaurantBrowser } from './restaurant-browser';
@@ -24,6 +26,7 @@ export function HomeView() {
   const location = useLocationState();
   const session = useSession();
   const [filters, setFilters] = useState<ListFilters>({});
+  const hero = usePlatformImages().data?.home_hero;
   const firstName = session.data?.user.firstName;
   const all = useRestaurantList(location?.address, location?.mode ?? 'delivery', {});
   const total = all.data?.pages[0]?.total ?? 0;
@@ -39,7 +42,14 @@ export function HomeView() {
               <Skeleton className="h-48 rounded-xl" />
             </div>
           ) : null}
-          <section data-home-new={location === undefined ? '' : undefined} className="rounded-xl bg-brand-50 px-6 py-10 md:px-10 md:py-14">
+          <section data-home-new={location === undefined ? '' : undefined} className="relative isolate rounded-xl bg-brand-50 px-6 py-10 md:px-10 md:py-14">
+            {/* Chosen by super admins. The tint keeps the text readable on any photo. */}
+            {hero ? (
+              <span aria-hidden className="absolute inset-0 -z-10 animate-rise-in overflow-hidden rounded-xl">
+                <ApiImage image={hero} size="full" alt="" loading="eager" className="absolute inset-y-0 right-0 h-full w-full md:w-3/4" />
+                <span className="absolute inset-0 bg-brand-50/85 md:bg-transparent md:bg-linear-to-r md:from-brand-50 md:from-30% md:via-brand-50/80 md:via-55% md:to-brand-50/0" />
+              </span>
+            ) : null}
             <h1 className="max-w-2xl text-display font-bold text-ink-900">{t('customer.home.heroTitle')}</h1>
             <p className="mt-2 max-w-xl text-body-lg text-ink-600">{t('customer.home.heroBody')}</p>
             <AddressSearch className="mt-6 max-w-xl" onSelect={locationActions.setAddress} />
@@ -73,7 +83,7 @@ export function HomeView() {
           <span className="text-caption font-semibold text-brand-800 group-hover:underline">{t('customer.pickup.openMap')}</span>
         </Link>
       ) : null}
-      {location?.address ? <BannerCarousel city={location.address.city} /> : null}
+      {location ? <BannerCarousel city={location.address?.city} /> : null}
       {/* Rails only while no filter is chosen: with one, the list below answers the question. */}
       {location?.address && !filters.cuisine && !filters.openNow && !filters.freeDelivery && !filters.minRating ? <RecentRail id="home-recent" /> : null}
       {/* With only a handful of restaurants the rails would repeat the list below, so they wait until there are RAILS_MIN_TOTAL. */}

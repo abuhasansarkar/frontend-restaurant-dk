@@ -106,7 +106,7 @@
       "supportSessions": "Support sessions",
       "payments": "Payments & refunds",
       "fees": "Fees & statements",
-      "catalog": "Cuisines & banners",
+      "catalog": "Banners, images & cuisines",
       "serviceAreas": "Service areas",
       "menuImport": "Menu import",
       "admins": "Admin users",
@@ -917,16 +917,52 @@
       "titleDa": "Title (Danish)",
       "titleEn": "Title (English)",
       "titleRequired": "Enter a Danish title.",
-      "imageUrl": "Image URL",
-      "imageHint": "Must start with https://. Wide format, about 3:1.",
-      "httpsOnly": "The image URL must start with https://.",
       "linkUrl": "Link",
       "linkHint": "An https address or a path in the app, e.g. /restauranter/pizza.",
       "startsAt": "Shown from",
       "endsAt": "Shown until",
       "startRequired": "Choose when the banner starts showing.",
       "cities": "Cities",
-      "citiesHint": "Comma-separated. Empty = all cities."
+      "citiesHint": "Comma-separated. Empty = all cities.",
+      "image": "Image",
+      "imageRequired": "Upload an image for the banner.",
+      "cuisineImageHint": "Square photo, at least 256 × 256 pixels. Without one the app shows an icon.",
+      "bannerImageHint": "Wide photo (16:9), at least 1200 pixels wide. The title is shown on top of the image.",
+      "bannersNote": "The first five active banners are shown on the home page, in order.",
+      "appImages": "App images",
+      "appImagesIntro": "Photos in fixed places on the website and in the mobile app. Changes show for everyone within a few minutes.",
+      "useBuiltIn": "Remove this image and go back to the built-in look?",
+      "builtIn": "The built-in look is used now.",
+      "slot": {
+        "home_hero": {
+          "name": "Home page",
+          "hint": "Behind the address search on the website. Wide, at least 1920 pixels; keep the subject on the right."
+        },
+        "restaurant_cover": {
+          "name": "Default cover",
+          "hint": "For restaurants that have no cover of their own, on the website and in the app."
+        },
+        "app_welcome_1": {
+          "name": "App: welcome 1",
+          "hint": "First welcome screen. Upright, at least 1080 pixels wide."
+        },
+        "app_welcome_2": {
+          "name": "App: welcome 2",
+          "hint": "Second welcome screen. Upright, at least 1080 pixels wide."
+        },
+        "app_welcome_3": {
+          "name": "App: welcome 3",
+          "hint": "Third welcome screen. Upright, at least 1080 pixels wide."
+        },
+        "app_login": {
+          "name": "App: log in",
+          "hint": "At the top of the login screen. Wide."
+        },
+        "app_signup": {
+          "name": "App: sign up",
+          "hint": "At the top of the sign-up screen. Wide."
+        }
+      }
     },
     "areas": {
       "intro": "Postcodes where we take orders. A postcode can belong to only one active area.",
@@ -2585,7 +2621,9 @@
         "COMBO_LIMIT": "The restaurant has reached the limit of 100 combos.",
         "VERSION_CONFLICT": "Someone else changed this combo meanwhile. The form now shows the latest version."
       },
-      "add": "Add"
+      "add": "Add",
+      "photo": "Combo photo",
+      "photoHint": "JPEG, PNG, WebP or HEIC, at most 10 MB. Without one, photos of the dishes are shown."
     },
     "import": {
       "title": "Import menu",
