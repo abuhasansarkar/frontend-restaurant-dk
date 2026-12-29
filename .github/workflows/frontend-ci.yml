@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: abuhasansarkar/backend-restaurant-dk
-          ref: ${{ vars.BACKEND_REF || 'feat/f14-f15-orders-staff' }}
+          ref: ${{ vars.BACKEND_REF || 'main' }}
           token: ${{ secrets.BACKEND_READ_TOKEN || github.token }}
           path: backend
           persist-credentials: false
@@ -68,7 +68,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: abuhasansarkar/backend-restaurant-dk
-          ref: ${{ vars.BACKEND_REF || 'feat/f14-f15-orders-staff' }}
+          ref: ${{ vars.BACKEND_REF || 'main' }}
           token: ${{ secrets.BACKEND_READ_TOKEN || github.token }}
           path: backend
           persist-credentials: false
