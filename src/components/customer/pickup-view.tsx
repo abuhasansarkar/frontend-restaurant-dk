@@ -99,7 +99,7 @@ export function PickupView() {
           icon={<Store />}
           title={t('customer.list.needAddressTitle')}
           body={t('customer.pickup.needAddressBody')}
-          action={<AddressSearch className="w-full max-w-md text-left" onSelect={locationActions.setAddress} />}
+          action={<AddressSearch allowArea className="w-full max-w-md text-left" onSelect={locationActions.setAddress} />}
         />
       </div>
     );

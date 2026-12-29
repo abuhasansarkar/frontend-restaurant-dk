@@ -522,7 +522,7 @@ function AddressSection({ setAddress, showMissing }: { setAddress: ReturnType<ty
   const canEdit = !!location?.address && sameAddress(cart.data, location.address.text);
 
   function save() {
-    if (!canEdit || !location?.address) return;
+    if (!canEdit || !location?.address?.providerId) return;
     const nextFloor = (floor ?? address?.floor ?? '').trim() || null;
     const nextDoor = (door ?? address?.door ?? '').trim() || null;
     if (nextFloor === (address?.floor ?? null) && nextDoor === (address?.door ?? null)) return;
@@ -536,18 +536,18 @@ function AddressSection({ setAddress, showMissing }: { setAddress: ReturnType<ty
         <p className={cn('min-w-48 flex-1 text-body', !address && showMissing ? 'text-danger-ink' : 'text-ink-900')}>
           {address ? `${address.street} ${address.houseNo}, ${address.postcode} ${address.city}` : t('customer.checkout.chooseAddress')}
         </p>
-        <AddressPill />
+        <AddressPill exact />
       </div>
       {setAddress.isError ? (
         <Alert
           tone="warning"
           action={
-            setAddress.variables ? (
+            setAddress.variables !== undefined ? (
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => {
-                  if (setAddress.variables) setAddress.mutate(setAddress.variables);
+                  if (setAddress.variables !== undefined) setAddress.mutate(setAddress.variables);
                 }}
               >
                 {t('common.retry')}

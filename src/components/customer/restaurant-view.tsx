@@ -151,7 +151,12 @@ function RestaurantHeader({ restaurant: r }: { restaurant: PublicRestaurant }) {
   if (mode === 'delivery' && delivery && !delivery.ok) {
     notice = {
       tone: 'warning',
-      text: delivery.reason === 'DELIVERY_DISABLED' ? t('customer.restaurant.deliveryDisabled') : t('customer.restaurant.outOfArea'),
+      text:
+        delivery.reason === 'DELIVERY_DISABLED'
+          ? t('customer.restaurant.deliveryDisabled')
+          : location?.address && !location.address.providerId
+            ? t('customer.restaurant.outOfAreaPostcode', { area: location.address.text })
+            : t('customer.restaurant.outOfArea'),
       action: r.pickupEnabled ? 'pickup' : undefined,
     };
   } else if (mode === 'pickup' && pickup && !pickup.ok) {

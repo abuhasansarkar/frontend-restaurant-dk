@@ -9,31 +9,33 @@ import { Spinner } from '@/components/ui/spinner';
 import { api, type Schemas } from '@/lib/api/client';
 import { isApiError } from '@/lib/api/errors';
 import { cn } from '@/lib/cn';
-import type { SelectedAddress } from '@/lib/customer/location';
+import type { ExactAddress, SelectedAddress } from '@/lib/customer/location';
 import { useDebounced } from '@/lib/use-debounced';
 import { useT } from '@/i18n/client';
 
 type Suggestion = Schemas['AddressSuggestion'];
+type Area = Schemas['PostcodeArea'];
 
-function toSelected(a: { providerId: string; text: string; postcode: string; city: string }, loc: { lat: number; lng: number }): SelectedAddress {
+function toSelected(a: { providerId: string; text: string; postcode: string; city: string }, loc: { lat: number; lng: number }): ExactAddress {
   return { providerId: a.providerId, text: a.text, postcode: a.postcode, city: a.city, lat: loc.lat, lng: loc.lng };
 }
 
 /**
  * Danish address autocomplete (C01 hero, address dialog). A combobox: arrow keys move through
  * suggestions, Enter picks. "Use my location" reverse-geocodes the browser position.
+ * With `allowArea` a postcode offers the whole area first, for looking around without an address.
  */
 export function AddressSearch({
-  onSelect,
   autoFocus,
   size = 'lg',
   className,
+  ...target
 }: {
-  onSelect: (address: SelectedAddress) => void;
   autoFocus?: boolean;
   size?: 'md' | 'lg';
   className?: string;
-}) {
+} & ({ allowArea: true; onSelect: (address: SelectedAddress) => void } | { allowArea?: false; onSelect: (address: ExactAddress) => void })) {
+  const { onSelect } = target;
   const t = useT();
   const listId = useId();
   const [query, setQuery] = useState('');
@@ -41,17 +43,29 @@ export function AddressSearch({
   const [active, setActive] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
-  const [nearby, setNearby] = useState<SelectedAddress | null>(null);
+  const [nearby, setNearby] = useState<ExactAddress | null>(null);
   const q = useDebounced(query.trim(), 250);
 
   const suggestions = useQuery({
     queryKey: ['address-autocomplete', q],
     enabled: q.length >= 3,
-    queryFn: async () => (await api.GET('/api/v1/addresses/autocomplete', { params: { query: { q } } })).data!.items,
+    queryFn: async () => (await api.GET('/api/v1/addresses/autocomplete', { params: { query: { q } } })).data!,
     staleTime: 5 * 60_000,
     retry: false,
   });
-  const items = q.length >= 3 ? (suggestions.data ?? []) : [];
+  const items = q.length >= 3 ? (suggestions.data?.items ?? []) : [];
+  const area = target.allowArea && q.length >= 3 ? (suggestions.data?.area ?? null) : null;
+  const options = [
+    ...(area ? [{ key: 'area', text: area.text, area: true, choose: () => pickArea(area) }] : []),
+    ...items.map((s) => ({ key: s.providerId, text: s.text, area: false, choose: () => void pick(s) })),
+  ];
+
+  function pickArea(a: Area) {
+    setError(null);
+    setOpen(false);
+    setQuery(a.text);
+    if (target.allowArea) target.onSelect({ providerId: null, text: a.text, postcode: a.postcode, city: a.city, ...a.location });
+  }
 
   async function pick(s: Suggestion) {
     setError(null);
@@ -107,13 +121,13 @@ export function AddressSearch({
           aria-expanded={showList}
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-activedescendant={showList && items[active] ? `${listId}-${active}` : undefined}
+          aria-activedescendant={showList && options[active] ? `${listId}-${active}` : undefined}
           autoComplete="off"
           autoFocus={autoFocus}
           size={size}
           leading={<MapPin />}
           trailing={suggestions.isFetching ? <Spinner className="size-4" /> : <Search />}
-          placeholder={t('customer.address.placeholder')}
+          placeholder={t(target.allowArea ? 'customer.address.placeholderArea' : 'customer.address.placeholder')}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -123,16 +137,16 @@ export function AddressSearch({
           onFocus={() => setOpen(true)}
           onBlur={() => window.setTimeout(() => setOpen(false), 150)}
           onKeyDown={(e) => {
-            if (!showList || items.length === 0) return;
+            if (!showList || options.length === 0) return;
             if (e.key === 'ArrowDown') {
               e.preventDefault();
-              setActive((i) => (i + 1) % items.length);
+              setActive((i) => (i + 1) % options.length);
             } else if (e.key === 'ArrowUp') {
               e.preventDefault();
-              setActive((i) => (i - 1 + items.length) % items.length);
+              setActive((i) => (i - 1 + options.length) % options.length);
             } else if (e.key === 'Enter') {
               e.preventDefault();
-              void pick(items[active]!);
+              options[active]!.choose();
             } else if (e.key === 'Escape') setOpen(false);
           }}
         />
@@ -142,21 +156,22 @@ export function AddressSearch({
             role="listbox"
             className="absolute inset-x-0 top-full z-40 mt-1 max-h-80 overflow-y-auto rounded-lg border border-border-subtle bg-surface p-1 shadow-e2"
           >
-            {items.map((s, i) => (
+            {options.map((o, i) => (
               <li
-                key={s.providerId}
+                key={o.key}
                 id={`${listId}-${i}`}
                 role="option"
                 aria-selected={i === active}
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => void pick(s)}
+                onClick={o.choose}
                 className={cn('flex cursor-pointer items-center gap-2 rounded-md px-3 py-2.5 text-body text-ink-900', i === active && 'bg-brand-50')}
               >
                 <MapPin aria-hidden className="size-4 shrink-0 text-ink-500" />
-                {s.text}
+                <span className={cn(o.area && 'font-semibold')}>{o.text}</span>
+                {o.area ? <span className="ml-auto shrink-0 text-caption text-ink-600">{t('customer.address.wholeArea')}</span> : null}
               </li>
             ))}
-            {!suggestions.isFetching && items.length === 0 ? (
+            {!suggestions.isFetching && options.length === 0 ? (
               <li className="px-3 py-2.5 text-caption text-ink-600">{serviceDown ? t('customer.address.serviceDown') : t('customer.address.noResults')}</li>
             ) : null}
           </ul>

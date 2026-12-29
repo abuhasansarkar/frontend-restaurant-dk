@@ -83,7 +83,7 @@ export function RestaurantBrowser({
         icon={<Store />}
         title={t('customer.list.needAddressTitle')}
         body={t('customer.list.needAddressBody')}
-        action={<AddressSearch className="w-full max-w-md text-left" onSelect={locationActions.setAddress} />}
+        action={<AddressSearch allowArea className="w-full max-w-md text-left" onSelect={locationActions.setAddress} />}
       />
     );
   }
@@ -95,7 +95,7 @@ export function RestaurantBrowser({
         icon={<MapPinOff />}
         title={t('customer.area.title', { postcode: area.data.postcode })}
         body={t('customer.area.body')}
-        action={<AddressSearch className="w-full max-w-md text-left" onSelect={locationActions.setAddress} />}
+        action={<AddressSearch allowArea className="w-full max-w-md text-left" onSelect={locationActions.setAddress} />}
       />
     );
   }

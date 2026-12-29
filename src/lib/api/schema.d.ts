@@ -7127,7 +7127,7 @@ export interface paths {
         };
         /**
          * Address suggestions while typing (max 8)
-         * @description At least 3 characters; 30 requests/min per IP; cached 24 h server-side. Cache-Control: private, max-age=300.
+         * @description At least 3 characters; 30 requests/min per IP; cached 24 h server-side. Cache-Control: private, max-age=300. `area` is the whole postcode when only a postcode was typed ("2200", "2200 København N"): use its location to list restaurants. An order still needs an address.
          */
         get: {
             parameters: {
@@ -7149,6 +7149,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             items: components["schemas"]["AddressSuggestion"][];
+                            area: components["schemas"]["PostcodeArea"] & (Record<string, never> | null);
                         };
                     };
                 };
@@ -9415,7 +9416,30 @@ export interface paths {
             };
         };
         post?: never;
-        delete?: never;
+        /**
+         * Forget the delivery address (the customer now looks at a whole postcode)
+         * @description The cart of the signed-in user, or of the guest holding the `rdk_cart` cookie (set on the first change; httpOnly; the server stores only a hash). Never addressed by id.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cart */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Cart"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -25740,6 +25764,17 @@ export interface components {
                 lat: number;
                 lng: number;
             } | null;
+        };
+        PostcodeArea: {
+            /** @example 2200 København N */
+            text: string;
+            postcode: string;
+            city: string;
+            /** @description The middle of the area */
+            location: {
+                lat: number;
+                lng: number;
+            };
         };
         DkAddress: {
             providerId: string;

@@ -67,8 +67,9 @@ export function useSetPrefs() {
 
 export function useSetCartAddress() {
   return useCartWrite(
-    async (body: { providerId: string; floor?: string | null; door?: string | null } | { addressId: string }) =>
-      (await api.PUT('/api/v1/cart/address', { body })).data as Cart,
+    // null: no delivery address any more.
+    async (body: { providerId: string; floor?: string | null; door?: string | null } | { addressId: string } | null) =>
+      (await (body ? api.PUT('/api/v1/cart/address', { body }) : api.DELETE('/api/v1/cart/address'))).data as Cart,
   );
 }
 
@@ -85,19 +86,21 @@ export function sameAddress(cart: Cart | undefined, text: string): boolean {
 /**
  * Keep the cart's delivery address in step with the address chosen in the header: when the
  * cart has a delivery group and its address is missing or different, set it (once per address).
+ * A whole postcode is no delivery address: the one from before is forgotten, so no order goes there.
  */
-export function useSyncCartAddress(cart: Cart | undefined, address: { providerId: string; text: string } | null | undefined) {
+export function useSyncCartAddress(cart: Cart | undefined, address: { providerId: string | null; text: string } | null | undefined) {
   const setAddress = useSetCartAddress();
   const tried = useRef<string | null>(null);
-  const needs = !!cart && !!address && cart.groups.some((g) => g.fulfilment === 'delivery') && !sameAddress(cart, address.text);
+  const needs =
+    !!cart && !!address && cart.groups.some((g) => g.fulfilment === 'delivery') && (address.providerId ? !sameAddress(cart, address.text) : !!cart.address);
   useEffect(() => {
     if (!needs) {
       tried.current = null;
       return;
     }
-    if (!address || tried.current === address.providerId) return;
-    tried.current = address.providerId;
-    setAddress.mutate({ providerId: address.providerId });
+    if (!address || tried.current === address.text) return;
+    tried.current = address.text;
+    setAddress.mutate(address.providerId ? { providerId: address.providerId } : null);
   }, [needs, address, setAddress]);
   return setAddress;
 }

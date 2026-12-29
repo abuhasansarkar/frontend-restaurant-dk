@@ -94,7 +94,7 @@ export function SearchView() {
           icon={<Search />}
           title={t('customer.list.needAddressTitle')}
           body={t('customer.list.needAddressBody')}
-          action={<AddressSearch className="w-full max-w-md text-left" onSelect={locationActions.setAddress} />}
+          action={<AddressSearch allowArea className="w-full max-w-md text-left" onSelect={locationActions.setAddress} />}
         />
       ) : q.trim().length < 2 ? (
         <div className="flex flex-col gap-8">

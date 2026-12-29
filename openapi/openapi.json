@@ -3290,6 +3290,43 @@
           "location"
         ]
       },
+      "PostcodeArea": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "example": "2200 København N"
+          },
+          "postcode": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "lat": {
+                "type": "number"
+              },
+              "lng": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "lat",
+              "lng"
+            ],
+            "description": "The middle of the area"
+          }
+        },
+        "required": [
+          "text",
+          "postcode",
+          "city",
+          "location"
+        ]
+      },
       "DkAddress": {
         "type": "object",
         "properties": {
@@ -19855,7 +19892,7 @@
           "Addresses"
         ],
         "summary": "Address suggestions while typing (max 8)",
-        "description": "At least 3 characters; 30 requests/min per IP; cached 24 h server-side. Cache-Control: private, max-age=300.",
+        "description": "At least 3 characters; 30 requests/min per IP; cached 24 h server-side. Cache-Control: private, max-age=300. `area` is the whole postcode when only a postcode was typed (\"2200\", \"2200 København N\"): use its location to list restaurants. An order still needs an address.",
         "parameters": [
           {
             "schema": {
@@ -19890,10 +19927,24 @@
                       "items": {
                         "$ref": "#/components/schemas/AddressSuggestion"
                       }
+                    },
+                    "area": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PostcodeArea"
+                        },
+                        {
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        }
+                      ]
                     }
                   },
                   "required": [
-                    "items"
+                    "items",
+                    "area"
                   ]
                 }
               }
@@ -23201,6 +23252,25 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Cart"
+        ],
+        "summary": "Forget the delivery address (the customer now looks at a whole postcode)",
+        "description": "The cart of the signed-in user, or of the guest holding the `rdk_cart` cookie (set on the first change; httpOnly; the server stores only a hash). Never addressed by id.",
+        "responses": {
+          "200": {
+            "description": "Cart",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
                 }
               }
             }

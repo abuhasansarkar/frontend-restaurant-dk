@@ -5,13 +5,17 @@ import { LOCATION_KEY } from './location-key';
 
 /** The address the customer browses for, and delivery vs pickup (C01 header). Kept in localStorage. */
 export interface SelectedAddress {
-  providerId: string;
+  /** null = a whole postcode ("2200 København N"): enough to look around, not to deliver to. */
+  providerId: string | null;
   text: string;
   postcode: string;
   city: string;
   lat: number;
   lng: number;
 }
+
+/** A house, so food can be delivered there. */
+export type ExactAddress = SelectedAddress & { providerId: string };
 
 export type Mode = 'delivery' | 'pickup';
 

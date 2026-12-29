@@ -52,7 +52,7 @@ export function HomeView() {
             ) : null}
             <h1 className="max-w-2xl text-display font-bold text-ink-900">{t('customer.home.heroTitle')}</h1>
             <p className="mt-2 max-w-xl text-body-lg text-ink-600">{t('customer.home.heroBody')}</p>
-            <AddressSearch className="mt-6 max-w-xl" onSelect={locationActions.setAddress} />
+            <AddressSearch allowArea className="mt-6 max-w-xl" onSelect={locationActions.setAddress} />
           </section>
         </>
       ) : (

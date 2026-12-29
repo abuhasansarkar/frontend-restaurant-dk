@@ -11,6 +11,7 @@ export function CityAddress({ cuisine }: { cuisine?: string }) {
   const href = useHref();
   return (
     <AddressSearch
+      allowArea
       className="max-w-xl"
       onSelect={(address) => {
         locationActions.setAddress(address);

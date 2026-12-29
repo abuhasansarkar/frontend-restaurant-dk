@@ -14,7 +14,7 @@ import { FormError } from '@/components/auth/form-error';
 import { isApiError } from '@/lib/api/errors';
 import { useAddressMutations, useSavedAddresses, type SavedAddress } from '@/lib/customer/account';
 import { customerErrorMessage } from '@/lib/customer/errors';
-import { locationActions, type SelectedAddress } from '@/lib/customer/location';
+import { locationActions, type ExactAddress } from '@/lib/customer/location';
 import { useHref, useT } from '@/i18n/client';
 import { AddressSearch } from './address-search';
 
@@ -146,7 +146,7 @@ export function AddressesView() {
 function AddressForm({ address, onDone }: { address: SavedAddress | null; onDone: () => void }) {
   const t = useT();
   const { create, update } = useAddressMutations();
-  const [picked, setPicked] = useState<SelectedAddress | null>(null);
+  const [picked, setPicked] = useState<ExactAddress | null>(null);
   const [label, setLabel] = useState(address?.label ?? '');
   const [floor, setFloor] = useState(address?.floor ?? '');
   const [door, setDoor] = useState(address?.door ?? '');

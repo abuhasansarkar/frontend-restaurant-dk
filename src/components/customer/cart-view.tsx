@@ -108,9 +108,9 @@ export function CartView() {
                 </p>
               </div>
               <Button variant="outline" size="sm" onClick={() => setAddressOpen(true)}>
-                {t('customer.address.change')}
+                {t(data.address ? 'customer.address.change' : 'customer.address.choose')}
               </Button>
-              <AddressDialog open={addressOpen} onOpenChange={setAddressOpen} />
+              <AddressDialog exact open={addressOpen} onOpenChange={setAddressOpen} />
             </section>
           ) : null}
           {data.groups.length > 1 ? <Alert tone="info">{t('customer.cart.multiNote', { count: data.groups.length })}</Alert> : null}
