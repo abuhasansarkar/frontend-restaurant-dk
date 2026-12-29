@@ -50,8 +50,9 @@ test.describe('merchant (owner)', () => {
       await expect(workplace).toContainText('Ejer');
     }
     await workplace.click();
-    await page.getByRole('menuitem', { name: /Demo Sushi/ }).click();
-    await expect(workplace).toContainText('Demo Sushi');
+    // In the small demo data (CI) as well as the full one.
+    await page.getByRole('menuitem', { name: /Demo Burger/ }).click();
+    await expect(workplace).toContainText('Demo Burger');
     await expect(page).not.toHaveURL(new RegExp(DEMO.restaurantId));
   });
 

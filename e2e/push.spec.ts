@@ -65,6 +65,8 @@ test.describe('push monitoring', () => {
     await page.goto('/en/admin/system');
     await expect(page.getByText(/Registered browsers:/)).toBeVisible();
     await page.route('**/api/v1/push/public-key', (r) => r.fulfill({ json: { publicKey: 'AQID' } }));
+    // Headless Chromium blocks notifications from the start, and then there is no switch.
+    await page.addInitScript(() => Object.defineProperty(Notification, 'permission', { get: () => 'default' }));
     await page.goto('/en/admin/templates');
     await expect(page.getByRole('switch', { name: /Push notifications on this device/ })).toBeVisible();
     await expect(page.getByText('order.delivered', { exact: true })).toBeVisible();

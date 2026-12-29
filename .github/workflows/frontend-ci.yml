@@ -60,6 +60,8 @@ jobs:
       CI: 'true'
       # All test roles share one runner IP. Keep normal production limits.
       RATE_LIMIT_POINTS: '3000'
+      # Mailpit from the backend's docker-compose.yml
+      E2E_MAILPIT_URL: http://localhost:8025
     steps:
       - uses: actions/checkout@v4
         with:
