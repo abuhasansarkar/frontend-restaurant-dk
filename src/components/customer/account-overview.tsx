@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
-import { Bell, ChevronRight, Heart, LogOut, MapPin, Receipt, Shield, User } from 'lucide-react';
+import { Bell, ChevronRight, Gift, Heart, LogOut, MapPin, Receipt, Shield, User } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ import { useFavorites, useNotifications, useSavedAddresses } from '@/lib/custome
 import { FINAL_STATUSES, useMyOrders, type MyCheckout } from '@/lib/customer/checkout';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { useHref, useT } from '@/i18n/client';
+import { useRewards } from '@/lib/customer/rewards';
 import { useAccount } from './account-area';
 import { OrderCard } from './order-card';
 import { RestaurantLogo } from './restaurant-images';
@@ -29,6 +30,7 @@ export function AccountOverview() {
   const favorites = useFavorites();
   const addresses = useSavedAddresses();
   const notifications = useNotifications();
+  const rewards = useRewards();
 
   const items = orders.data?.pages.flatMap((p) => p.items) ?? [];
   const isActive = (c: MyCheckout) => c.orders.some((o) => !FINAL_STATUSES.has(o.status));
@@ -80,6 +82,18 @@ export function AccountOverview() {
           title={t('customer.account.notifications')}
           text={unread === undefined ? undefined : unread ? t('customer.overview.unread', { count: unread }) : t('customer.overview.noUnread')}
           highlight={!!unread}
+        />
+        <Shortcut
+          href="/account/rewards"
+          icon={<Gift />}
+          title={t('customer.account.rewards')}
+          text={
+            rewards.data &&
+            (rewards.data.rewards.length
+              ? t('customer.rewards.readyCount', { count: rewards.data.rewards.length })
+              : t('customer.rewards.cardCount', { count: rewards.data.cards.length }))
+          }
+          highlight={!!rewards.data?.rewards.length}
         />
         <Shortcut href="/account/profile" icon={<User />} title={t('customer.account.profile')} text={t('customer.overview.profileHint')} />
         <Shortcut href="/account/privacy" icon={<Shield />} title={t('customer.account.privacy')} text={t('customer.overview.privacyHint')} />

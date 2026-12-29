@@ -1,9 +1,11 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Eye, MapPin, Phone, Printer } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
@@ -16,9 +18,10 @@ import { choiceLabel } from '@/lib/customer/combo';
 import { nameOf } from '@/lib/customer/localized';
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatMoney, formatPhone, formatTime, maskPhone } from '@/lib/format';
-import { FINAL_STATUSES, useMerchantOrder, useMerchantRestaurant, useRestaurantRoom, type MerchantOrderDetail } from '@/lib/merchant/orders';
+import { FINAL_STATUSES, refreshOrders, useMerchantOrder, useMerchantRestaurant, useRestaurantRoom, type MerchantOrderDetail } from '@/lib/merchant/orders';
 import { translateDynamic } from '@/i18n/translate';
 import { useHref, useLocale, useT } from '@/i18n/client';
+import { OrderChatButton } from '@/components/order-chat';
 import { OrderActions } from './order-actions';
 import { FulfilmentTag } from './order-ticket';
 
@@ -41,12 +44,13 @@ export function OrderDetail() {
   const t = useT();
   const locale = useLocale();
   const href = useHref();
-  const { rid } = useMerchant();
+  const { rid, can } = useMerchant();
   const { orderId } = useParams<{ orderId: string }>();
   const order = useMerchantOrder(rid, orderId);
   const restaurant = useMerchantRestaurant(rid);
   useRestaurantRoom(rid);
   const print = usePrintOrder();
+  const queryClient = useQueryClient();
 
   if (order.isPending) return <Skeleton className="h-96 rounded-lg" />;
   if (order.isError) {
@@ -81,6 +85,15 @@ export function OrderDetail() {
         }
         actions={
           <div className="flex flex-wrap gap-2">
+            {can('order.message') ? (
+              <OrderChatButton
+                orderId={o.id}
+                restaurantId={rid}
+                title={`${o.contact.name} · ${o.orderNumber}`}
+                unread={o.unreadMessages}
+                onRead={() => refreshOrders(queryClient, rid)}
+              />
+            ) : null}
             <Button variant="outline" onClick={() => print(o.id, 'kitchen')}>
               <Printer aria-hidden />
               {t('merchant.print.kitchen')}
@@ -105,9 +118,12 @@ export function OrderDetail() {
         </Alert>
       ) : null}
 
+      {o.minAge && !FINAL_STATUSES.has(o.status) ? <Alert tone="warning">{t('merchant.idCheck.notice', { age: o.minAge })}</Alert> : null}
+
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
           <Items order={o} />
+          <Changes order={o} />
           <Timeline order={o} />
         </div>
         <div className="flex flex-col gap-6">
@@ -123,6 +139,8 @@ export function OrderDetail() {
               ) : (
                 <p className="text-body text-ink-600">{t('merchant.order.noDriver')}</p>
               )}
+              {o.delivery?.handover ? <p className="text-caption text-ink-700">{t(`merchant.handover.${o.delivery.handover}`)}</p> : null}
+              {o.delivery?.idCheckedAt ? <p className="text-caption text-ink-700">{t('merchant.idCheck.done')}</p> : null}
               {o.estimatedDeliveryAt && !FINAL_STATUSES.has(o.status) ? (
                 <p className="tnum text-caption text-ink-600">{t('merchant.order.eta', { time: formatTime(o.estimatedDeliveryAt, locale) })}</p>
               ) : null}
@@ -158,6 +176,12 @@ function Items({ order: o }: { order: MerchantOrderDetail }) {
                 {item.qty} × {nameOf(locale, item)}
               </span>
               {item.variant ? <span className="text-ink-800"> ({nameOf(locale, item.variant)})</span> : null}
+              {item.minAge ? (
+                <Badge tone="warning" size="sm" className="ml-2">
+                  {item.minAge}+
+                </Badge>
+              ) : null}
+              {item.forName ? <span className="block text-caption font-semibold text-brand-800">{t('kitchen.forName', { name: item.forName })}</span> : null}
               {item.options.length ? <span className="block text-caption text-ink-600">{item.options.map((op) => nameOf(locale, op)).join(', ')}</span> : null}
               {item.combo?.components?.length ? (
                 <ul className="mt-0.5 text-caption text-ink-700">
@@ -189,6 +213,40 @@ function Items({ order: o }: { order: MerchantOrderDetail }) {
           <dd>{formatMoney(o.totalOre, locale)}</dd>
         </div>
       </dl>
+    </Section>
+  );
+}
+
+/** F34: what was taken off or replaced, and the money that goes back to an online payer. */
+function Changes({ order: o }: { order: MerchantOrderDetail }) {
+  const t = useT();
+  const locale = useLocale();
+  if (!o.changes.length) return null;
+  return (
+    <Section title={t('merchant.change.history')}>
+      <ul className="flex flex-col gap-3">
+        {o.changes.map((c) => (
+          <li key={c.id} className="text-body text-ink-800">
+            <span className="tnum text-caption text-ink-600">{formatDateTime(c.at, locale)}</span>
+            {c.lines.map((line, i) => (
+              <span key={i} className="block">
+                {line.kind === 'replaced' && line.replacement
+                  ? t('merchant.change.replaced', { item: nameOf(locale, line), by: nameOf(locale, line.replacement) })
+                  : line.kind === 'removed'
+                    ? t('merchant.change.removed', { item: nameOf(locale, line) })
+                    : t('merchant.change.reduced', { item: nameOf(locale, line), from: line.qtyBefore, to: line.qtyAfter })}
+              </span>
+            ))}
+            {c.refundOre ? (
+              <span className="tnum block font-semibold text-ink-900">
+                {t(c.refundedAt ? 'merchant.change.refunded' : 'merchant.change.refunding', { amount: formatMoney(c.refundOre, locale) })}
+              </span>
+            ) : c.amountOre ? (
+              <span className="tnum block font-semibold text-ink-900">{t('merchant.change.lower', { amount: formatMoney(c.amountOre, locale) })}</span>
+            ) : null}
+          </li>
+        ))}
+      </ul>
     </Section>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { Download } from 'lucide-react';
@@ -21,6 +22,7 @@ import {
   presetRange,
   previousRange,
   rangeProblem,
+  useBranchOverview,
   useReport,
   type CancellationsReport,
   type DriversReport,
@@ -31,10 +33,10 @@ import {
   type SummaryReport,
 } from '@/lib/merchant/reports';
 import { translateDynamic } from '@/i18n/translate';
-import { useLocale, useT } from '@/i18n/client';
+import { useHref, useLocale, useT } from '@/i18n/client';
 import { RevenueBars } from './dashboard';
 
-const TABS = ['sales', 'items', 'fulfilment', 'cancellations', 'drivers'] as const;
+const TABS = ['branches', 'sales', 'items', 'fulfilment', 'cancellations', 'drivers'] as const;
 type Tab = (typeof TABS)[number];
 const card = 'rounded-lg border border-border-subtle bg-surface p-5 shadow-e1';
 
@@ -49,12 +51,14 @@ function delta(now: number, before: number | undefined, locale: 'da' | 'en', goo
 export function ReportsPage() {
   const t = useT();
   const locale = useLocale();
-  const { rid, can } = useMerchant();
+  const { rid, can, reportRestaurants } = useMerchant();
+  // F41: only for someone with more than one restaurant.
+  const tabs = TABS.filter((x) => x !== 'branches' || reportRestaurants > 1);
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const preset = (PERIODS as readonly string[]).includes(params.get('period') ?? '') ? (params.get('period') as PeriodPreset) : 'last7';
-  const tab = (TABS as readonly string[]).includes(params.get('tab') ?? '') ? (params.get('tab') as Tab) : 'sales';
+  const tab = (tabs as readonly string[]).includes(params.get('tab') ?? '') ? (params.get('tab') as Tab) : 'sales';
   const range = presetRange(preset, { from: params.get('from') ?? undefined, to: params.get('to') ?? undefined });
   const problem = rangeProblem(range);
   const [exporting, setExporting] = useState(false);
@@ -137,12 +141,17 @@ export function ReportsPage() {
       ) : (
         <Tabs value={tab} onValueChange={(v) => setParams({ tab: v })} className="flex flex-col gap-6">
           <TabsList aria-label={t('merchant.reports.tabsLabel')}>
-            {TABS.map((x) => (
+            {tabs.map((x) => (
               <TabsTrigger key={x} value={x}>
                 {t(`merchant.reports.tabs.${x}`)}
               </TabsTrigger>
             ))}
           </TabsList>
+          {reportRestaurants > 1 ? (
+            <TabsContent value="branches">
+              <BranchesTab range={range} />
+            </TabsContent>
+          ) : null}
           <TabsContent value="sales">
             <SalesTab range={range} />
           </TabsContent>
@@ -278,6 +287,104 @@ function SalesTab({ range }: { range: Range }) {
           </div>
         );
       }}
+    </Loaded>
+  );
+}
+
+/** F41: every restaurant of the owner (or of a manager of several) next to each other. */
+function BranchesTab({ range }: { range: Range }) {
+  const t = useT();
+  const locale = useLocale();
+  const href = useHref();
+  const { rid } = useMerchant();
+  const params = useSearchParams();
+  const overview = useBranchOverview(range);
+  const [table, setTable] = useState(false);
+  const period = new URLSearchParams(params.toString());
+  period.set('tab', 'sales');
+  return (
+    <Loaded query={overview}>
+      {(r) => (
+        <div className="flex flex-col gap-6">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+              label={t('merchant.reports.kpi.revenue')}
+              value={formatMoney(r.totals.grossOre, locale)}
+              delta={delta(r.totals.grossOre, r.totals.previousGrossOre, locale)}
+              comparison={t('merchant.reports.vsPrevious')}
+            />
+            <StatCard label={t('merchant.reports.kpi.orders')} value={formatNumber(r.totals.completed, locale)} />
+            <StatCard label={t('merchant.reports.kpi.average')} value={formatMoney(r.totals.averageOrderOre, locale)} />
+            <StatCard label={t('merchant.reports.kpi.refunds')} value={formatMoney(r.totals.refundsOre, locale)} />
+          </div>
+          <Section title={t('merchant.reports.branches.title', { count: r.restaurants.length })}>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[44rem] text-left text-body">
+                <thead className="text-caption text-ink-600">
+                  <tr className="border-b border-border-subtle">
+                    <th scope="col" className="py-2 pr-4 font-semibold">
+                      {t('merchant.reports.branches.restaurant')}
+                    </th>
+                    {(
+                      [
+                        'merchant.reports.kpi.revenue',
+                        'merchant.reports.branches.change',
+                        'merchant.reports.kpi.orders',
+                        'merchant.reports.kpi.average',
+                        'merchant.reports.branches.lost',
+                        'merchant.reports.kpi.refunds',
+                      ] as const
+                    ).map((key) => (
+                      <th key={key} scope="col" className="py-2 pl-4 text-right font-semibold">
+                        {t(key)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-subtle">
+                  {r.restaurants.map((b) => {
+                    const d = delta(b.grossOre, b.previousGrossOre, locale);
+                    return (
+                      <tr key={b.id} className={b.id === rid ? 'bg-brand-50' : undefined}>
+                        <th scope="row" className="py-3 pr-4 font-semibold text-ink-900">
+                          <Link
+                            href={href(`/merchant/${b.id}/reports?${period}`)}
+                            className="underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600"
+                          >
+                            {b.name}
+                          </Link>
+                        </th>
+                        <td className="tnum py-3 pl-4 text-right font-semibold text-ink-900">{formatMoney(b.grossOre, locale)}</td>
+                        <td className={`tnum py-3 pl-4 text-right ${d ? (d.positive ? 'text-success-ink' : 'text-danger-ink') : 'text-ink-600'}`}>
+                          {d ? `${d.direction === 'up' ? '+' : '−'}${d.text}` : '—'}
+                        </td>
+                        <td className="tnum py-3 pl-4 text-right text-ink-800">{formatNumber(b.completed, locale)}</td>
+                        <td className="tnum py-3 pl-4 text-right text-ink-800">{formatMoney(b.averageOrderOre, locale)}</td>
+                        <td className="tnum py-3 pl-4 text-right text-ink-800">{formatNumber(b.lost, locale)}</td>
+                        <td className="tnum py-3 pl-4 text-right text-ink-800">{formatMoney(b.refundsOre, locale)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Section>
+          <Section
+            title={t('merchant.reports.revenueBy', { unit: t('merchant.reports.perDay') })}
+            action={
+              <Button size="sm" variant="ghost" aria-pressed={table} onClick={() => setTable((v) => !v)}>
+                {t(table ? 'merchant.reports.hideTable' : 'merchant.reports.showTable')}
+              </Button>
+            }
+          >
+            {r.totals.completed === 0 ? (
+              <p className="text-body text-ink-600">{t('merchant.reports.noOrders')}</p>
+            ) : (
+              <RevenueBars series={r.series.map((s) => ({ bucket: s.day, completed: s.completed, grossOre: s.grossOre }))} showTable={table} />
+            )}
+          </Section>
+        </div>
+      )}
     </Loaded>
   );
 }

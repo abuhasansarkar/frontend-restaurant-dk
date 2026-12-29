@@ -243,9 +243,11 @@ export function kitchenLines(k: Ticket, t: T, locale: Locale, reprint = false): 
     for (const c of i.components) {
       lines.push({ kind: 'text', text: `${c.slot}: ${c.qty > 1 ? `${c.qty} × ` : ''}${c.name}${c.variant ? ` (${c.variant.name})` : ''}`, indent: true });
     }
+    if (i.forName) lines.push({ kind: 'text', text: t('kitchen.forName', { name: i.forName }), indent: true });
     if (i.note) lines.push({ kind: 'text', text: `→ ${i.note}`, bold: true, indent: true });
   }
   lines.push({ kind: 'rule' });
+  if (k.minAge) lines.push({ kind: 'text', text: t('merchant.print.age', { age: k.minAge }), bold: true });
   if (k.note) lines.push({ kind: 'text', text: t('merchant.print.note', { note: k.note }), bold: true });
   lines.push(
     contains.length
@@ -282,6 +284,7 @@ export function slipLines(o: MerchantOrderDetail, r: Restaurant, t: T, locale: L
     const name = (locale === 'en' && i.nameEn) || i.nameDa;
     const variant = i.variant ? ` (${(locale === 'en' && i.variant.nameEn) || i.variant.nameDa})` : '';
     lines.push({ kind: 'pair', left: `${i.qty} ${name}${variant}`, right: money(i.lineTotalOre) });
+    if (i.forName) lines.push({ kind: 'text', text: t('kitchen.forName', { name: i.forName }), indent: true });
     if (i.options.length) lines.push({ kind: 'text', text: i.options.map((x) => (locale === 'en' && x.nameEn) || x.nameDa).join(', '), indent: true });
   }
   lines.push({ kind: 'rule' });
@@ -302,6 +305,7 @@ export function slipLines(o: MerchantOrderDetail, r: Restaurant, t: T, locale: L
     const flat = a.floor || a.door ? `, ${[a.floor ? `${a.floor}.` : null, a.door].filter(Boolean).join(' ')}` : '';
     lines.push({ kind: 'text', text: `${a.street} ${a.houseNo}${flat}, ${a.postcode} ${a.city}` });
   }
+  if (o.minAge) lines.push({ kind: 'text', text: t('merchant.print.age', { age: o.minAge }), bold: true });
   if (o.note) lines.push({ kind: 'text', text: t('merchant.print.note', { note: o.note }) });
   lines.push({ kind: 'gap' }, { kind: 'text', text: t('merchant.print.notReceipt'), align: 'center' });
   return lines;

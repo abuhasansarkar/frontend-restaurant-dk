@@ -7,30 +7,33 @@ import { useState, type ReactNode } from 'react';
 import { CheckCircle2, Store } from 'lucide-react';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Field, Input } from '@/components/ui/field';
 import { toast } from '@/components/ui/toast';
+import { FormError } from '@/components/auth/form-error';
 import { LanguageSwitch } from '@/components/shell/language-switch';
 import { api } from '@/lib/api/client';
-import { SESSION_KEY, useSession, useSetSession, workplaces } from '@/lib/auth/session';
+import { SESSION_KEY, useSession, useSetSession, workplaces, type Session } from '@/lib/auth/session';
 import { logoutAll } from '@/lib/customer/account';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { formatPhone } from '@/lib/format';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { useAccount } from './account-area';
+import { ChangeEmail } from './change-email';
 import { PhoneVerify } from './phone-verify';
 
 function Row({ label, children, action }: { label: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-start gap-x-6 gap-y-1 border-b border-border-subtle py-4 last:border-0">
-      <dt className="w-40 shrink-0 text-body font-semibold text-ink-900">{label}</dt>
-      <dd className="min-w-0 flex-1 text-body text-ink-800">{children}</dd>
+    <div className="flex flex-col items-start gap-x-6 gap-y-1 border-b border-border-subtle py-4 last:border-0 sm:flex-row sm:flex-wrap">
+      <dt className="shrink-0 text-body font-semibold text-ink-900 sm:w-40">{label}</dt>
+      <dd className="w-full min-w-0 text-body break-words text-ink-800 sm:w-auto sm:flex-1">{children}</dd>
       {action ? <dd>{action}</dd> : null}
     </div>
   );
 }
 
 /**
- * C14 — profile. The API has no profile update yet, so name and email are shown read-only;
- * the phone is changed with an SMS code, the password through the reset email.
+ * C14 — profile. The name is changed at once, the email with a code sent to the new address (F31),
+ * the phone with an SMS code, the password through the reset email.
  */
 export function ProfileView() {
   const t = useT();
@@ -41,6 +44,8 @@ export function ProfileView() {
   const setSession = useSetSession();
   const user = useAccount();
   const [editingPhone, setEditingPhone] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [editingEmail, setEditingEmail] = useState(false);
   const [resetSent, setResetSent] = useState(false);
   const [busy, setBusy] = useState<'reset' | 'logout' | null>(null);
   const name = [user.firstName, user.lastName].filter(Boolean).join(' ');
@@ -80,7 +85,18 @@ export function ProfileView() {
           <p className="text-h3 font-bold text-ink-900">{name || user.email}</p>
         </div>
         <dl>
-          <Row label={t('customer.profile.name')}>{name || '—'}</Row>
+          <Row label={t('customer.profile.name')}>
+            {editingName ? (
+              <NameForm firstName={user.firstName ?? ''} lastName={user.lastName ?? ''} onDone={() => setEditingName(false)} />
+            ) : (
+              <span className="inline-flex flex-wrap items-center gap-3">
+                {name || '—'}
+                <Button variant="link" onClick={() => setEditingName(true)}>
+                  {t('customer.profile.changeName')}
+                </Button>
+              </span>
+            )}
+          </Row>
           <Row label={t('customer.profile.email')}>
             <span className="inline-flex flex-wrap items-center gap-2">
               {user.email ?? '—'}
@@ -94,7 +110,23 @@ export function ProfileView() {
                   <span className="text-caption font-semibold text-warning-ink">{t('customer.profile.unverified')}</span>
                 )
               ) : null}
+              {editingEmail || user.pendingEmail ? null : (
+                <Button variant="link" className="ml-1" onClick={() => setEditingEmail(true)}>
+                  {t('customer.profile.changeEmail')}
+                </Button>
+              )}
             </span>
+            {editingEmail || user.pendingEmail ? (
+              <div className="mt-3">
+                <ChangeEmail
+                  pending={user.pendingEmail}
+                  onDone={() => {
+                    setEditingEmail(false);
+                    void queryClient.invalidateQueries({ queryKey: SESSION_KEY });
+                  }}
+                />
+              </div>
+            ) : null}
           </Row>
           <Row label={t('customer.profile.phone')}>
             {editingPhone || !user.phone ? (
@@ -148,9 +180,61 @@ export function ProfileView() {
             </Button>
           </Row>
         </dl>
-        <p className="mt-2 text-caption text-ink-600">{t('customer.profile.readOnly')}</p>
       </section>
     </div>
+  );
+}
+
+function NameForm({ firstName, lastName, onDone }: { firstName: string; lastName: string; onDone: () => void }) {
+  const t = useT();
+  const setSession = useSetSession();
+  const [first, setFirst] = useState(firstName);
+  const [last, setLast] = useState(lastName);
+  const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function save() {
+    setTried(true);
+    if (!first.trim() || !last.trim()) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const { data } = await api.PATCH('/api/v1/me/profile', { body: { firstName: first.trim(), lastName: last.trim() } });
+      setSession(data as Session);
+      toast.success({ title: t('customer.profile.nameSaved') });
+      onDone();
+    } catch (err) {
+      setError(customerErrorMessage(t, err));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      noValidate
+      className="flex max-w-md flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      <FormError message={error} />
+      <Field label={t('auth.firstName')} required error={tried && !first.trim() ? t('auth.errors.required') : undefined}>
+        <Input autoComplete="given-name" maxLength={80} value={first} onChange={(e) => setFirst(e.target.value)} />
+      </Field>
+      <Field label={t('auth.lastName')} required error={tried && !last.trim() ? t('auth.errors.required') : undefined}>
+        <Input autoComplete="family-name" maxLength={80} value={last} onChange={(e) => setLast(e.target.value)} />
+      </Field>
+      <div className="flex gap-2">
+        <Button type="submit" loading={busy}>
+          {t('common.save')}
+        </Button>
+        <Button type="button" variant="outline" disabled={busy} onClick={onDone}>
+          {t('common.cancel')}
+        </Button>
+      </div>
+    </form>
   );
 }
 

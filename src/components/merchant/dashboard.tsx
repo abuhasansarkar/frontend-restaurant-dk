@@ -330,7 +330,13 @@ export function MerchantDashboard() {
 }
 
 /** One series (revenue per day): bars from the baseline, hover/focus tooltip, table for screen readers. */
-export function RevenueBars({ series, showTable = false }: { series: Summary['series']; showTable?: boolean }) {
+export function RevenueBars({
+  series,
+  showTable = false,
+}: {
+  series: Pick<Summary['series'][number], 'bucket' | 'completed' | 'grossOre'>[];
+  showTable?: boolean;
+}) {
   const t = useT();
   const locale = useLocale();
   const [hover, setHover] = useState<number | null>(null);
@@ -370,25 +376,28 @@ export function RevenueBars({ series, showTable = false }: { series: Summary['se
           </span>
         ))}
       </div>
-      <table className={showTable ? 'mt-4 w-full text-left text-body [&_td]:tabular-nums [&_td]:py-1 [&_th]:py-1' : 'sr-only'}>
-        <caption>{t('merchant.dashboard.revenue')}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t('merchant.dashboard.day')}</th>
-            <th scope="col">{t('merchant.dashboard.kpi.revenue')}</th>
-            <th scope="col">{t('merchant.dashboard.kpi.orders')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {series.map((b) => (
-            <tr key={b.bucket}>
-              <th scope="row">{label(b.bucket)}</th>
-              <td>{formatMoney(b.grossOre, locale)}</td>
-              <td>{b.completed}</td>
+      {/* The hidden box is around the table: a table itself never gets narrower than its text. */}
+      <div className={showTable ? 'mt-4' : 'sr-only'}>
+        <table className="w-full text-left text-body [&_td]:tabular-nums [&_td]:py-1 [&_th]:py-1">
+          <caption>{t('merchant.dashboard.revenue')}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('merchant.dashboard.day')}</th>
+              <th scope="col">{t('merchant.dashboard.kpi.revenue')}</th>
+              <th scope="col">{t('merchant.dashboard.kpi.orders')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {series.map((b) => (
+              <tr key={b.bucket}>
+                <th scope="row">{label(b.bucket)}</th>
+                <td>{formatMoney(b.grossOre, locale)}</td>
+                <td>{b.completed}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

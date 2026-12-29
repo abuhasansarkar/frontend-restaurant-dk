@@ -3,7 +3,7 @@ import { LOCALES } from '@/i18n/config';
 import { SITE_URL } from '@/lib/site';
 
 /** Private areas: signed-in customer pages, checkout, staff apps, admin and internal tools. */
-const PRIVATE = ['/account', '/cart', '/checkout', '/orders', '/search', '/merchant', '/kitchen', '/delivery', '/device', '/admin', '/design-system'];
+const PRIVATE = ['/account', '/cart', '/checkout', '/orders', '/group', '/search', '/merchant', '/kitchen', '/delivery', '/device', '/admin', '/design-system'];
 
 /**
  * robots.txt. Outside production every crawler is turned away, so preview and staging

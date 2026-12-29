@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Suspense, useEffect, type ReactNode } from 'react';
-import { Bell, Heart, LayoutGrid, LogOut, MapPin, Receipt, Shield, User } from 'lucide-react';
+import { Bell, Gift, Heart, LayoutGrid, LogOut, MapPin, Receipt, Shield, User } from 'lucide-react';
 import { Avatar } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState, PermissionState } from '@/components/ui/states';
@@ -24,6 +24,7 @@ const ITEMS: { href: string; label: MessageKey; icon: typeof User }[] = [
     label: 'customer.account.favourites',
     icon: Heart,
   },
+  { href: '/account/rewards', label: 'customer.account.rewards', icon: Gift },
   { href: '/account/profile', label: 'customer.account.profile', icon: User },
   {
     href: '/account/addresses',

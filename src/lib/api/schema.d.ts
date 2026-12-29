@@ -939,6 +939,278 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change my name */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        firstName: string;
+                        lastName: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The changed user */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Session"];
+                    };
+                };
+                /** @description Validation error (VALIDATION_FAILED, WEAK_PASSWORD, OTP_INVALID, …) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Rate limited */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/me/email/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change my email: sends a 6-digit code to the new address
+         * @description Needs the password. The old address keeps working until the code is confirmed, and gets a notice. The answer is the same when the new address belongs to another account. Limit: 5 per hour.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** Format: email */
+                        email: string;
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Code sent */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            email: string;
+                        };
+                    };
+                };
+                /** @description Validation error (VALIDATION_FAILED, WEAK_PASSWORD, OTP_INVALID, …) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description REAUTH_FAILED (wrong password), ADMIN_ACCOUNT */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description PASSWORD_REQUIRED (Google/Apple account without one), EMAIL_UNCHANGED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Rate limited */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        /** Forget an email change that was not confirmed */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Forgotten */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/email/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm the new email with its code
+         * @description The code works for 30 minutes and 5 tries. Other sessions are signed out.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The changed user */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Session"];
+                    };
+                };
+                /** @description OTP_INVALID (details.attemptsLeft), OTP_EXPIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description EMAIL_IN_USE */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Rate limited */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/providers": {
         parameters: {
             query?: never;
@@ -948,7 +1220,7 @@ export interface paths {
         };
         /**
          * Which outside sign-in providers are on
-         * @description The web app shows "Continue with Google" only when `google` is true.
+         * @description The website shows a button only when its value is true. `appleNative`: the iPhone app may use Sign in with Apple.
          */
         get: {
             parameters: {
@@ -967,6 +1239,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             google: boolean;
+                            apple: boolean;
+                            appleNative: boolean;
                         };
                     };
                 };
@@ -1061,6 +1335,106 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/apple/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Start Sign in with Apple (browser navigation, 302)
+         * @description As `/auth/google/start`, for Apple. Off: redirects to `/login?error=apple_unavailable`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    locale?: "da" | "en";
+                    next?: string;
+                    mobileChallenge?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description To Apple's sign-in page (or back to /login with an error) */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/apple/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Finishes Sign in with Apple (browser navigation, 302)
+         * @description Same rules and outcomes as the Google callback, with `apple_` instead of `google_` in the error names.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    state?: string;
+                    code?: string;
+                    error?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Back to the web app */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Apple posts the result here (browser navigation, 303 to the GET callback) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description To GET /auth/apple/callback */
+                303: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1446,7 +1820,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Exchange one-time Google code using the device verifier */
+        /** Exchange the one-time code of a Google or Apple web sign-in using the device verifier */
         post: {
             parameters: {
                 query?: never;
@@ -1461,6 +1835,104 @@ export interface paths {
                     "application/json": {
                         code: string;
                         verifier: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NativeSession"];
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Invalid session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Access denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not available */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Rate limited */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mobile/auth/apple": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with Apple on the iPhone (identity token from iOS; nonce = raw value, iOS gets its SHA-256 hex) */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "x-rdk-client": "native";
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        identityToken: string;
+                        nonce: string;
+                        authorizationCode?: string;
+                        firstName?: string | null;
+                        lastName?: string | null;
+                        /**
+                         * @default da
+                         * @enum {string}
+                         */
+                        locale?: "da" | "en";
                     };
                 };
             };
@@ -2769,6 +3241,240 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/merchant/restaurants/{restaurantId}/loyalty": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The restaurant’s stamp card and how it is used
+         * @description F40: every completed order of a signed-in customer (above `minOrderOre`) is one stamp. A full card becomes a personal single-use coupon that the restaurant pays for; the card starts again. Owners and managers.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The stamp card */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LoyaltyProgram"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, MERCHANT_SUSPENDED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        /**
+         * Create or change the stamp card
+         * @description F40: every completed order of a signed-in customer (above `minOrderOre`) is one stamp. A full card becomes a personal single-use coupon that the restaurant pays for; the card starts again. Owners and managers.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        version: number;
+                        active: boolean;
+                        ordersRequired: number;
+                        /** @default 0 */
+                        minOrderOre?: number;
+                        /** @enum {string} */
+                        rewardType: "fixed" | "percent";
+                        rewardAmountOre?: number | null;
+                        rewardPercent?: number | null;
+                        rewardMaxOre?: number | null;
+                        /** @default 90 */
+                        rewardValidDays?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description The stamp card */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LoyaltyProgram"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, MERCHANT_SUSPENDED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description VERSION_CONFLICT */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/rewards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My stamp cards, and rewards I can still use
+         * @description Use a reward as `couponCode` of that restaurant’s group at checkout. It works for this account only, once.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Rewards */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            cards: {
+                                restaurant: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    slug: string;
+                                    name: string;
+                                };
+                                stamps: number;
+                                ordersRequired: number;
+                                minOrderOre: number;
+                                reward: {
+                                    /** @enum {string} */
+                                    type: "fixed" | "percent";
+                                    amountOre: number | null;
+                                    percent: number | null;
+                                    maxDiscountOre: number | null;
+                                    validDays: number;
+                                };
+                                rewardsEarned: number;
+                            }[];
+                            rewards: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @example KORT-7F3K9QPA */
+                                code: string;
+                                /** @enum {string} */
+                                type: "fixed" | "percent";
+                                amountOre: number | null;
+                                percent: number | null;
+                                maxDiscountOre: number | null;
+                                /** Format: date-time */
+                                validUntil: string | null;
+                                restaurant: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    slug: string;
+                                    name: string;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/merchant/restaurants/{restaurantId}": {
         parameters: {
             query?: never;
@@ -3560,6 +4266,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["PublicRestaurant"] & {
+                            loyalty: components["schemas"]["LoyaltyCardOffer"] & (Record<string, never> | null);
                             eligibility?: components["schemas"]["RestaurantEligibility"];
                         };
                     };
@@ -4833,6 +5540,7 @@ export interface paths {
                         dietaryFlags?: ("vegetarian" | "vegan" | "gluten_free" | "lactose_free" | "halal" | "spicy_1" | "spicy_2" | "spicy_3")[];
                         deliveryAllowed?: boolean;
                         pickupAllowed?: boolean;
+                        minAge?: 16 | 18 | null;
                         /** Format: uuid */
                         imageMediaId?: string | null;
                         variants?: {
@@ -5004,6 +5712,7 @@ export interface paths {
                         dietaryFlags?: ("vegetarian" | "vegan" | "gluten_free" | "lactose_free" | "halal" | "spicy_1" | "spicy_2" | "spicy_3")[];
                         deliveryAllowed?: boolean;
                         pickupAllowed?: boolean;
+                        minAge?: 16 | 18 | null;
                         /** Format: uuid */
                         imageMediaId?: string | null;
                     };
@@ -8761,6 +9470,583 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cart/restaurants/{restaurantId}/group": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a group order for a restaurant (host)
+         * @description F39: the host shares a link to one restaurant of their cart; others join with a name and add their own food. The host checks out as usual. The link never shows the host’s address, phone or payment. Starting again keeps the link. The link’s token is in `groupOrders` of the cart.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        hostName: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The host’s cart */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Cart"];
+                    };
+                };
+                /** @description NOT_FOUND (restaurant) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        /** End the group order; the others’ food leaves the cart (host) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The host’s cart */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Cart"];
+                    };
+                };
+                /** @description GROUP_ORDER_NOT_FOUND (closed or already ordered) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Lock or open the list (host) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "open" | "locked";
+                    };
+                };
+            };
+            responses: {
+                /** @description The host’s cart */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Cart"];
+                    };
+                };
+                /** @description GROUP_ORDER_NOT_FOUND (closed or already ordered) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/cart/restaurants/{restaurantId}/group/participants/{participantId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove one person and their food (host) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                    participantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The host’s cart */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Cart"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The shared list behind a link
+         * @description F39: the host shares a link to one restaurant of their cart; others join with a name and add their own food. The host checks out as usual. The link never shows the host’s address, phone or payment.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The `key` from joining */
+                    "x-group-key"?: string;
+                };
+                path: {
+                    token: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The shared list */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GroupOrder"];
+                    };
+                };
+                /** @description GROUP_ORDER_NOT_FOUND (closed or already ordered) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders/{token}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join with a name; returns your own key
+         * @description Keep `key` on the device and send it as `x-group-key`. It is shown once. At most 30 people.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    token: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        name: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Joined */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            restaurant: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string | null;
+                                name: string | null;
+                            };
+                            hostName: string;
+                            /**
+                             * @description locked: the host closed the list
+                             * @enum {string}
+                             */
+                            status: "open" | "locked";
+                            /** @description Who the x-group-key header belongs to */
+                            me: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                            participants: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            }[];
+                            lines: {
+                                /** Format: uuid */
+                                id: string;
+                                /**
+                                 * Format: uuid
+                                 * @description null: the host
+                                 */
+                                participantId: string | null;
+                                /** Format: uuid */
+                                itemId: string | null;
+                                /** Format: uuid */
+                                comboId: string | null;
+                                nameDa: string | null;
+                                nameEn: string | null;
+                                variant: {
+                                    nameDa: string;
+                                    nameEn: string | null;
+                                } | null;
+                                options: {
+                                    nameDa: string;
+                                    nameEn: string | null;
+                                }[];
+                                combo: components["schemas"]["ComboLine"] & (Record<string, never> | null);
+                                qty: number;
+                                /** @description Only on your own lines */
+                                note: string | null;
+                                available: boolean;
+                                unitPriceOre: number | null;
+                                lineTotalOre: number;
+                            }[];
+                            subtotalOre: number;
+                            key: string;
+                        };
+                    };
+                };
+                /** @description GROUP_ORDER_NOT_FOUND (closed or already ordered) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description GROUP_NAME_TAKEN, GROUP_ORDER_LOCKED, GROUP_ORDER_FULL */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders/{token}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add food of the group’s restaurant */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description The `key` from joining */
+                    "x-group-key": string;
+                };
+                path: {
+                    token: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        itemId?: string;
+                        /** Format: uuid */
+                        variantId?: string | null;
+                        /** @default [] */
+                        optionIds?: string[];
+                        /** Format: uuid */
+                        comboId?: string;
+                        choices?: {
+                            /** Format: uuid */
+                            slotId: string;
+                            /** Format: uuid */
+                            choiceId: string;
+                            /** @default 1 */
+                            qty?: number;
+                        }[];
+                        /** @default 1 */
+                        qty?: number;
+                        note?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description The shared list */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GroupOrder"];
+                    };
+                };
+                /** @description GROUP_KEY_INVALID (join first), CSRF_INVALID */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description GROUP_ORDER_NOT_FOUND (closed or already ordered) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description GROUP_ORDER_LOCKED, GROUP_WRONG_RESTAURANT, ITEM_UNAVAILABLE, CART_LINE_LIMIT, CART_QTY_LIMIT */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders/{token}/items/{lineId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove your own line */
+        delete: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description The `key` from joining */
+                    "x-group-key": string;
+                };
+                path: {
+                    token: string;
+                    lineId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The shared list */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GroupOrder"];
+                    };
+                };
+                /** @description GROUP_KEY_INVALID (join first), CSRF_INVALID */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description GROUP_ORDER_NOT_FOUND (closed or already ordered) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description GROUP_ORDER_LOCKED, GROUP_WRONG_RESTAURANT, ITEM_UNAVAILABLE, CART_LINE_LIMIT, CART_QTY_LIMIT */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Change the quantity or note of your own line */
+        patch: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description The `key` from joining */
+                    "x-group-key": string;
+                };
+                path: {
+                    token: string;
+                    lineId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        qty?: number;
+                        note?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description The shared list */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GroupOrder"];
+                    };
+                };
+                /** @description GROUP_KEY_INVALID (join first), CSRF_INVALID */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description GROUP_ORDER_NOT_FOUND (closed or already ordered) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description GROUP_ORDER_LOCKED, GROUP_WRONG_RESTAURANT, ITEM_UNAVAILABLE, CART_LINE_LIMIT, CART_QTY_LIMIT */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/api/v1/checkouts/quote": {
         parameters: {
             query?: never;
@@ -8875,6 +10161,7 @@ export interface paths {
                         };
                         /** Format: uuid */
                         addressId?: string;
+                        ageConfirmed?: boolean;
                         /** @enum {string} */
                         locale?: "da" | "en";
                         groups: {
@@ -8954,7 +10241,7 @@ export interface paths {
                         "application/problem+json": components["schemas"]["Problem"];
                     };
                 };
-                /** @description CHECKOUT_INVALID (groups[] with restaurantId and issues[]), CART_EMPTY, IDEMPOTENCY_KEY_REUSED; F27 coupon codes with `restaurantId`: COUPON_INACTIVE, COUPON_EXPIRED, COUPON_NOT_STARTED, COUPON_MIN_ORDER_NOT_MET (`minSubtotalOre`), COUPON_USAGE_LIMIT_REACHED, COUPON_CUSTOMER_LIMIT_REACHED, COUPON_NOT_ELIGIBLE, COUPON_FULFILMENT_NOT_ALLOWED. A refused coupon places nothing. */
+                /** @description CHECKOUT_INVALID (groups[] with restaurantId and issues[]), CART_EMPTY, IDEMPOTENCY_KEY_REUSED; AGE_CONFIRMATION_REQUIRED (`minAge`; F37: send `ageConfirmed: true`), F27 coupon codes with `restaurantId`: COUPON_INACTIVE, COUPON_EXPIRED, COUPON_NOT_STARTED, COUPON_MIN_ORDER_NOT_MET (`minSubtotalOre`), COUPON_USAGE_LIMIT_REACHED, COUPON_CUSTOMER_LIMIT_REACHED, COUPON_NOT_ELIGIBLE, COUPON_FULFILMENT_NOT_ALLOWED. A refused coupon places nothing. */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -9015,9 +10302,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            maintenance: boolean;
-                        };
+                        "application/json": components["schemas"]["PlatformStatus"];
                     };
                 };
             };
@@ -9682,6 +10967,7 @@ export interface paths {
                         /** @enum {string} */
                         reason?: "item_unavailable" | "kitchen_problem" | "customer_request" | "other";
                         note?: string | null;
+                        idChecked?: boolean;
                     };
                 };
             };
@@ -9775,6 +11061,166 @@ export interface paths {
                 };
                 /** @description ORDER_STATE_CONFLICT (stale version or a concurrent change; `current` has status and version), ORDER_TRANSITION_NOT_ALLOWED */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description ID_CHECK_REQUIRED (F37: picked_up of a 16+/18+ order needs idChecked) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchant/restaurants/{restaurantId}/orders/{orderId}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove, lower or replace items of an order (F34)
+         * @description From placement until the food leaves. `qty: 0` removes a line; `replacement` puts another dish in its place at the lower of the two prices, after the customer agreed. The price never rises. Unpaid orders get a lower total; for orders paid online the difference is refunded. The customer is told.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional: a repeat with the same key returns the stored response */
+                    "idempotency-key"?: string;
+                };
+                path: {
+                    restaurantId: string;
+                    orderId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        version: number;
+                        items: {
+                            /** Format: uuid */
+                            orderItemId: string;
+                            qty?: number;
+                            replacement?: {
+                                /** Format: uuid */
+                                itemId: string;
+                                /** Format: uuid */
+                                variantId?: string | null;
+                            };
+                        }[];
+                        /** @default false */
+                        customerAgreed?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Changed */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MerchantOrder"] & {
+                            history: {
+                                /** @enum {string|null} */
+                                from: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | "awaiting_payment" | "payment_expired" | null;
+                                /** @enum {string} */
+                                to: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | "awaiting_payment" | "payment_expired";
+                                actorRole: string;
+                                reason: string | null;
+                                /** Format: date-time */
+                                at: string;
+                            }[];
+                            /** @description Collections, online payments and refunds of the payment (F17, F25) */
+                            transactions: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                type: "cash_collection" | "terminal_collection" | "refund_offline" | "adjustment" | "online_payment" | "refund_online";
+                                /** @description Refunds are negative */
+                                amountOre: number;
+                                terminalRef: string | null;
+                                reason: string | null;
+                                /** Format: uuid */
+                                shiftId: string | null;
+                                /** Format: uuid */
+                                recordedBy: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                            refunds: {
+                                /** Format: uuid */
+                                id: string;
+                                amountOre: number;
+                                reason: string;
+                                /** @enum {string} */
+                                handled: "offline" | "provider";
+                                /** @enum {string|null} */
+                                method: "cash" | "terminal" | "mobilepay" | "bank_transfer" | "other" | null;
+                                /** Format: uuid */
+                                recordedBy: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, MERCHANT_SUSPENDED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description ORDER_STATE_CONFLICT (stale version), ORDER_NOT_CHANGEABLE (the food has left), ORDER_ALREADY_PAID (paid at the counter) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description ORDER_CHANGE_EMPTY (reject or cancel instead), ORDER_CHANGE_QTY (`max`), ORDER_CHANGE_COMBO, REPLACEMENT_UNAVAILABLE (`reason`), CUSTOMER_AGREEMENT_REQUIRED */
+                422: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -9974,6 +11420,275 @@ export interface paths {
                 };
                 /** @description ORDER_STATE_CONFLICT (stale version or a concurrent change; `current` has status and version), ORDER_TRANSITION_NOT_ALLOWED */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My conversation with the restaurant about an order
+         * @description The customer, or the guest whose verified phone placed it. Reading marks the other side’s messages as read. Real-time: `order.message` in the `checkout:{id}` and `restaurant:{id}` rooms (ids only; load the conversation again).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    orderId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The conversation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderConversation"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Write to the restaurant about an order */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    orderId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        text: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The conversation */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderConversation"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description ORDER_CHAT_CLOSED (the order ended more than 24 h ago) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchant/restaurants/{restaurantId}/orders/{orderId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The conversation with the customer of an order
+         * @description Owners, managers and cashiers. Closed conversations are empty here (the customer’s data is hidden after 24 h). Reading marks the other side’s messages as read. Real-time: `order.message` in the `checkout:{id}` and `restaurant:{id}` rooms (ids only; load the conversation again).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                    orderId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The conversation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderConversation"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, MERCHANT_SUSPENDED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Write to the customer of an order
+         * @description Owners, managers and cashiers. Closed conversations are empty here (the customer’s data is hidden after 24 h). Reading marks the other side’s messages as read. Real-time: `order.message` in the `checkout:{id}` and `restaurant:{id}` rooms (ids only; load the conversation again).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                    orderId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        text: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The conversation */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderConversation"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, MERCHANT_SUSPENDED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description ORDER_CHAT_CLOSED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -11609,7 +13324,7 @@ export interface paths {
         put?: never;
         /**
          * Delivered, with how the customer paid
-         * @description Cash or terminal (with `terminalRef`) for unpaid orders, or `collections` for a split (part cash, part card); `prepaid` with 0 for orders paid online. More than due is a tip; less is flagged for review (cash within 25 øre is rounding). The collection belongs to your open shift (one is opened if needed) for the cash count. The order completes.
+         * @description Cash or terminal (with `terminalRef`) for unpaid orders, or `collections` for a split (part cash, part card); `prepaid` with 0 for orders paid online. More than due is a tip; less is flagged for review (cash within 25 øre is rounding). The collection belongs to your open shift (one is opened if needed) for the cash count. The order completes. F33: `handover` says how it was handed over; with `pin` the driver sends the 4 digits the customer told them.
          */
         post: {
             parameters: {
@@ -11626,12 +13341,20 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": {
+                        pin?: string;
+                        /** @enum {string} */
+                        handover?: "left_at_door" | "handed_to_other" | "customer_no_pin";
+                        idChecked?: boolean;
                         /** @enum {string} */
                         method: "cash" | "terminal" | "prepaid";
                         collectedAmountOre: number;
                         terminalRef?: string;
                         version?: number;
                     } | {
+                        pin?: string;
+                        /** @enum {string} */
+                        handover?: "left_at_door" | "handed_to_other" | "customer_no_pin";
+                        idChecked?: boolean;
                         collections: {
                             /** @enum {string} */
                             method: "cash" | "terminal";
@@ -11688,8 +13411,17 @@ export interface paths {
                         "application/problem+json": components["schemas"]["Problem"];
                     };
                 };
-                /** @description ASSIGNMENT_STATE_CONFLICT (`current` has status and version), ORDER_NOT_READY, ORDER_STATE_CONFLICT */
+                /** @description ASSIGNMENT_STATE_CONFLICT (`current` has status and version), ORDER_NOT_READY, ORDER_STATE_CONFLICT, DELIVERY_PIN_LOCKED (five wrong PINs) */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description DELIVERY_PIN_INVALID (`attemptsLeft`), ID_CHECK_REQUIRED (`minAge`) */
+                422: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -11734,7 +13466,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        reason: "no_answer" | "wrong_address" | "refused" | "unsafe" | "other";
+                        reason: "no_answer" | "wrong_address" | "refused" | "unsafe" | "age_not_verified" | "other";
                         note?: string;
                         version?: number;
                     };
@@ -13376,7 +15108,7 @@ export interface paths {
                         "application/json": {
                             items: {
                                 /** @enum {string} */
-                                key: "checkout.confirmation" | "order.accepted" | "order.rejected" | "order.expired" | "order.cancelled" | "order.delivered" | "order.ready" | "order.out_for_delivery" | "order.receipt" | "delivery.failed" | "refund.recorded" | "staff.order_placed" | "staff.order_escalated" | "staff.delivery_failed" | "driver.delivery_assigned" | "merchant.support_session" | "account.export_ready" | "merchant.review_received";
+                                key: "checkout.confirmation" | "order.accepted" | "order.changed" | "order.message" | "staff.order_message" | "loyalty.reward_earned" | "order.rejected" | "order.expired" | "order.cancelled" | "order.delivered" | "order.ready" | "order.out_for_delivery" | "order.receipt" | "delivery.failed" | "refund.recorded" | "staff.order_placed" | "staff.order_escalated" | "staff.delivery_failed" | "driver.delivery_assigned" | "merchant.support_session" | "account.export_ready" | "merchant.review_received";
                                 description: string;
                                 variables: string[];
                                 channels: {
@@ -14571,6 +16303,84 @@ export interface paths {
                                 share: number | null;
                             }[];
                         };
+                    };
+                };
+                /** @description VALIDATION_FAILED, REPORT_RANGE_TOO_LONG */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, MERCHANT_SUSPENDED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchant/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * All my restaurants together (F41)
+         * @description Business days `from`..`to` (inclusive, at most 366); default the last 7 days up to today. Sales count completed orders. The restaurants whose reports you may read, best sales first.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Totals, per restaurant and per day */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReportOverview"];
                     };
                 };
                 /** @description VALIDATION_FAILED, REPORT_RANGE_TOO_LONG */
@@ -16529,6 +18339,83 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/v1/admin/complaints/{id}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the customer's photos (WebP) */
+        get: {
+            parameters: {
+                query?: {
+                    size?: "thumb" | "card" | "full";
+                };
+                header?: never;
+                path: {
+                    id: string;
+                    photoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The image */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/webp": string;
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, ADMIN_IP_NOT_ALLOWED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/complaints/{id}/messages": {
         parameters: {
             query?: never;
@@ -17965,7 +19852,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    key: "checkout.max_restaurants" | "checkout.cod_max_open_checkouts" | "checkout.first_order_max_ore" | "orders.ack_escalation_minutes" | "orders.auto_expire_minutes" | "discovery.pickup_radius_m" | "discovery.delivery_speed_kmh" | "platform.maintenance" | "payments.online_enabled" | "dac7.consideration_basis" | "dac7.period_date" | "dac7.exclusions";
+                    key: "checkout.max_restaurants" | "checkout.cod_max_open_checkouts" | "checkout.first_order_max_ore" | "orders.ack_escalation_minutes" | "orders.auto_expire_minutes" | "discovery.pickup_radius_m" | "discovery.delivery_speed_kmh" | "platform.maintenance" | "payments.online_enabled" | "orders.age_restricted_enabled" | "app.android_min_build" | "app.android_latest_build" | "app.ios_min_build" | "app.ios_latest_build" | "dac7.consideration_basis" | "dac7.period_date" | "dac7.exclusions";
                 };
                 cookie?: never;
             };
@@ -21232,7 +23119,7 @@ export interface paths {
         put?: never;
         /**
          * Report a problem with an order
-         * @description Opens a support case (admin complaints, `source: customer`) linked to the order, checkout, customer and restaurant. Up to 14 days after the order; one open report per order; message 10–2000 characters; 5 reports per hour per customer or guest phone.
+         * @description Opens a support case (admin complaints, `source: customer`) linked to the order, checkout, customer and restaurant. Up to 14 days after the order; one open report per order; message 10–2000 characters; 5 reports per hour per customer or guest phone. Up to 3 photos (`photoIds`), uploaded first with …/complaints/photos.
          */
         post: {
             parameters: {
@@ -21249,6 +23136,7 @@ export interface paths {
                         /** @enum {string} */
                         category: "missing_item" | "wrong_order" | "late" | "quality" | "payment" | "driver" | "restaurant" | "other";
                         message: string;
+                        photoIds?: string[];
                     };
                 };
             };
@@ -21262,7 +23150,7 @@ export interface paths {
                         "application/json": components["schemas"]["CustomerComplaint"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, PHOTO_NOT_USABLE */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -21300,6 +23188,191 @@ export interface paths {
                 };
                 /** @description RATE_LIMITED */
                 429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/complaints/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start uploading a photo of a problem (F32)
+         * @description POST multipart/form-data to `upload.url` with every field of `upload.fields` first and the file last (field name `file`), then call …/complete, then name the id in `photoIds` of the report. The photo is private: only support sees it. JPEG, PNG, WebP or HEIC up to 10 MB; not used within 24 hours = deleted.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    orderId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        contentType: "image/jpeg" | "image/png" | "image/webp" | "image/heic" | "image/heif";
+                        size: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Upload slot */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            upload: {
+                                url: string;
+                                fields: {
+                                    [key: string]: string;
+                                };
+                                /** Format: date-time */
+                                expiresAt: string;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED, FILE_TOO_LARGE */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED (no customer session or guest checkout cookie) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND (not your order) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description COMPLAINT_WINDOW_CLOSED, ORDER_NOT_REPORTABLE */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description STORAGE_NOT_CONFIGURED */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/complaints/photos/{photoId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The photo is uploaded (idempotent) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    orderId: string;
+                    photoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Processing or ready */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "pending" | "processing" | "ready" | "failed";
+                        };
+                    };
+                };
+                /** @description UNAUTHORIZED (no customer session or guest checkout cookie) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND (not your order) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UPLOAD_MISSING */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -22926,6 +24999,10 @@ export interface components {
                 id: string;
                 email: string | null;
                 emailVerified: boolean;
+                /** @description New address waiting for its 6-digit code (F31) */
+                pendingEmail: string | null;
+                /** @description false = signed up with Google or Apple, no password yet */
+                hasPassword: boolean;
                 phone: string | null;
                 phoneVerified: boolean;
                 firstName: string | null;
@@ -22968,7 +25045,7 @@ export interface components {
             expiresIn: number;
         };
         /** @enum {string} */
-        MerchantPermission: "restaurant.read" | "restaurant.write" | "restaurant.hours.write" | "restaurant.pause" | "media.upload" | "zone.write" | "zone.toggle" | "menu.read" | "menu.write" | "menu.availability.write" | "order.read" | "order.accept" | "order.reject" | "order.status.write" | "order.handover" | "order.cancel" | "order.payment.mark_paid" | "payment.manage" | "cash.reconcile" | "cash.adjust" | "terminal.reconcile" | "payment.account.manage" | "coupon.manage" | "delivery.manage" | "delivery.own" | "delivery.resolve" | "staff.read" | "staff.write" | "report.read" | "report.export" | "review.read" | "review.reply" | "activity.read" | "merchant.activity.read" | "merchant.settings.write";
+        MerchantPermission: "restaurant.read" | "restaurant.write" | "restaurant.hours.write" | "restaurant.pause" | "media.upload" | "zone.write" | "zone.toggle" | "menu.read" | "menu.write" | "menu.availability.write" | "order.read" | "order.accept" | "order.reject" | "order.status.write" | "order.handover" | "order.change" | "order.message" | "order.cancel" | "order.payment.mark_paid" | "payment.manage" | "cash.reconcile" | "cash.adjust" | "terminal.reconcile" | "payment.account.manage" | "coupon.manage" | "delivery.manage" | "delivery.own" | "delivery.resolve" | "staff.read" | "staff.write" | "report.read" | "report.export" | "review.read" | "review.reply" | "activity.read" | "merchant.activity.read" | "merchant.settings.write";
         RestaurantAccess: {
             /** Format: uuid */
             id: string;
@@ -23066,6 +25143,41 @@ export interface components {
             /** @enum {string} */
             status: "active" | "ceased";
             companyType: string | null;
+        };
+        LoyaltyCardOffer: {
+            ordersRequired: number;
+            /** @description Food subtotal after discounts that an order needs to count */
+            minOrderOre: number;
+            reward: {
+                /** @enum {string} */
+                type: "fixed" | "percent";
+                amountOre: number | null;
+                percent: number | null;
+                maxDiscountOre: number | null;
+                validDays: number;
+            };
+        };
+        LoyaltyProgram: {
+            program: {
+                active: boolean;
+                ordersRequired: number;
+                minOrderOre: number;
+                /** @enum {string} */
+                rewardType: "fixed" | "percent";
+                rewardAmountOre: number | null;
+                rewardPercent: number | null;
+                rewardMaxOre: number | null;
+                rewardValidDays: number;
+                /** @description Send it back with PUT; 0 = none yet */
+                version: number;
+                /** Format: date-time */
+                updatedAt: string;
+            } | null;
+            stats: {
+                customers: number;
+                rewardsEarned: number;
+                rewardsUsed: number;
+            };
         };
         /** @description null when the service is disabled */
         ServiceStatus: {
@@ -23260,7 +25372,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            purpose: "logo" | "cover" | "menu_item" | "combo" | "banner" | "cuisine" | "platform";
+            purpose: "logo" | "cover" | "menu_item" | "combo" | "banner" | "cuisine" | "platform" | "complaint";
             /** @enum {string} */
             status: "pending" | "processing" | "ready" | "failed";
             /** @description UNSUPPORTED_FORMAT, CORRUPT_IMAGE, FILE_TOO_LARGE, IMAGE_TOO_LARGE, IMAGE_TOO_SMALL, PROCESSING_TIMEOUT, UPLOAD_MISSING, PROCESSING_ERROR */
@@ -23360,6 +25472,8 @@ export interface components {
                 nameEn: string;
             }[];
             allergensDependOnChoices: boolean;
+            /** @description F37: strictest age over every part that can be chosen */
+            minAge: number | null;
             /** @description Labels every possible part carries */
             dietaryFlags: string[];
         };
@@ -23481,6 +25595,8 @@ export interface components {
             dietaryFlags: ("vegetarian" | "vegan" | "gluten_free" | "lactose_free" | "halal" | "spicy_1" | "spicy_2" | "spicy_3")[];
             deliveryAllowed: boolean;
             pickupAllowed: boolean;
+            /** @description F37: the lowest age this may be sold to (alcohol, tobacco); null = everyone */
+            minAge: 16 | 18 | null;
             allergensDeclared: boolean;
             allergens: {
                 /** @enum {string} */
@@ -23534,6 +25650,8 @@ export interface components {
                     image: components["schemas"]["Image"];
                     deliveryAllowed: boolean;
                     pickupAllowed: boolean;
+                    /** @description F37: the lowest age this may be sold to (alcohol, tobacco); null = everyone */
+                    minAge: 16 | 18 | null;
                     variants: {
                         /** Format: uuid */
                         id: string;
@@ -23818,7 +25936,7 @@ export interface components {
             blocking: boolean;
             /** Format: uuid */
             lineId?: string;
-            /** @description ITEM_UNAVAILABLE: REMOVED, UNAVAILABLE, SOLD_OUT, OUTSIDE_HOURS, NOT_FOR_DELIVERY, NOT_FOR_PICKUP, VARIANT_REMOVED. MODIFIER_INVALID: OPTION_REMOVED, OPTION_NOT_ALLOWED, OPTION_UNAVAILABLE, GROUP_MIN, GROUP_MAX. */
+            /** @description ITEM_UNAVAILABLE: REMOVED, UNAVAILABLE, SOLD_OUT, OUTSIDE_HOURS, NOT_FOR_DELIVERY, NOT_FOR_PICKUP, VARIANT_REMOVED, AGE_RESTRICTED (F37: the platform does not sell 16+/18+ items online). MODIFIER_INVALID: OPTION_REMOVED, OPTION_NOT_ALLOWED, OPTION_UNAVAILABLE, GROUP_MIN, GROUP_MAX. */
             reason?: string;
             /** Format: uuid */
             groupId?: string;
@@ -23890,7 +26008,11 @@ export interface components {
                     combo: components["schemas"]["ComboLine"] & (Record<string, never> | null);
                     qty: number;
                     note: string | null;
+                    /** @description F39: the person in a group order; null = the cart’s owner */
+                    forName: string | null;
                     available: boolean;
+                    /** @description F37: 16, 18 or null */
+                    minAge: number | null;
                     unitPriceOre: number | null;
                     lineTotalOre: number;
                 }[];
@@ -23904,12 +26026,83 @@ export interface components {
                 issues: components["schemas"]["CartIssue"][];
                 orderable: boolean;
             }[];
+            /** @description F39: running group orders of this cart */
+            groupOrders: {
+                /** Format: uuid */
+                restaurantId: string;
+                /** @description In the link others join with */
+                token: string;
+                hostName: string;
+                /** @enum {string} */
+                status: "open" | "locked";
+                participants: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                }[];
+            }[];
             subtotalOre: number;
             deliveryFeeOre: number;
             totalOre: number;
             orderable: boolean;
             /** Format: date-time */
             expiresAt: string | null;
+        };
+        GroupOrder: {
+            restaurant: {
+                /** Format: uuid */
+                id: string;
+                slug: string | null;
+                name: string | null;
+            };
+            hostName: string;
+            /**
+             * @description locked: the host closed the list
+             * @enum {string}
+             */
+            status: "open" | "locked";
+            /** @description Who the x-group-key header belongs to */
+            me: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            } | null;
+            participants: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            }[];
+            lines: {
+                /** Format: uuid */
+                id: string;
+                /**
+                 * Format: uuid
+                 * @description null: the host
+                 */
+                participantId: string | null;
+                /** Format: uuid */
+                itemId: string | null;
+                /** Format: uuid */
+                comboId: string | null;
+                nameDa: string | null;
+                nameEn: string | null;
+                variant: {
+                    nameDa: string;
+                    nameEn: string | null;
+                } | null;
+                options: {
+                    nameDa: string;
+                    nameEn: string | null;
+                }[];
+                combo: components["schemas"]["ComboLine"] & (Record<string, never> | null);
+                qty: number;
+                /** @description Only on your own lines */
+                note: string | null;
+                available: boolean;
+                unitPriceOre: number | null;
+                lineTotalOre: number;
+            }[];
+            subtotalOre: number;
         };
         PaymentSession: {
             provider: string;
@@ -23962,6 +26155,7 @@ export interface components {
                     qty: number;
                     note: string | null;
                     available: boolean;
+                    minAge: number | null;
                     unitPriceOre: number | null;
                     lineTotalOre: number;
                 }[];
@@ -23996,6 +26190,8 @@ export interface components {
                     message: string;
                     minSubtotalOre?: number;
                 } | null;
+                /** @description F37: 16 or 18 when the group holds an age-restricted item; placing then needs `ageConfirmed: true` */
+                minAge: number | null;
                 minOrderOre: number | null;
                 etaMin: number | null;
                 etaMax: number | null;
@@ -24016,6 +26212,30 @@ export interface components {
             }[];
             totalOre: number;
             orderable: boolean;
+        };
+        OrderChange: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            lines: {
+                /** @enum {string} */
+                kind: "removed" | "reduced" | "replaced";
+                nameDa: string;
+                nameEn: string | null;
+                qtyBefore: number;
+                qtyAfter: number;
+                savedOre: number;
+                replacement: {
+                    nameDa: string;
+                    nameEn: string | null;
+                } | null;
+            }[];
+            /** @description What the customer saves. Cash orders: the totals are already lower. Paid online: the totals stay as paid and `refundOre` goes back to the card. */
+            amountOre: number;
+            refundOre: number;
+            /** Format: date-time */
+            refundedAt: string | null;
         };
         Checkout: {
             /** Format: uuid */
@@ -24102,7 +26322,18 @@ export interface components {
                         /** @enum {string} */
                         level: "contains" | "may_contain";
                     }[];
+                    minAge: number | null;
+                    /** @description F39: whose food in a group order */
+                    forName: string | null;
                 }[];
+                /** @description F37: ID is checked at hand-over when set */
+                minAge: number | null;
+                /** @description F33: 4 digits to tell the driver at the door. Only in the customer’s own view of a delivery order; the restaurant and the driver never see it. */
+                deliveryPin?: string | null;
+                /** @description F38: messages from the restaurant not read yet */
+                unreadMessages?: number;
+                /** @description F34, oldest first */
+                changes: components["schemas"]["OrderChange"][];
                 itemsSubtotalOre: number;
                 deliveryFeeOre: number;
                 serviceFeeOre: number;
@@ -24132,6 +26363,30 @@ export interface components {
                 createdAt: string;
             }[];
         };
+        PlatformStatus: {
+            maintenance: boolean;
+            /** @description F37: false = 16+/18+ items are shown but cannot be ordered */
+            ageRestrictedOrdering: boolean;
+            /** @description F35: app build limits */
+            app: {
+                android: {
+                    /** @description Older builds must update; 0 = no limit */
+                    minBuild: number;
+                    /** @description Older builds may be told; 0 = unknown */
+                    latestBuild: number;
+                    /** Format: uri */
+                    storeUrl: string | null;
+                };
+                ios: {
+                    /** @description Older builds must update; 0 = no limit */
+                    minBuild: number;
+                    /** @description Older builds may be told; 0 = unknown */
+                    latestBuild: number;
+                    /** Format: uri */
+                    storeUrl: string | null;
+                };
+            };
+        };
         /** @description Plus the receipt fields of Checkout.orders[] */
         MerchantOrder: {
             /** Format: uuid */
@@ -24158,6 +26413,10 @@ export interface components {
             items: {
                 [key: string]: unknown;
             }[];
+            minAge: number | null;
+            changes: components["schemas"]["OrderChange"][];
+            /** @description F38: messages from the customer nobody here has read */
+            unreadMessages: number;
             totalOre: number;
             prepMinutes: number;
             /**
@@ -24209,7 +26468,38 @@ export interface components {
                 /** Format: date-time */
                 assignedAt: string;
                 failReason: string | null;
+                /**
+                 * @description F33: how the driver handed it over
+                 * @enum {string|null}
+                 */
+                handover: "pin" | "left_at_door" | "handed_to_other" | "customer_no_pin" | "unconfirmed" | null;
+                /**
+                 * Format: date-time
+                 * @description F37
+                 */
+                idCheckedAt: string | null;
             } | null;
+        };
+        OrderConversation: {
+            /** @description Messages can be sent */
+            open: boolean;
+            /**
+             * Format: date-time
+             * @description 24 h after the order ended; null while it is in progress
+             */
+            closesAt: string | null;
+            /** @description Oldest first; the newest 200 */
+            items: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                from: "customer" | "restaurant";
+                text: string;
+                /** Format: date-time */
+                sentAt: string;
+                /** Format: date-time */
+                readAt: string | null;
+            }[];
         };
         StaffInvite: {
             /** Format: uuid */
@@ -24304,6 +26594,8 @@ export interface components {
                 orderNumber: string;
                 status: string;
                 note: string | null;
+                /** @description F37: check ID and send `idChecked: true` with complete */
+                minAge: number | null;
                 totalOre: number;
                 /** Format: date-time */
                 estimatedReadyAt: string | null;
@@ -24342,6 +26634,12 @@ export interface components {
                 collectionMethod: "cash" | "terminal" | "prepaid" | null;
                 collectedDifferenceOre: number | null;
             } | null;
+            /** @description F33: the customer has a PIN to tell at the door */
+            pinRequired: boolean;
+            /** @description Five wrong PINs: use another hand-over */
+            pinLocked: boolean;
+            /** @enum {string|null} */
+            handover: "pin" | "left_at_door" | "handed_to_other" | "customer_no_pin" | "unconfirmed" | null;
             /** Format: date-time */
             assignedAt: string;
             /** Format: date-time */
@@ -24355,7 +26653,7 @@ export interface components {
             /** Format: date-time */
             failedAt: string | null;
             /** @enum {string|null} */
-            failReason: "no_answer" | "wrong_address" | "refused" | "unsafe" | "other" | null;
+            failReason: "no_answer" | "wrong_address" | "refused" | "unsafe" | "age_not_verified" | "other" | null;
             /** Format: date-time */
             unassignedAt: string | null;
         };
@@ -24462,7 +26760,7 @@ export interface components {
              * @description The template key
              * @enum {string}
              */
-            type: "checkout.confirmation" | "order.accepted" | "order.rejected" | "order.expired" | "order.cancelled" | "order.delivered" | "order.ready" | "order.out_for_delivery" | "order.receipt" | "delivery.failed" | "refund.recorded" | "staff.order_placed" | "staff.order_escalated" | "staff.delivery_failed" | "driver.delivery_assigned" | "merchant.support_session" | "account.export_ready" | "merchant.review_received";
+            type: "checkout.confirmation" | "order.accepted" | "order.changed" | "order.message" | "staff.order_message" | "loyalty.reward_earned" | "order.rejected" | "order.expired" | "order.cancelled" | "order.delivered" | "order.ready" | "order.out_for_delivery" | "order.receipt" | "delivery.failed" | "refund.recorded" | "staff.order_placed" | "staff.order_escalated" | "staff.delivery_failed" | "driver.delivery_assigned" | "merchant.support_session" | "account.export_ready" | "merchant.review_received";
             title: string;
             body: string;
             /** @description App path to open, e.g. /orders/{id} */
@@ -24474,7 +26772,7 @@ export interface components {
         };
         NotificationTemplate: {
             /** @enum {string} */
-            key: "checkout.confirmation" | "order.accepted" | "order.rejected" | "order.expired" | "order.cancelled" | "order.delivered" | "order.ready" | "order.out_for_delivery" | "order.receipt" | "delivery.failed" | "refund.recorded" | "staff.order_placed" | "staff.order_escalated" | "staff.delivery_failed" | "driver.delivery_assigned" | "merchant.support_session" | "account.export_ready" | "merchant.review_received";
+            key: "checkout.confirmation" | "order.accepted" | "order.changed" | "order.message" | "staff.order_message" | "loyalty.reward_earned" | "order.rejected" | "order.expired" | "order.cancelled" | "order.delivered" | "order.ready" | "order.out_for_delivery" | "order.receipt" | "delivery.failed" | "refund.recorded" | "staff.order_placed" | "staff.order_escalated" | "staff.delivery_failed" | "driver.delivery_assigned" | "merchant.support_session" | "account.export_ready" | "merchant.review_received";
             /** @enum {string} */
             channel: "email" | "sms" | "push" | "in_app";
             /** @enum {string} */
@@ -24538,6 +26836,8 @@ export interface components {
             warnAt: string | null;
             /** @description The customer's note for the kitchen */
             note: string | null;
+            /** @description F37: 16+/18+ order */
+            minAge: number | null;
             items: {
                 /** Format: uuid */
                 id: string;
@@ -24570,6 +26870,9 @@ export interface components {
                     /** @enum {string} */
                     level: "contains" | "may_contain";
                 }[];
+                /** @description F39: write it on the bag */
+                forName: string | null;
+                minAge: number | null;
                 /** Format: date-time */
                 doneAt: string | null;
             }[];
@@ -24651,6 +26954,50 @@ export interface components {
                 address: string | null;
             };
         };
+        ReportOverview: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            previous: {
+                /** Format: date */
+                from: string;
+                /** Format: date */
+                to: string;
+            };
+            totals: {
+                orders: number;
+                completed: number;
+                lost: number;
+                grossOre: number;
+                refundsOre: number;
+                netOre: number;
+                averageOrderOre: number;
+                /** @description The same number of days just before */
+                previousGrossOre: number;
+            };
+            restaurants: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                status: string;
+                orders: number;
+                completed: number;
+                lost: number;
+                grossOre: number;
+                refundsOre: number;
+                netOre: number;
+                averageOrderOre: number;
+                /** @description The same number of days just before */
+                previousGrossOre: number;
+            }[];
+            series: {
+                /** Format: date */
+                day: string;
+                completed: number;
+                grossOre: number;
+            }[];
+        };
         AdminLiveMetrics: {
             /** Format: date */
             businessDate: string;
@@ -24712,6 +27059,12 @@ export interface components {
                 kind: "customer" | "support";
                 text: string;
             }[];
+            /** @description The customer's photos (F32); not ready = still processing or unusable */
+            photos: {
+                /** Format: uuid */
+                id: string;
+                ready: boolean;
+            }[];
             resolution: string | null;
             /** Format: date-time */
             resolvedAt: string | null;
@@ -24756,7 +27109,7 @@ export interface components {
         };
         AppSetting: {
             /** @enum {string} */
-            key: "checkout.max_restaurants" | "checkout.cod_max_open_checkouts" | "checkout.first_order_max_ore" | "orders.ack_escalation_minutes" | "orders.auto_expire_minutes" | "discovery.pickup_radius_m" | "discovery.delivery_speed_kmh" | "platform.maintenance" | "payments.online_enabled" | "dac7.consideration_basis" | "dac7.period_date" | "dac7.exclusions";
+            key: "checkout.max_restaurants" | "checkout.cod_max_open_checkouts" | "checkout.first_order_max_ore" | "orders.ack_escalation_minutes" | "orders.auto_expire_minutes" | "discovery.pickup_radius_m" | "discovery.delivery_speed_kmh" | "platform.maintenance" | "payments.online_enabled" | "orders.age_restricted_enabled" | "app.android_min_build" | "app.android_latest_build" | "app.ios_min_build" | "app.ios_latest_build" | "dac7.consideration_basis" | "dac7.period_date" | "dac7.exclusions";
             value: number;
             default: number;
             min: number;
@@ -25059,6 +27412,7 @@ export interface components {
             category: "missing_item" | "wrong_order" | "late" | "quality" | "payment" | "driver" | "restaurant" | "other";
             /** @enum {string} */
             status: "open" | "in_progress" | "resolved";
+            photoCount: number;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */

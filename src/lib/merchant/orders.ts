@@ -172,6 +172,7 @@ const ROOM_EVENTS = [
   'order.updated',
   'order.escalated',
   'order.released',
+  'order.message',
   'delivery.assigned',
   'delivery.updated',
   'delivery.unassigned',
@@ -223,7 +224,7 @@ export type RefundMethod = (typeof REFUND_METHODS)[number];
 export type OrderAction =
   | { kind: 'accept'; prepMinutes: number }
   | { kind: 'reject'; reason: RejectReason; note?: string }
-  | { kind: 'status'; to: 'preparing' | 'ready' | 'picked_up' }
+  | { kind: 'status'; to: 'preparing' | 'ready' | 'picked_up'; idChecked?: boolean }
   | { kind: 'cancel'; reason: CancelReason; note?: string }
   | { kind: 'markPaid'; collections: { method: 'cash' | 'terminal'; amountOre: number; terminalRef?: string }[] }
   | { kind: 'assign'; driverUserId: string }
@@ -251,7 +252,10 @@ export async function runOrderAction(
       });
       return;
     case 'status':
-      await api.POST('/api/v1/merchant/restaurants/{restaurantId}/orders/{orderId}/status', { ...p, body: { to: action.to, version } });
+      await api.POST('/api/v1/merchant/restaurants/{restaurantId}/orders/{orderId}/status', {
+        ...p,
+        body: { to: action.to, version, ...(action.idChecked ? { idChecked: true } : {}) },
+      });
       return;
     case 'cancel':
       await api.POST('/api/v1/merchant/restaurants/{restaurantId}/orders/{orderId}/status', {

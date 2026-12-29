@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { useMemo, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ban, Eye, EyeOff, MessageSquarePlus, Star } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -892,6 +892,8 @@ export function ComplaintDetailPage() {
               ) : null}
             </Section>
 
+            {c.data.photos.length ? <ComplaintPhotos complaintId={id} photos={c.data.photos} /> : null}
+
             <Section title={t('admin.complaints.notes')}>
               {c.data.messages.length === 0 ? (
                 <p className="text-body text-ink-700">{t('admin.complaints.noNotes')}</p>
@@ -1183,5 +1185,57 @@ export function ComplaintsRoute() {
         restaurantOrderId: p.get('order') ?? undefined,
       }}
     />
+  );
+}
+
+/** F32: the customer's photos. They are private, so they are fetched with the session, not linked. */
+function ComplaintPhotos({ complaintId, photos }: { complaintId: string; photos: { id: string; ready: boolean }[] }) {
+  const t = useT();
+  return (
+    <Section title={t('admin.complaints.photos')}>
+      <ul className="flex flex-wrap gap-3">
+        {photos.map((p, i) => (
+          <li key={p.id}>
+            <ComplaintPhoto complaintId={complaintId} photo={p} label={t('admin.complaints.photo', { n: i + 1 })} />
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function ComplaintPhoto({ complaintId, photo, label }: { complaintId: string; photo: { id: string; ready: boolean }; label: string }) {
+  const t = useT();
+  const file = useQuery({
+    queryKey: [...adminKeys.complaint(complaintId), 'photo', photo.id],
+    enabled: photo.ready,
+    staleTime: Infinity,
+    queryFn: async () =>
+      (
+        await api.GET('/api/v1/admin/complaints/{id}/photos/{photoId}', {
+          params: { path: { id: complaintId, photoId: photo.id } },
+          parseAs: 'blob',
+        })
+      ).data as unknown as Blob,
+  });
+  const [url, setUrl] = useState<string | null>(null);
+  const blob = file.data;
+  useEffect(() => {
+    if (!blob) return;
+    const next = URL.createObjectURL(blob);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address belongs to this mount and is revoked with it
+    setUrl(next);
+    return () => URL.revokeObjectURL(next);
+  }, [blob]);
+  const box =
+    'flex size-40 items-center justify-center overflow-hidden rounded-md border border-border-subtle bg-surface-sunken p-2 text-center text-caption text-ink-600';
+  if (!photo.ready) return <p className={box}>{t('admin.complaints.photoNotReady')}</p>;
+  if (file.isError) return <p className={box}>{adminErrorMessage(t, file.error)}</p>;
+  if (!url) return <Skeleton className="size-40 rounded-md" />;
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="block rounded-md focus-visible:outline-2 focus-visible:outline-brand-600">
+      {/* eslint-disable-next-line @next/next/no-img-element -- a private picture from memory */}
+      <img src={url} alt={label} className="size-40 rounded-md border border-border-subtle object-cover" />
+    </a>
   );
 }

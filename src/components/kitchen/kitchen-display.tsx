@@ -184,7 +184,11 @@ function Ticket({ rid, ticket: k, now }: { rid: string; ticket: KitchenTicket; n
                 <span className={cn('block text-h3 font-semibold', item.doneAt && 'text-kds-muted line-through')}>
                   {name(item)}
                   {item.variant ? <span className="font-normal"> ({name(item.variant)})</span> : null}
+                  {item.minAge ? <span className="ml-2 rounded bg-kds-warn/20 px-1.5 text-body font-bold text-kds-warn">{item.minAge}+</span> : null}
                 </span>
+                {item.forName ? (
+                  <span className="block pl-2 text-body-lg font-semibold text-kds-accent">{t('kitchen.forName', { name: item.forName })}</span>
+                ) : null}
                 {item.modifiers.length ? <span className="block pl-2 text-body-lg text-kds-muted">+ {item.modifiers.map(name).join(', ')}</span> : null}
                 {item.components.map((c, i) => (
                   <span key={i} className="block pl-2 text-body-lg text-kds-muted">

@@ -3,7 +3,7 @@ export function customerLinks(env: Record<string, string | undefined>) {
   const app = env.IOS_CUSTOMER_APP_ID ?? '';
   const pkg = env.ANDROID_CUSTOMER_PACKAGE ?? '';
   const sha = env.ANDROID_CUSTOMER_SHA256 ?? '';
-  const paths = ['/orders/*', '/login/google', '/verify', '/reset'].flatMap((p) => [p, '/en' + p]);
+  const paths = ['/orders/*', '/group/*', '/login/google', '/verify', '/reset'].flatMap((p) => [p, '/en' + p]);
   return {
     apple: { applinks: { apps: [], details: /^[A-Z0-9]{10}\.[\w.-]+$/.test(app) ? [{ appID: app, paths }] : [] } },
     android:

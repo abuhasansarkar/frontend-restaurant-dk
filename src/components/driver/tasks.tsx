@@ -201,6 +201,11 @@ function TaskCard({ task }: { task: Task }) {
               {t('driver.tasks.new')}
             </Badge>
           ) : null}
+          {task.order.minAge ? (
+            <Badge tone="warning" size="sm">
+              {task.order.minAge}+
+            </Badge>
+          ) : null}
           <StatusChip domain="assignment" value={task.status} size="sm" />
           {queued ? <QueuedBadge /> : null}
         </div>
@@ -370,6 +375,7 @@ function TaskDetail({ task }: { task: Task }) {
             </li>
           ))}
         </ul>
+        {task.order.minAge && active ? <Alert tone="warning">{t('driver.age.notice', { age: task.order.minAge })}</Alert> : null}
         {task.order.note ? <p className="rounded-md bg-warning-tint px-3 py-2 text-caption text-warning-ink">“{task.order.note}”</p> : null}
         <div className="border-t border-border-subtle pt-2">
           <Collect task={task} big />

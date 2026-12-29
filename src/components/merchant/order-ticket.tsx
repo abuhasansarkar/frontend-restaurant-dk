@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Bike, CalendarClock, ShoppingBag, Siren } from 'lucide-react';
+import { Bike, CalendarClock, MessageCircle, ShoppingBag, Siren } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { StatusChip } from '@/components/ui/status-chip';
 import { cn } from '@/lib/cn';
@@ -81,6 +81,17 @@ export function OrderTicket({ order: o, now, defaultPrep, highlight }: { order: 
         </div>
         <div className="flex flex-col items-end gap-1">
           <StatusChip domain="order" value={o.status} size="sm" live={o.status === 'placed'} />
+          {o.unreadMessages ? (
+            <Badge tone="action" size="sm">
+              <MessageCircle aria-hidden className="size-3.5" />
+              {t('merchant.board.messages', { count: o.unreadMessages })}
+            </Badge>
+          ) : null}
+          {o.minAge ? (
+            <Badge tone="warning" size="sm">
+              {o.minAge}+
+            </Badge>
+          ) : null}
           {o.escalatedAt && o.status === 'placed' ? (
             <Badge tone="danger" size="sm">
               <Siren aria-hidden className="size-3.5" />

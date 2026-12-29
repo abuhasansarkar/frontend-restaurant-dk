@@ -189,7 +189,18 @@ test.describe.serial('delivery order, end to end', () => {
     await expect(page).toHaveURL(/\/complete$/);
     await page.getByRole('button', { name: 'Præcist' }).click();
     await expect(page.getByLabel('Modtaget')).toHaveValue(amount(order.totalOre));
-    await page.getByRole('button', { name: 'Bekræft levering' }).click();
+    // F33: the customer's code is needed; a wrong one is refused and counted.
+    const confirm = page.getByRole('button', { name: 'Bekræft levering' });
+    await confirm.click();
+    await expect(page.getByText('Skriv kundens 4-cifrede kode.')).toBeVisible();
+    const { deliveryPin } = (await ctx.customer.api<{ orders: { deliveryPin: string }[] }>('GET', `/checkouts/${checkoutId}`)).orders[0]!;
+    await expect(ctx.customer.page.getByText(deliveryPin, { exact: true })).toBeVisible();
+    const code = page.locator('input[autocomplete=one-time-code]').first();
+    await code.fill(deliveryPin === '1234' ? '4321' : '1234');
+    await confirm.click();
+    await expect(page.getByText('Koden passer ikke til ordren. 4 forsøg tilbage.')).toBeVisible();
+    await code.fill(deliveryPin);
+    await confirm.click();
     await expect(page).toHaveURL(/\/delivery$/, { timeout: 15_000 });
     await expect(page.locator('article', { hasText: order.orderNumber })).toHaveCount(0);
   });

@@ -121,7 +121,8 @@
       "history": "Historik",
       "shift": "Vagt"
     },
-    "restaurant": "Restaurant"
+    "restaurant": "Restaurant",
+    "loyalty": "Stempelkort"
   },
   "role": {
     "owner": "Ejer",
@@ -354,7 +355,8 @@
       "sulphites": "Sulfitter",
       "lupin": "Lupin",
       "molluscs": "Bløddyr"
-    }
+    },
+    "forName": "Til {name}"
   },
   "driver": {
     "onShift": "På vagt",
@@ -419,7 +421,8 @@
         "wrong_address": "Forkert adresse",
         "refused": "Kunden afviste",
         "unsafe": "Ikke sikkert",
-        "other": "Andet"
+        "other": "Andet",
+        "age_not_verified": "Kunden kunne ikke vise gyldigt ID"
       },
       "reasonRequired": "Vælg en årsag.",
       "noteRequired": "Skriv kort hvad der skete.",
@@ -507,6 +510,29 @@
       "share": "Del",
       "iosAfter": "og vælg »Føj til hjemmeskærm«.",
       "dismiss": "Ikke nu"
+    },
+    "pin": {
+      "title": "Kundens kode",
+      "body": "Bed kunden om den 4-cifrede kode fra ordresiden.",
+      "noCode": "Kunden har ikke koden",
+      "useCode": "Skriv koden i stedet",
+      "withoutTitle": "Levering uden kode",
+      "withoutBody": "Hvordan blev maden afleveret?",
+      "wrong": "Koden passer ikke til ordren. {left, plural, one {# forsøg} other {# forsøg}} tilbage.",
+      "locked": "Koden er skrevet forkert for mange gange. Vælg, hvordan maden blev afleveret.",
+      "missing": "Skriv kundens 4-cifrede kode.",
+      "reasonMissing": "Vælg, hvordan maden blev afleveret.",
+      "handover": {
+        "left_at_door": "Stillet ved døren efter aftale",
+        "handed_to_other": "Givet til en anden på adressen",
+        "customer_no_pin": "Kunden havde ikke koden"
+      }
+    },
+    "age": {
+      "notice": "Aldersgrænse {age} år: se gyldigt ID, før du afleverer maden.",
+      "checked": "Jeg har set gyldigt ID (mindst {age} år)",
+      "hint": "Ingen gyldigt ID? Aflevér ikke maden, og meld leveringen mislykket.",
+      "required": "Se gyldigt ID, og sæt kryds, før du afslutter leveringen."
     }
   },
   "admin": {
@@ -861,7 +887,10 @@
       "sources": {
         "support": "Oprettet af support",
         "customer": "Fra kunden"
-      }
+      },
+      "photos": "Kundens billeder",
+      "photo": "Billede {n} fra kunden",
+      "photoNotReady": "Billedet bliver behandlet eller kan ikke vises."
     },
     "reviews": {
       "intro": "Anmeldelser, der er anmeldt eller fanget af filteret (telefon, e-mail, links, bandeord).",
@@ -1030,7 +1059,8 @@
         "discovery": "Søgning og levering",
         "payments": "Betaling",
         "dac7": "DAC7",
-        "platform": "Platform"
+        "platform": "Platform",
+        "app": "Mobilapp"
       },
       "default": "Standard: {value}",
       "changed": "ændret {date}",
@@ -1385,6 +1415,17 @@
         "chip2": "Kvitteringsprinter",
         "chip3": "Flere afdelinger"
       }
+    },
+    "apple": {
+      "continue": "Fortsæt med Apple",
+      "errors": {
+        "unavailable": "Log ind med Apple er ikke tilgængeligt lige nu. Brug din e-mail og adgangskode.",
+        "cancelled": "Du afbrød log ind med Apple.",
+        "failed": "Log ind med Apple lykkedes ikke. Prøv igen.",
+        "unverified": "Apple har ikke delt en bekræftet e-mailadresse. Prøv igen, og del din e-mail, eller log ind med din e-mail.",
+        "business": "Virksomheds- og medarbejderkonti logger ind med e-mail og adgangskode. Brug log ind for virksomheder.",
+        "mismatch": "Kontoen er forbundet til et andet Apple-id. Log ind med det, eller med din e-mail og adgangskode."
+      }
     }
   },
   "customer": {
@@ -1695,7 +1736,17 @@
       "ended": "Ordren er afsluttet: {status}",
       "signIn": "Log ind",
       "contactLine": "Kontakt: {name}, {phone}",
-      "progress": "Status for ordren"
+      "progress": "Status for ordren",
+      "pinTitle": "Din kode til buddet",
+      "pinBody": "Vis eller sig koden, når du har fået maden. Giv den ikke til andre.",
+      "changes": {
+        "title": "Restauranten har ændret din ordre",
+        "removed": "{item} er fjernet",
+        "reduced": "{item}: {to} i stedet for {from}",
+        "replaced": "{item} er byttet til {by}",
+        "refund": "{amount} føres tilbage til dit kort.",
+        "lower": "Du betaler {amount} mindre."
+      }
     },
     "history": {
       "title": "Mine ordrer",
@@ -1716,7 +1767,13 @@
       "CART_EXPIRED": "Kurven er udløbet. Tilføj varerne igen.",
       "serviceDown": "Tjenesten svarer ikke lige nu. Prøv igen om lidt.",
       "COMBO_NOT_FOUND": "Menuen kan ikke bestilles længere.",
-      "COMBO_CHOICE_INVALID": "Valgene passer ikke til menuen. Prøv igen."
+      "COMBO_CHOICE_INVALID": "Valgene passer ikke til menuen. Prøv igen.",
+      "GROUP_ORDER_NOT_FOUND": "Fællesordren er lukket eller allerede bestilt.",
+      "GROUP_ORDER_LOCKED": "Listen er lukket. Bed værten om at åbne den.",
+      "GROUP_ORDER_FULL": "Der er ikke plads til flere i fællesordren.",
+      "GROUP_NAME_TAKEN": "Navnet er allerede i brug i denne fællesordre. Vælg et andet.",
+      "GROUP_KEY_INVALID": "Du er ikke længere med i fællesordren. Tilslut dig igen.",
+      "GROUP_WRONG_RESTAURANT": "Retten er fra en anden restaurant."
     },
     "account": {
       "title": "Konto",
@@ -1727,7 +1784,8 @@
       "addresses": "Adresser",
       "notifications": "Notifikationer",
       "privacy": "Privatliv",
-      "logout": "Log ud"
+      "logout": "Log ud",
+      "rewards": "Stempelkort"
     },
     "search": {
       "title": "Søg",
@@ -1787,11 +1845,28 @@
       "addPhone": "Tilføj nummer",
       "changePhone": "Skift nummer",
       "phoneSaved": "Dit nummer er bekræftet.",
-      "readOnly": "Navn og email kan ikke ændres her endnu. Skriv til support, hvis de skal rettes.",
       "work": {
         "title": "Her arbejder du",
         "body": "Restauranter, hvor du har en rolle. Kun ejeren eller manageren kan ændre den.",
         "open": "Åbn"
+      },
+      "changeName": "Ret navn",
+      "nameSaved": "Dit navn er gemt.",
+      "changeEmail": "Skift email",
+      "newEmail": "Ny email",
+      "emailPasswordHint": "Skriv din adgangskode, så vi ved, at det er dig.",
+      "sendCode": "Send kode",
+      "emailCodeSent": "Vi har sendt en kode til {email}. Din email skifter, når du har skrevet koden her.",
+      "emailCode": "6-cifret kode",
+      "emailOther": "Brug en anden email",
+      "emailCancel": "Behold min nuværende email",
+      "emailSaved": "Din email er skiftet.",
+      "emailErrors": {
+        "wrongPassword": "Adgangskoden er forkert.",
+        "same": "Det er allerede din email.",
+        "noPassword": "Du har ikke valgt en adgangskode endnu. Send dig selv et link herunder, og vælg en først.",
+        "inUse": "Denne email kan ikke bruges.",
+        "admin": "Emailen på en admin-konto kan ikke ændres her."
       }
     },
     "addresses": {
@@ -1995,6 +2070,16 @@
         "alreadyOpen": "Du har allerede en åben sag om denne ordre.",
         "windowClosed": "Det er for længe siden til at rapportere denne ordre. Kontakt restauranten direkte.",
         "notReportable": "Denne ordre kan ikke rapporteres."
+      },
+      "photos": "Billeder",
+      "photosHint": "Højst {n} billeder. Kun vores support kan se dem.",
+      "photoAdd": "Tilføj billede",
+      "photoUploading": "Sender billedet…",
+      "photoRemove": "Fjern {name}",
+      "photoErrors": {
+        "tooLarge": "Billedet er for stort (højst {mb} MB).",
+        "format": "Brug et JPEG-, PNG-, WebP- eller HEIC-billede.",
+        "failed": "Billedet kunne ikke sendes. Fjern det, og prøv igen."
       }
     },
     "rails": {
@@ -2050,6 +2135,76 @@
       "noAddresses": "Ingen gemt",
       "noFavourites": "Ingen endnu",
       "noUnread": "Intet nyt"
+    },
+    "age": {
+      "limit": "Aldersgrænse {age} år",
+      "notOnline": "Denne vare har en aldersgrænse på {age} år og kan kun købes i restauranten.",
+      "idNeeded": "Aldersgrænse {age} år. Vis gyldigt ID, når du får maden.",
+      "title": "Aldersgrænse",
+      "confirm": "Jeg er fyldt {age} år",
+      "confirmHint": "Den, der modtager ordren, skal vise gyldigt ID. Ellers bliver varerne ikke udleveret.",
+      "required": "Bekræft, at du er gammel nok til varerne i kurven."
+    },
+    "group": {
+      "start": "Bestil sammen",
+      "running": "Fællesordre ({count})",
+      "startTitle": "Bestil sammen hos {name}",
+      "startBody": "Del et link, så andre kan vælge deres egen mad. Du bestiller og betaler for alle.",
+      "create": "Lav link",
+      "yourName": "Dit navn",
+      "yourNameHint": "Vises for dem, du deler linket med.",
+      "runningTitle": "Fællesordre hos {name}",
+      "runningBody": "Alt, hvad de andre vælger, kommer i din kurv.",
+      "link": "Link til de andre",
+      "copy": "Kopiér link",
+      "copied": "Linket er kopieret.",
+      "share": "Del",
+      "shareTitle": "Vælg din mad hos {name}",
+      "people": "Deltagere ({count})",
+      "you": "dig",
+      "remove": "Fjern {name} og deres mad",
+      "openHint": "Listen er åben. Luk den, før du bestiller, så ingen ændrer noget imens.",
+      "lockedHint": "Listen er lukket. Ingen kan tilføje eller ændre noget.",
+      "lock": "Luk listen",
+      "unlock": "Åbn listen igen",
+      "end": "Afslut fællesordren",
+      "endConfirm": "Ja, afslut den",
+      "endBody": "De andres mad fjernes fra kurven, og linket holder op med at virke.",
+      "ended": "Fællesordren er afsluttet.",
+      "for": "Til {name}",
+      "checkoutOpen": "Andre kan stadig tilføje mad til denne ordre.",
+      "badge": "Fællesordre",
+      "pageTitle": "{host} bestiller hos {name}",
+      "pageBody": "Vælg din egen mad. {host} bestiller og betaler for alle.",
+      "goneTitle": "Fællesordren er lukket",
+      "goneBody": "Den er allerede bestilt eller afsluttet. Spørg den, der sendte linket.",
+      "lockedTitle": "Listen er lukket",
+      "lockedBody": "{host} er ved at bestille. Bed om at få listen åbnet, hvis du mangler noget.",
+      "joinTitle": "Vær med",
+      "joinHint": "Så maden kan blive fordelt rigtigt. Du behøver ingen konto.",
+      "join": "Vælg min mad",
+      "list": "Alles mad",
+      "nothingYet": "Har ikke valgt noget endnu"
+    },
+    "rewards": {
+      "title": "Stempelkort",
+      "intro": "Saml stempler hos dine restauranter, og få rabat.",
+      "emptyTitle": "Ingen stempler endnu",
+      "emptyBody": "Nogle restauranter giver et stempel for hver ordre. Du kan se det på restaurantens side.",
+      "ready": "Klar til brug",
+      "cards": "Dine kort",
+      "fixed": "{amount} rabat",
+      "percent": "{percent} % rabat",
+      "percentMax": "{percent} % rabat (højst {amount})",
+      "progress": "{n} af {total} stempler",
+      "terms": "Stempelkort: efter {n} ordrer får du {reward}.",
+      "minOrder": "Gælder ordrer på mindst {amount}.",
+      "validUntil": "Gælder til {date}.",
+      "howToUse": "Vælg den, når du bestiller.",
+      "orderNow": "Bestil nu",
+      "use": "Brug stempelkort: {reward}",
+      "readyCount": "{count, plural, one {# rabat klar} other {# rabatter klar}}",
+      "cardCount": "{count, plural, one {# kort} other {# kort}}"
     }
   },
   "merchant": {
@@ -2196,7 +2351,8 @@
       "wrong_address": "Forkert adresse",
       "refused": "Kunden afviste",
       "unsafe": "Ikke sikkert",
-      "other": "Andet"
+      "other": "Andet",
+      "age_not_verified": "Kunden kunne ikke vise gyldigt ID"
     },
     "board": {
       "search": "Søg ordre, kunde…",
@@ -2234,7 +2390,8 @@
       "pausedUntil": "Kunderne kan bestille igen {time}.",
       "scheduled": "Planlagte ({count})",
       "scheduledTitle": "Planlagte ordrer",
-      "toHistory": "Afsluttede ordrer →"
+      "toHistory": "Afsluttede ordrer →",
+      "messages": "{count, plural, one {# ny besked} other {# nye beskeder}}"
     },
     "pause": {
       "pause": "Pause",
@@ -2516,7 +2673,12 @@
       "variantNameEn": "Navn (engelsk)",
       "variants": "Varianter",
       "vat": "Moms",
-      "vatFree": "Momsfri"
+      "vatFree": "Momsfri",
+      "age": "Aldersgrænse",
+      "ageNone": "Ingen",
+      "ageFrom": "Fra {age} år",
+      "ageHint": "Fx øl og vin. Kunden skal bekræfte sin alder og vise ID ved udlevering.",
+      "ageOff": "Varer med aldersgrænse kan ikke bestilles online endnu. Kunderne ser dem på menuen, men kan kun købe dem i restauranten."
     },
     "upload": {
       "UPLOAD_FAILED": "Billedet kunne ikke uploades. Prøv igen.",
@@ -3265,7 +3427,8 @@
         "items": "Varer",
         "fulfilment": "Levering & tid",
         "cancellations": "Annulleringer",
-        "drivers": "Chauffører"
+        "drivers": "Chauffører",
+        "branches": "Alle restauranter"
       },
       "footnote": "Dagene går fra kl. 04.00 til 04.00, så en sen aften tæller med i samme dag. Salg er gennemførte ordrer.",
       "kpi": {
@@ -3341,7 +3504,13 @@
       "successRate": "Succes",
       "avgDrive": "Gns. køretid",
       "assignToDoor": "Fra tildeling til dør",
-      "unknownDriver": "Tidligere chauffør"
+      "unknownDriver": "Tidligere chauffør",
+      "branches": {
+        "title": "{count} restauranter",
+        "restaurant": "Restaurant",
+        "change": "Ændring",
+        "lost": "Tabte ordrer"
+      }
     },
     "payments": {
       "title": "Betalinger",
@@ -3739,7 +3908,8 @@
       "paid": "Status: BETALT",
       "unpaid": "Status: UBETALT",
       "refunded": "Refunderet",
-      "notReceipt": "Ordreseddel — ikke en kvittering"
+      "notReceipt": "Ordreseddel — ikke en kvittering",
+      "age": "ALDERSGRÆNSE {age} ÅR — SE ID"
     },
     "refunds": {
       "tab": "Refusioner",
@@ -4043,6 +4213,84 @@
         "busy": "Printeren er optaget eller bruges af et andet program.",
         "write_failed": "Kunne ikke sende til printeren. Tjek kabel, strøm og hastighed."
       }
+    },
+    "handover": {
+      "pin": "Afleveret med kundens kode",
+      "left_at_door": "Stillet ved døren",
+      "handed_to_other": "Givet til en anden på adressen",
+      "customer_no_pin": "Afleveret uden kode: kunden havde den ikke",
+      "unconfirmed": "Afleveret uden kode"
+    },
+    "idCheck": {
+      "title": "Se gyldigt ID ({age}+)",
+      "body": "Ordren har varer med en aldersgrænse på {age} år. Er kunden for ung, eller mangler der ID, må varerne ikke udleveres.",
+      "confirm": "ID er set, udlevér",
+      "notice": "Aldersgrænse {age} år: se gyldigt ID, før varerne udleveres.",
+      "done": "Gyldigt ID er set"
+    },
+    "change": {
+      "open": "Ret ordren",
+      "title": "Ret ordre {number}",
+      "body": "Fjern det, I ikke kan levere, eller giv kunden noget andet. Prisen kan kun blive lavere.",
+      "whatToDo": "Hvad skal der ske med {item}?",
+      "keep": "Ingen ændring",
+      "onlyQty": "Kun {n} stk.",
+      "remove": "Fjern fra ordren",
+      "replace": "Byt til en anden ret",
+      "with": "Ny ret",
+      "variant": "Størrelse",
+      "agreed": "Kunden har sagt ja til den nye ret",
+      "agreedHint": "Ring til kunden først.",
+      "save": "Gem ændringen",
+      "done": "Ordre {number} er rettet. Kunden får besked.",
+      "previewLower": "Kunden betaler ca. {amount} mindre.",
+      "previewRefund": "Ca. {amount} føres tilbage til kundens kort.",
+      "previewSame": "Prisen er den samme.",
+      "history": "Ændringer",
+      "removed": "{item} fjernet",
+      "reduced": "{item}: {to} i stedet for {from}",
+      "replaced": "{item} byttet til {by}",
+      "refunded": "{amount} ført tilbage til kunden",
+      "refunding": "{amount} er på vej tilbage til kunden",
+      "lower": "Kunden betaler {amount} mindre",
+      "errors": {
+        "notChangeable": "Ordren kan ikke længere rettes.",
+        "alreadyPaid": "Ordren er allerede betalt i kassen. Registrér en refundering i stedet.",
+        "empty": "Der skal være mindst én ret tilbage. Afvis eller annullér hele ordren i stedet.",
+        "replacement": "Den ret kan ikke bruges lige nu. Vælg en anden.",
+        "agreement": "Spørg kunden først, og sæt kryds.",
+        "nothing": "Vælg mindst én ændring."
+      }
+    },
+    "loyalty": {
+      "title": "Stempelkort",
+      "intro": "Giv et stempel for hver ordre og en rabat, når kortet er fyldt. I betaler selv rabatten.",
+      "customers": "Kunder med kort",
+      "earned": "Rabatter optjent",
+      "used": "Rabatter brugt",
+      "active": "Brug stempelkort",
+      "activeHint": "Slår du det fra, stopper nye stempler. Rabatter, kunderne har optjent, gælder stadig.",
+      "orders": "Antal ordrer til en rabat",
+      "minOrder": "Mindste ordre",
+      "minOrderHint": "Mindre ordrer giver ikke et stempel.",
+      "reward": "Rabatten",
+      "types": {
+        "fixed": "Fast beløb",
+        "percent": "Procent"
+      },
+      "amount": "Beløb",
+      "percent": "Procent",
+      "cap": "Højst",
+      "days": "Gælder i antal dage",
+      "preview": "Sådan ser kunden det",
+      "changeNote": "Kun kunder med en konto får stempler, og først når ordren er afsluttet.",
+      "savedOn": "Stempelkortet er gemt og slået til.",
+      "savedOff": "Stempelkortet er gemt og slået fra.",
+      "errors": {
+        "range": "Skriv et helt tal fra {min} til {max}.",
+        "amount": "Skriv et beløb over 0 og højst {max}.",
+        "version": "En anden har ændret stempelkortet. Genindlæs siden, og prøv igen."
+      }
     }
   },
   "push": {
@@ -4085,5 +4333,21 @@
         "sales": "Salgsteam"
       }
     }
+  },
+  "chat": {
+    "open": "Beskeder",
+    "unread": "ulæste beskeder",
+    "message": "Besked",
+    "placeholder": "Skriv en besked…",
+    "send": "Send",
+    "empty": "Ingen beskeder endnu.",
+    "emptyClosed": "Der er ingen beskeder at vise.",
+    "read": "Læst",
+    "you": "Dig",
+    "customer": "Kunde",
+    "restaurant": "Restauranten",
+    "customerHint": "Skriv til restauranten om din ordre. Haster det, så ring.",
+    "staffHint": "Kunden får en notifikation, når du svarer.",
+    "closed": "Beskeder lukker {hours} timer efter, at ordren er afsluttet."
   }
 }

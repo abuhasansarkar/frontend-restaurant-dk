@@ -12,7 +12,10 @@ import { Field, Input, NativeSelect, Textarea } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState, useOnline } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
+import { Checkbox } from '@/components/ui/checkbox';
 import { FormError } from '@/components/auth/form-error';
+import { OtpInput } from '@/components/auth/otp-input';
+import { isApiError } from '@/lib/api/errors';
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/format';
 import { kroner, parseKroner } from '@/lib/merchant/money';
@@ -22,6 +25,8 @@ import {
   completeTask,
   FAIL_NOTE_MAX,
   FAIL_REASONS,
+  HANDOVERS,
+  PIN_LENGTH,
   failTask,
   isPrepaid,
   MAX_PARTS,
@@ -30,6 +35,8 @@ import {
   useTask,
   type Collection,
   type FailReason,
+  type Handover,
+  type HandoverProof,
   type Task,
 } from '@/lib/driver/tasks';
 import { driverErrorMessage } from '@/lib/driver/errors';
@@ -118,7 +125,7 @@ function FailForm({ task }: { task: Task }) {
       <FormError message={error} />
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-body-lg font-semibold text-ink-900">{t('driver.fail.what')}</legend>
-        {FAIL_REASONS.map((r) => (
+        {FAIL_REASONS.filter((r) => r !== 'age_not_verified' || task.order.minAge).map((r) => (
           <label
             key={r}
             className="flex min-h-14 cursor-pointer items-center gap-3 rounded-md border border-border-subtle bg-surface px-4 has-checked:border-brand-600 has-checked:bg-brand-50"
@@ -184,6 +191,27 @@ function CompleteForm({ task }: { task: Task }) {
   const [busy, setBusy] = useState(false);
   const [confirmShort, setConfirmShort] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+  const [pin, setPin] = useState('');
+  const [noPin, setNoPin] = useState(false);
+  const [handover, setHandover] = useState<Handover | ''>('');
+  const [idChecked, setIdChecked] = useState(false);
+  const minAge = task.order.minAge;
+  const withoutPin = noPin || task.pinLocked;
+  // F37: food with an age limit is handed to a person, never left at the door.
+  const handovers = HANDOVERS.filter((h) => !(minAge && h === 'left_at_door'));
+
+  /** What is still missing for the hand-over itself, or null. */
+  function proofProblem(): string | null {
+    if (task.pinRequired && !withoutPin && pin.length !== PIN_LENGTH) return t('driver.pin.missing');
+    if (task.pinRequired && withoutPin && !handover) return t('driver.pin.reasonMissing');
+    if (minAge && !idChecked) return t('driver.age.required');
+    return null;
+  }
+
+  const proof: HandoverProof = {
+    ...(task.pinRequired ? (withoutPin ? (handover ? { handover } : {}) : { pin }) : {}),
+    ...(minAge ? { idChecked } : {}),
+  };
 
   const collections: Collection[] | null =
     mode === 'split'
@@ -210,7 +238,7 @@ function CompleteForm({ task }: { task: Task }) {
     setBusy(true);
     setError(null);
     try {
-      const { queued } = await completeTask(task, prepaid ? { prepaid: true } : { parts: collections! });
+      const { queued } = await completeTask(task, prepaid ? { prepaid: true } : { parts: collections! }, proof);
       refreshDriver(queryClient);
       setDone(
         queued
@@ -220,7 +248,9 @@ function CompleteForm({ task }: { task: Task }) {
             : t('driver.complete.done', { amount: formatMoney(total!, locale), method: t(`driver.complete.modes.${mode}`).toLowerCase() }),
       );
     } catch (e) {
+      if (isApiError(e) && e.code === 'DELIVERY_PIN_INVALID') setPin('');
       setError(driverErrorMessage(t, e));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       refreshDriver(queryClient);
     } finally {
       setBusy(false);
@@ -229,6 +259,11 @@ function CompleteForm({ task }: { task: Task }) {
   }
 
   function submit() {
+    const problem = proofProblem();
+    if (problem) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return setError(problem);
+    }
     if (prepaid) return void send();
     if (!collections || !total) return setError(t('driver.complete.amountInvalid'));
     if (diff! < 0 && !(mode === 'cash' && -diff! <= CASH_TOLERANCE_ORE)) return setConfirmShort(true);
@@ -258,6 +293,49 @@ function CompleteForm({ task }: { task: Task }) {
       <BackLink label={t('driver.task.back')} />
       <h1 className="text-h2 font-bold text-ink-900">{t('driver.complete.title', { number: task.order.orderNumber })}</h1>
       <FormError message={error} />
+      {task.pinRequired ? (
+        <section aria-labelledby="pin-title" className={cn(card, 'flex flex-col gap-3')}>
+          <h2 id="pin-title" className="text-body-lg font-bold text-ink-900">
+            {withoutPin ? t('driver.pin.withoutTitle') : t('driver.pin.title')}
+          </h2>
+          {withoutPin ? (
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 text-body text-ink-800">{task.pinLocked ? t('driver.pin.locked') : t('driver.pin.withoutBody')}</legend>
+              {handovers.map((h) => (
+                <label
+                  key={h}
+                  className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-border-subtle bg-surface px-4 has-checked:border-brand-600 has-checked:bg-brand-50"
+                >
+                  <input type="radio" name="handover" value={h} checked={handover === h} onChange={() => setHandover(h)} className="size-5 accent-brand-700" />
+                  <span className="text-body text-ink-900">{t(`driver.pin.handover.${h}`)}</span>
+                </label>
+              ))}
+            </fieldset>
+          ) : (
+            <>
+              <p id="pin-hint" className="text-body text-ink-800">
+                {t('driver.pin.body')}
+              </p>
+              <OtpInput value={pin} onChange={setPin} length={PIN_LENGTH} disabled={busy} labelledBy="pin-title" describedBy="pin-hint" />
+            </>
+          )}
+          {task.pinLocked ? null : (
+            <Button type="button" variant="link" className="self-start" onClick={() => setNoPin((v) => !v)}>
+              {noPin ? t('driver.pin.useCode') : t('driver.pin.noCode')}
+            </Button>
+          )}
+        </section>
+      ) : null}
+      {minAge ? (
+        <div className={card}>
+          <Checkbox
+            checked={idChecked}
+            onCheckedChange={(v) => setIdChecked(v === true)}
+            label={t('driver.age.checked', { age: minAge })}
+            description={t('driver.age.hint')}
+          />
+        </div>
+      ) : null}
       {prepaid ? (
         <Alert tone="success" title={t('driver.complete.prepaid')} />
       ) : (

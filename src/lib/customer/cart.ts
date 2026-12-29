@@ -17,6 +17,8 @@ export function useCart() {
     queryKey: CART_KEY,
     queryFn: async () => (await api.GET('/api/v1/cart')).data as Cart,
     staleTime: 15_000,
+    // F39: others add food to a running group order.
+    refetchInterval: (query) => (query.state.data?.groupOrders.some((g) => g.status === 'open') ? 10_000 : false),
   });
 }
 
@@ -25,7 +27,7 @@ export function cartItemCount(cart: Cart | undefined): number {
 }
 
 /** Every cart write returns the whole cart; store it instead of refetching. */
-function useCartWrite<V>(write: (vars: V) => Promise<Cart>) {
+export function useCartWrite<V>(write: (vars: V) => Promise<Cart>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: write,

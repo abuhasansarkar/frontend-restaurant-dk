@@ -121,7 +121,8 @@
       "history": "History",
       "shift": "Shift"
     },
-    "restaurant": "Restaurant"
+    "restaurant": "Restaurant",
+    "loyalty": "Stamp card"
   },
   "role": {
     "owner": "Owner",
@@ -354,7 +355,8 @@
       "sulphites": "Sulphites",
       "lupin": "Lupin",
       "molluscs": "Molluscs"
-    }
+    },
+    "forName": "For {name}"
   },
   "driver": {
     "onShift": "On shift",
@@ -419,7 +421,8 @@
         "wrong_address": "Wrong address",
         "refused": "Customer refused",
         "unsafe": "Not safe",
-        "other": "Other"
+        "other": "Other",
+        "age_not_verified": "Customer could not show valid ID"
       },
       "reasonRequired": "Choose a reason.",
       "noteRequired": "Briefly describe what happened.",
@@ -507,6 +510,29 @@
       "share": "Share",
       "iosAfter": "and choose “Add to Home Screen”.",
       "dismiss": "Not now"
+    },
+    "pin": {
+      "title": "The customer’s code",
+      "body": "Ask the customer for the 4-digit code on their order page.",
+      "noCode": "The customer does not have the code",
+      "useCode": "Enter the code instead",
+      "withoutTitle": "Delivery without a code",
+      "withoutBody": "How was the food handed over?",
+      "wrong": "The code does not match the order. {left, plural, one {# try} other {# tries}} left.",
+      "locked": "The code was wrong too many times. Choose how the food was handed over.",
+      "missing": "Enter the customer’s 4-digit code.",
+      "reasonMissing": "Choose how the food was handed over.",
+      "handover": {
+        "left_at_door": "Left at the door as agreed",
+        "handed_to_other": "Given to someone else at the address",
+        "customer_no_pin": "The customer did not have the code"
+      }
+    },
+    "age": {
+      "notice": "Age limit {age}: check valid ID before you hand over the food.",
+      "checked": "I have seen valid ID (at least {age})",
+      "hint": "No valid ID? Do not hand over the food; report the delivery as failed.",
+      "required": "Check valid ID and tick the box before you finish the delivery."
     }
   },
   "admin": {
@@ -861,7 +887,10 @@
       "sources": {
         "support": "Opened by support",
         "customer": "From the customer"
-      }
+      },
+      "photos": "The customer’s photos",
+      "photo": "Photo {n} from the customer",
+      "photoNotReady": "The photo is being processed or cannot be shown."
     },
     "reviews": {
       "intro": "Reviews that were reported or caught by the filter (phone, e-mail, links, profanity).",
@@ -1030,7 +1059,8 @@
         "discovery": "Search and delivery",
         "payments": "Payments",
         "dac7": "DAC7",
-        "platform": "Platform"
+        "platform": "Platform",
+        "app": "Mobile app"
       },
       "default": "Default: {value}",
       "changed": "changed {date}",
@@ -1385,6 +1415,17 @@
         "chip2": "Receipt printer",
         "chip3": "Multiple branches"
       }
+    },
+    "apple": {
+      "continue": "Continue with Apple",
+      "errors": {
+        "unavailable": "Sign in with Apple is not available right now. Use your email and password.",
+        "cancelled": "You cancelled signing in with Apple.",
+        "failed": "Signing in with Apple did not work. Try again.",
+        "unverified": "Apple did not share a verified email address. Try again and share your email, or sign in with your email.",
+        "business": "Business and staff accounts sign in with email and password. Use the business login.",
+        "mismatch": "The account is linked to another Apple ID. Sign in with that one, or with your email and password."
+      }
     }
   },
   "customer": {
@@ -1695,7 +1736,17 @@
       "ended": "This order has ended: {status}",
       "signIn": "Sign in",
       "contactLine": "Contact: {name}, {phone}",
-      "progress": "Order progress"
+      "progress": "Order progress",
+      "pinTitle": "Your code for the courier",
+      "pinBody": "Show or say the code once you have your food. Do not give it to anyone else.",
+      "changes": {
+        "title": "The restaurant changed your order",
+        "removed": "{item} was removed",
+        "reduced": "{item}: {to} instead of {from}",
+        "replaced": "{item} was replaced by {by}",
+        "refund": "{amount} goes back to your card.",
+        "lower": "You pay {amount} less."
+      }
     },
     "history": {
       "title": "My orders",
@@ -1716,7 +1767,13 @@
       "CART_EXPIRED": "Your cart expired. Add the items again.",
       "serviceDown": "The service isn't responding right now. Try again shortly.",
       "COMBO_NOT_FOUND": "This meal deal can no longer be ordered.",
-      "COMBO_CHOICE_INVALID": "The choices don't fit the meal deal. Please try again."
+      "COMBO_CHOICE_INVALID": "The choices don't fit the meal deal. Please try again.",
+      "GROUP_ORDER_NOT_FOUND": "The group order is closed or already placed.",
+      "GROUP_ORDER_LOCKED": "The list is closed. Ask the host to open it.",
+      "GROUP_ORDER_FULL": "There is no room for more people in this group order.",
+      "GROUP_NAME_TAKEN": "Someone in this group order already uses that name. Choose another.",
+      "GROUP_KEY_INVALID": "You are no longer part of this group order. Join again.",
+      "GROUP_WRONG_RESTAURANT": "The dish is from another restaurant."
     },
     "account": {
       "title": "Account",
@@ -1727,7 +1784,8 @@
       "addresses": "Addresses",
       "notifications": "Notifications",
       "privacy": "Privacy",
-      "logout": "Sign out"
+      "logout": "Sign out",
+      "rewards": "Stamp cards"
     },
     "search": {
       "title": "Search",
@@ -1787,11 +1845,28 @@
       "addPhone": "Add number",
       "changePhone": "Change number",
       "phoneSaved": "Your number is verified.",
-      "readOnly": "Name and email can't be changed here yet. Write to support if they need correcting.",
       "work": {
         "title": "Where you work",
         "body": "Restaurants where you have a role. Only the owner or manager can change it.",
         "open": "Open"
+      },
+      "changeName": "Change name",
+      "nameSaved": "Your name is saved.",
+      "changeEmail": "Change email",
+      "newEmail": "New email",
+      "emailPasswordHint": "Enter your password so we know it is you.",
+      "sendCode": "Send code",
+      "emailCodeSent": "We sent a code to {email}. Your email changes once you enter the code here.",
+      "emailCode": "6-digit code",
+      "emailOther": "Use another email",
+      "emailCancel": "Keep my current email",
+      "emailSaved": "Your email has been changed.",
+      "emailErrors": {
+        "wrongPassword": "The password is wrong.",
+        "same": "This is already your email.",
+        "noPassword": "You have not chosen a password yet. Send yourself a link below and choose one first.",
+        "inUse": "This email cannot be used.",
+        "admin": "The email of an admin account cannot be changed here."
       }
     },
     "addresses": {
@@ -1995,6 +2070,16 @@
         "alreadyOpen": "You already have an open case about this order.",
         "windowClosed": "This order is too old to report. Please contact the restaurant directly.",
         "notReportable": "This order can't be reported."
+      },
+      "photos": "Photos",
+      "photosHint": "At most {n} photos. Only our support can see them.",
+      "photoAdd": "Add photo",
+      "photoUploading": "Sending the photo…",
+      "photoRemove": "Remove {name}",
+      "photoErrors": {
+        "tooLarge": "The photo is too large (at most {mb} MB).",
+        "format": "Use a JPEG, PNG, WebP or HEIC photo.",
+        "failed": "The photo could not be sent. Remove it and try again."
       }
     },
     "rails": {
@@ -2050,6 +2135,76 @@
       "noAddresses": "None saved",
       "noFavourites": "None yet",
       "noUnread": "Nothing new"
+    },
+    "age": {
+      "limit": "Age limit {age}",
+      "notOnline": "This item has an age limit of {age} and can only be bought in the restaurant.",
+      "idNeeded": "Age limit {age}. Show valid ID when you receive the food.",
+      "title": "Age limit",
+      "confirm": "I am {age} or older",
+      "confirmHint": "The person receiving the order must show valid ID. Otherwise the items are not handed over.",
+      "required": "Confirm that you are old enough for the items in your cart."
+    },
+    "group": {
+      "start": "Order together",
+      "running": "Group order ({count})",
+      "startTitle": "Order together from {name}",
+      "startBody": "Share a link so others can choose their own food. You place the order and pay for everyone.",
+      "create": "Create link",
+      "yourName": "Your name",
+      "yourNameHint": "Shown to the people you share the link with.",
+      "runningTitle": "Group order from {name}",
+      "runningBody": "Everything the others choose goes into your cart.",
+      "link": "Link for the others",
+      "copy": "Copy link",
+      "copied": "The link is copied.",
+      "share": "Share",
+      "shareTitle": "Choose your food from {name}",
+      "people": "People ({count})",
+      "you": "you",
+      "remove": "Remove {name} and their food",
+      "openHint": "The list is open. Close it before you order, so nobody changes anything meanwhile.",
+      "lockedHint": "The list is closed. Nobody can add or change anything.",
+      "lock": "Close the list",
+      "unlock": "Open the list again",
+      "end": "End the group order",
+      "endConfirm": "Yes, end it",
+      "endBody": "The others’ food leaves your cart and the link stops working.",
+      "ended": "The group order has ended.",
+      "for": "For {name}",
+      "checkoutOpen": "Others can still add food to this order.",
+      "badge": "Group order",
+      "pageTitle": "{host} is ordering from {name}",
+      "pageBody": "Choose your own food. {host} places the order and pays for everyone.",
+      "goneTitle": "The group order is closed",
+      "goneBody": "It has already been placed or ended. Ask the person who sent you the link.",
+      "lockedTitle": "The list is closed",
+      "lockedBody": "{host} is about to order. Ask them to open the list if you are missing something.",
+      "joinTitle": "Join in",
+      "joinHint": "So the food can be handed out right. You do not need an account.",
+      "join": "Choose my food",
+      "list": "Everyone’s food",
+      "nothingYet": "Nothing chosen yet"
+    },
+    "rewards": {
+      "title": "Stamp cards",
+      "intro": "Collect stamps at your restaurants and get a discount.",
+      "emptyTitle": "No stamps yet",
+      "emptyBody": "Some restaurants give a stamp for every order. You can see it on the restaurant’s page.",
+      "ready": "Ready to use",
+      "cards": "Your cards",
+      "fixed": "{amount} off",
+      "percent": "{percent}% off",
+      "percentMax": "{percent}% off (at most {amount})",
+      "progress": "{n} of {total} stamps",
+      "terms": "Stamp card: after {n} orders you get {reward}.",
+      "minOrder": "For orders of at least {amount}.",
+      "validUntil": "Valid until {date}.",
+      "howToUse": "Choose it when you order.",
+      "orderNow": "Order now",
+      "use": "Use stamp card: {reward}",
+      "readyCount": "{count, plural, one {# discount ready} other {# discounts ready}}",
+      "cardCount": "{count, plural, one {# card} other {# cards}}"
     }
   },
   "merchant": {
@@ -2196,7 +2351,8 @@
       "wrong_address": "Wrong address",
       "refused": "Customer refused",
       "unsafe": "Unsafe",
-      "other": "Other"
+      "other": "Other",
+      "age_not_verified": "Customer could not show valid ID"
     },
     "board": {
       "search": "Search order, customer…",
@@ -2234,7 +2390,8 @@
       "pausedUntil": "Customers can order again at {time}.",
       "scheduled": "Scheduled ({count})",
       "scheduledTitle": "Scheduled orders",
-      "toHistory": "Finished orders →"
+      "toHistory": "Finished orders →",
+      "messages": "{count, plural, one {# new message} other {# new messages}}"
     },
     "pause": {
       "pause": "Pause",
@@ -2516,7 +2673,12 @@
       "variantNameEn": "Name (English)",
       "variants": "Variants",
       "vat": "VAT",
-      "vatFree": "VAT-exempt"
+      "vatFree": "VAT-exempt",
+      "age": "Age limit",
+      "ageNone": "None",
+      "ageFrom": "From {age}",
+      "ageHint": "For example beer and wine. The customer must confirm their age and show ID on handover.",
+      "ageOff": "Items with an age limit cannot be ordered online yet. Customers see them on the menu but can only buy them in the restaurant."
     },
     "upload": {
       "UPLOAD_FAILED": "The photo could not be uploaded. Try again.",
@@ -3265,7 +3427,8 @@
         "items": "Items",
         "fulfilment": "Delivery & timing",
         "cancellations": "Cancellations",
-        "drivers": "Drivers"
+        "drivers": "Drivers",
+        "branches": "All restaurants"
       },
       "footnote": "Days run from 04:00 to 04:00, so a late evening counts in one day. Sales are completed orders.",
       "kpi": {
@@ -3341,7 +3504,13 @@
       "successRate": "Success",
       "avgDrive": "Avg. drive",
       "assignToDoor": "Assignment to door",
-      "unknownDriver": "Former driver"
+      "unknownDriver": "Former driver",
+      "branches": {
+        "title": "{count} restaurants",
+        "restaurant": "Restaurant",
+        "change": "Change",
+        "lost": "Lost orders"
+      }
     },
     "payments": {
       "title": "Payments",
@@ -3739,7 +3908,8 @@
       "paid": "Status: PAID",
       "unpaid": "Status: UNPAID",
       "refunded": "Refunded",
-      "notReceipt": "Order slip — not a receipt"
+      "notReceipt": "Order slip — not a receipt",
+      "age": "AGE LIMIT {age} — CHECK ID"
     },
     "refunds": {
       "tab": "Refunds",
@@ -4043,6 +4213,84 @@
         "busy": "The printer is busy or in use by another program.",
         "write_failed": "Could not send to the printer. Check the cable, power and speed."
       }
+    },
+    "handover": {
+      "pin": "Handed over with the customer’s code",
+      "left_at_door": "Left at the door",
+      "handed_to_other": "Given to someone else at the address",
+      "customer_no_pin": "Handed over without a code: the customer did not have it",
+      "unconfirmed": "Handed over without a code"
+    },
+    "idCheck": {
+      "title": "Check valid ID ({age}+)",
+      "body": "The order has items with an age limit of {age}. If the customer is too young or has no ID, the items must not be handed over.",
+      "confirm": "ID checked, hand over",
+      "notice": "Age limit {age}: check valid ID before handing over the items.",
+      "done": "Valid ID was checked"
+    },
+    "change": {
+      "open": "Change order",
+      "title": "Change order {number}",
+      "body": "Take off what you cannot deliver, or give the customer something else. The price can only go down.",
+      "whatToDo": "What should happen to {item}?",
+      "keep": "No change",
+      "onlyQty": "Only {n}",
+      "remove": "Take off the order",
+      "replace": "Replace with another dish",
+      "with": "New dish",
+      "variant": "Size",
+      "agreed": "The customer has agreed to the new dish",
+      "agreedHint": "Call the customer first.",
+      "save": "Save the change",
+      "done": "Order {number} is changed. The customer is told.",
+      "previewLower": "The customer pays about {amount} less.",
+      "previewRefund": "About {amount} goes back to the customer’s card.",
+      "previewSame": "The price stays the same.",
+      "history": "Changes",
+      "removed": "{item} taken off",
+      "reduced": "{item}: {to} instead of {from}",
+      "replaced": "{item} replaced by {by}",
+      "refunded": "{amount} went back to the customer",
+      "refunding": "{amount} is on its way back to the customer",
+      "lower": "The customer pays {amount} less",
+      "errors": {
+        "notChangeable": "The order can no longer be changed.",
+        "alreadyPaid": "The order is already paid at the counter. Record a refund instead.",
+        "empty": "At least one dish must be left. Reject or cancel the whole order instead.",
+        "replacement": "That dish cannot be used right now. Choose another.",
+        "agreement": "Ask the customer first and tick the box.",
+        "nothing": "Choose at least one change."
+      }
+    },
+    "loyalty": {
+      "title": "Stamp card",
+      "intro": "Give a stamp for every order and a discount when the card is full. You pay for the discount.",
+      "customers": "Customers with a card",
+      "earned": "Discounts earned",
+      "used": "Discounts used",
+      "active": "Use the stamp card",
+      "activeHint": "If you turn it off, new stamps stop. Discounts customers have earned stay valid.",
+      "orders": "Orders needed for a discount",
+      "minOrder": "Smallest order",
+      "minOrderHint": "Smaller orders do not give a stamp.",
+      "reward": "The discount",
+      "types": {
+        "fixed": "Fixed amount",
+        "percent": "Percent"
+      },
+      "amount": "Amount",
+      "percent": "Percent",
+      "cap": "At most",
+      "days": "Valid for how many days",
+      "preview": "What the customer sees",
+      "changeNote": "Only customers with an account get stamps, and only once the order is finished.",
+      "savedOn": "The stamp card is saved and on.",
+      "savedOff": "The stamp card is saved and off.",
+      "errors": {
+        "range": "Enter a whole number from {min} to {max}.",
+        "amount": "Enter an amount above 0 and at most {max}.",
+        "version": "Someone else changed the stamp card. Reload the page and try again."
+      }
     }
   },
   "push": {
@@ -4085,5 +4333,21 @@
         "sales": "Sales team"
       }
     }
+  },
+  "chat": {
+    "open": "Messages",
+    "unread": "unread messages",
+    "message": "Message",
+    "placeholder": "Write a message…",
+    "send": "Send",
+    "empty": "No messages yet.",
+    "emptyClosed": "There are no messages to show.",
+    "read": "Read",
+    "you": "You",
+    "customer": "Customer",
+    "restaurant": "Restaurant",
+    "customerHint": "Write to the restaurant about your order. If it is urgent, call.",
+    "staffHint": "The customer gets a notification when you reply.",
+    "closed": "Messages close {hours} hours after the order has ended."
   }
 }

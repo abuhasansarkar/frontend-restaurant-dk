@@ -22,6 +22,7 @@ import {
   Settings,
   ShieldCheck,
   ShoppingBag,
+  Stamp,
   Star,
   Store,
   Tags,
@@ -91,6 +92,7 @@ export const MERCHANT_NAV: NavGroup[] = [
     items: [
       { label: 'nav.menu', href: '/menu', icon: UtensilsCrossed, permission: 'menu.read' },
       { label: 'nav.coupons', href: '/marketing/coupons', icon: TicketPercent, permission: 'coupon.manage' },
+      { label: 'nav.loyalty', href: '/marketing/loyalty', icon: Stamp, permission: 'coupon.manage' },
     ],
   },
   {

@@ -14,6 +14,20 @@ export type UploadStage = 'uploading' | 'processing';
 type Slot = Schemas['UploadSlot'];
 type OnStage = (stage: UploadStage) => void;
 
+function check(file: File) {
+  if (!(ACCEPTED_IMAGES as readonly string[]).includes(file.type)) throw new UploadError('UNSUPPORTED_FORMAT');
+  if (file.size > MAX_IMAGE_BYTES) throw new UploadError('FILE_TOO_LARGE');
+}
+
+/** POSTs the file straight to storage with the fields the API signed. */
+async function store(slot: { url: string; fields: Record<string, string> }, file: File) {
+  const form = new FormData();
+  for (const [k, v] of Object.entries(slot.fields)) form.append(k, v);
+  form.append('file', file);
+  const put = await fetch(slot.url, { method: 'POST', body: form });
+  if (!put.ok) throw new UploadError('UPLOAD_FAILED');
+}
+
 /**
  * Upload an image the way the API asks: presign → POST the file straight to storage → complete →
  * poll until processed. Resolves with the ready media; rejects with an ApiError-like code.
@@ -27,15 +41,10 @@ async function upload(
   },
   onStage?: OnStage,
 ): Promise<Media> {
-  if (!(ACCEPTED_IMAGES as readonly string[]).includes(file.type)) throw new UploadError('UNSUPPORTED_FORMAT');
-  if (file.size > MAX_IMAGE_BYTES) throw new UploadError('FILE_TOO_LARGE');
+  check(file);
   onStage?.('uploading');
   const slot = await calls.presign({ contentType: file.type as ImageType, size: file.size });
-  const form = new FormData();
-  for (const [k, v] of Object.entries(slot.upload.fields)) form.append(k, v);
-  form.append('file', file);
-  const put = await fetch(slot.upload.url, { method: 'POST', body: form });
-  if (!put.ok) throw new UploadError('UPLOAD_FAILED');
+  await store(slot.upload, file);
 
   onStage?.('processing');
   await calls.complete(slot.media.id);
@@ -80,6 +89,21 @@ export function uploadPlatformImage(purpose: 'banner' | 'cuisine' | 'platform', 
     },
     onStage,
   );
+}
+
+/**
+ * F32: a photo for a problem report about an order. Resolves with its id once the file is stored;
+ * the picture is processed in the background (only support opens it).
+ */
+export async function uploadComplaintPhoto(orderId: string, file: File): Promise<string> {
+  check(file);
+  const { data } = await api.POST('/api/v1/orders/{orderId}/complaints/photos', {
+    params: { path: { orderId } },
+    body: { contentType: file.type as ImageType, size: file.size },
+  });
+  await store(data!.upload, file);
+  await api.POST('/api/v1/orders/{orderId}/complaints/photos/{photoId}/complete', { params: { path: { orderId, photoId: data!.id } } });
+  return data!.id;
 }
 
 export class UploadError extends Error {

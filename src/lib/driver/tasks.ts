@@ -12,7 +12,11 @@ export type TaskStatus = Task['status'];
 export type FailReason = NonNullable<Task['failReason']>;
 
 /** Backend config/delivery.ts + payments.ts. */
-export const FAIL_REASONS: FailReason[] = ['no_answer', 'wrong_address', 'refused', 'unsafe', 'other'];
+export const FAIL_REASONS: FailReason[] = ['no_answer', 'wrong_address', 'refused', 'age_not_verified', 'unsafe', 'other'];
+export const PIN_LENGTH = 4;
+/** Ways to hand over without the customer's code (F33). */
+export const HANDOVERS = ['left_at_door', 'handed_to_other', 'customer_no_pin'] as const;
+export type Handover = (typeof HANDOVERS)[number];
 export const FAIL_NOTE_MAX = 300;
 export const TERMINAL_REF_MAX = 64;
 export const MAX_PARTS = 4;
@@ -144,14 +148,17 @@ export function runStep(t: TaskRef, step: Step): Promise<SendResult> {
 
 export type Collection = { method: 'cash' | 'terminal'; amountOre: number; terminalRef?: string };
 
-export function completeTask(t: TaskRef, payment: { prepaid: true } | { parts: Collection[] }): Promise<SendResult> {
+/** F33/F37: the customer's code or the reason there is none, and the ID check of a 16+/18+ order. */
+export type HandoverProof = { pin?: string; handover?: Handover; idChecked?: boolean };
+
+export function completeTask(t: TaskRef, payment: { prepaid: true } | { parts: Collection[] }, proof: HandoverProof = {}): Promise<SendResult> {
   const body =
     'prepaid' in payment
       ? { method: 'prepaid' as const, collectedAmountOre: 0 }
       : payment.parts.length === 1
         ? { method: payment.parts[0]!.method, collectedAmountOre: payment.parts[0]!.amountOre, terminalRef: payment.parts[0]!.terminalRef }
         : { collections: payment.parts };
-  return action(t, 'complete', body);
+  return action(t, 'complete', { ...body, ...proof });
 }
 
 export function failTask(t: TaskRef, reason: FailReason, note: string): Promise<SendResult> {

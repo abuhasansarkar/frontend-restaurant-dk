@@ -35,11 +35,12 @@ import {
 } from '@/lib/merchant/orders';
 import { autoPrintOn } from '@/lib/merchant/device-settings';
 import { useLocale, useT } from '@/i18n/client';
+import { canChangeOrder, OrderChangeSheet } from './order-change';
 import { usePrintOrder } from './print';
 
 export const PREP_CHOICES = [10, 15, 20, 25, 30, 45, 60];
 
-type DialogKind = 'prep' | 'reject' | 'cancel' | 'pay' | 'assign' | 'refund' | null;
+type DialogKind = 'change' | 'id' | 'prep' | 'reject' | 'cancel' | 'pay' | 'assign' | 'refund' | null;
 
 /**
  * Every action an order's status allows (docs/frontend-ui-design/07 §2), as buttons plus the
@@ -63,6 +64,9 @@ export function OrderActions({
   const queryClient = useQueryClient();
   const [dialog, setDialog] = useState<DialogKind>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  // F37: a 16+/18+ order is handed over after an ID check; the pay sheet follows it.
+  const [idChecked, setIdChecked] = useState(false);
+  const needsId = !!o.minAge && !idChecked;
   const print = usePrintOrder();
   const big = layout === 'ticket' ? 'lg' : 'md';
   const isDelivery = o.fulfilment === 'delivery';
@@ -90,6 +94,9 @@ export function OrderActions({
       refreshOrders(queryClient, rid);
     }
   }
+
+  const handOver = () =>
+    run({ kind: 'status', to: 'picked_up', idChecked: !!o.minAge }, t('merchant.actions.done.picked_up', { number: o.orderNumber }), 'status');
 
   const buttons: ReactNode[] = [];
   const secondary: ReactNode[] = [];
@@ -157,17 +164,11 @@ export function OrderActions({
       if (!isDelivery && can('order.handover')) {
         buttons.push(
           payable && can('order.payment.mark_paid') ? (
-            <Button key="pay" size={big} className="min-w-0 flex-1 px-3 leading-tight whitespace-normal" onClick={() => setDialog('pay')}>
+            <Button key="pay" size={big} className="min-w-0 flex-1 px-3 leading-tight whitespace-normal" onClick={() => setDialog(needsId ? 'id' : 'pay')}>
               {t('merchant.actions.payAndHandOver')}
             </Button>
           ) : (
-            <Button
-              key="handover"
-              size={big}
-              className="flex-1"
-              loading={busy === 'status'}
-              onClick={() => run({ kind: 'status', to: 'picked_up' }, t('merchant.actions.done.picked_up', { number: o.orderNumber }))}
-            >
+            <Button key="handover" size={big} className="flex-1" loading={busy === 'status'} onClick={() => (needsId ? setDialog('id') : void handOver())}>
               {t('merchant.actions.to.picked_up')}
             </Button>
           ),
@@ -212,6 +213,12 @@ export function OrderActions({
   }
 
   if (layout === 'bar') {
+    if (can('order.change') && canChangeOrder(o))
+      secondary.push(
+        <Button key="change" variant="outline" onClick={() => setDialog('change')}>
+          {t('merchant.change.open')}
+        </Button>,
+      );
     if (payable && o.status !== 'ready' && !['rejected', 'expired'].includes(o.status) && !o.status.startsWith('cancelled') && can('order.payment.mark_paid'))
       secondary.push(
         <Button key="markPaid" variant="outline" onClick={() => setDialog('pay')}>
@@ -231,6 +238,42 @@ export function OrderActions({
     <>
       {all.length ? <div className={cn('flex flex-wrap gap-2', layout === 'bar' && 'justify-end [&>*]:flex-none')}>{all}</div> : null}
 
+      <Dialog open={dialog === 'id'} onOpenChange={(open) => !open && setDialog(null)}>
+        <DialogContent
+          size="sm"
+          title={t('merchant.idCheck.title', { age: o.minAge ?? 18 })}
+          footer={
+            <>
+              <DialogClose asChild>
+                <Button variant="outline">{t('common.cancel')}</Button>
+              </DialogClose>
+              <Button
+                loading={busy === 'status'}
+                onClick={() => {
+                  setIdChecked(true);
+                  if (payable && can('order.payment.mark_paid')) setDialog('pay');
+                  else void handOver();
+                }}
+              >
+                {t('merchant.idCheck.confirm')}
+              </Button>
+            </>
+          }
+        >
+          <p className="text-body text-ink-800">{t('merchant.idCheck.body', { age: o.minAge ?? 18 })}</p>
+        </DialogContent>
+      </Dialog>
+      <Sheet open={dialog === 'change'} onOpenChange={(open) => !open && setDialog(null)}>
+        {dialog === 'change' ? (
+          <OrderChangeSheet
+            order={o}
+            onDone={() => {
+              setDialog(null);
+              onDone?.();
+            }}
+          />
+        ) : null}
+      </Sheet>
       <PrepDialog
         open={dialog === 'prep'}
         onClose={() => setDialog(null)}
@@ -267,7 +310,8 @@ export function OrderActions({
               setBusy('markPaid');
               try {
                 const paid = await runOrderAction(rid, o, { kind: 'markPaid', collections });
-                if (handOver) await runOrderAction(rid, { id: o.id, version: paid?.version ?? o.version }, { kind: 'status', to: 'picked_up' });
+                if (handOver)
+                  await runOrderAction(rid, { id: o.id, version: paid?.version ?? o.version }, { kind: 'status', to: 'picked_up', idChecked: !!o.minAge });
                 toast.success({ title: handOver ? t('merchant.actions.done.picked_up', { number: o.orderNumber }) : t('merchant.pay.recorded') });
                 setDialog(null);
                 onDone?.();

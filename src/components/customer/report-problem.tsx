@@ -1,16 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Flag, Phone } from 'lucide-react';
+import { Flag, ImagePlus, Phone, X } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog';
 import { Field, Textarea } from '@/components/ui/field';
+import { Spinner } from '@/components/ui/spinner';
 import { StatusChip } from '@/components/ui/status-chip';
 import { toast } from '@/components/ui/toast';
 import { api } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
+import { ACCEPTED_IMAGES, MAX_IMAGE_BYTES, uploadComplaintPhoto, uploadErrorCode } from '@/lib/merchant/media';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatPhone } from '@/lib/format';
@@ -23,11 +25,14 @@ type Category = CustomerComplaint['category'];
 export const REPORT_WINDOW_DAYS = 14;
 export const REPORT_MESSAGE_MIN = 10;
 export const REPORT_MESSAGE_MAX = 2000;
+/** COMPLAINT_PHOTOS_MAX */
+export const REPORT_PHOTOS_MAX = 3;
 const CATEGORIES: readonly Category[] = ['missing_item', 'wrong_order', 'late', 'quality', 'payment', 'driver', 'restaurant', 'other'];
 const ERRORS = {
   COMPLAINT_ALREADY_OPEN: 'customer.report.errors.alreadyOpen',
   COMPLAINT_WINDOW_CLOSED: 'customer.report.errors.windowClosed',
   ORDER_NOT_REPORTABLE: 'customer.report.errors.notReportable',
+  PHOTO_NOT_USABLE: 'customer.report.photoErrors.failed',
 } as const;
 
 export function reportable(createdAt: string, now = Date.now()): boolean {
@@ -65,6 +70,7 @@ export function ReportProblem({
   const [dialog, setDialog] = useState(false);
   const [category, setCategory] = useState<Category | null>(null);
   const [message, setMessage] = useState('');
+  const [photos, setPhotos] = useState<ReportPhoto[]>([]);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,14 +83,22 @@ export function ReportProblem({
   async function submit() {
     setTried(true);
     setError(null);
-    if (!category || tooShort) return;
+    if (!category || tooShort || photos.some((p) => p.state === 'uploading')) return;
     setBusy(true);
     try {
-      await api.POST('/api/v1/orders/{orderId}/complaints', { params: { path: { orderId } }, body: { category, message: message.trim() } });
+      await api.POST('/api/v1/orders/{orderId}/complaints', {
+        params: { path: { orderId } },
+        body: {
+          category,
+          message: message.trim(),
+          photoIds: photos.flatMap((p) => (p.id ? [p.id] : [])),
+        },
+      });
       toast.success({ title: t('customer.report.sent'), description: t('customer.report.sentBody') });
       setDialog(false);
       setCategory(null);
       setMessage('');
+      setPhotos([]);
       setTried(false);
       void queryClient.invalidateQueries({ queryKey: ['customer', 'order-reports', orderId] });
     } catch (err) {
@@ -119,7 +133,7 @@ export function ReportProblem({
               <DialogClose asChild>
                 <Button variant="outline">{t('common.cancel')}</Button>
               </DialogClose>
-              <Button loading={busy} onClick={submit}>
+              <Button loading={busy} disabled={photos.some((p) => p.state === 'uploading')} onClick={submit}>
                 {t('customer.report.submit')}
               </Button>
             </>
@@ -176,10 +190,115 @@ export function ReportProblem({
             >
               <Textarea rows={5} maxLength={REPORT_MESSAGE_MAX} value={message} onChange={(e) => setMessage(e.target.value)} />
             </Field>
+            <Photos orderId={orderId} photos={photos} setPhotos={setPhotos} />
             {error ? <Alert tone="danger">{error}</Alert> : null}
           </div>
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+interface ReportPhoto {
+  key: number;
+  name: string;
+  /** Local picture for the thumbnail. */
+  preview: string;
+  state: 'uploading' | 'done' | 'failed';
+  /** Set once uploaded: goes along with the report. */
+  id?: string;
+  error?: string;
+}
+
+/** F32: up to three photos; each is uploaded at once, so sending the report is quick. */
+function Photos({
+  orderId,
+  photos,
+  setPhotos,
+}: {
+  orderId: string;
+  photos: ReportPhoto[];
+  setPhotos: (update: (prev: ReportPhoto[]) => ReportPhoto[]) => void;
+}) {
+  const t = useT();
+  const input = useRef<HTMLInputElement>(null);
+  const next = useRef(0);
+  const full = photos.length >= REPORT_PHOTOS_MAX;
+
+  const errorText = (code: string) =>
+    code === 'FILE_TOO_LARGE'
+      ? t('customer.report.photoErrors.tooLarge', { mb: MAX_IMAGE_BYTES / 1024 / 1024 })
+      : code === 'UNSUPPORTED_FORMAT'
+        ? t('customer.report.photoErrors.format')
+        : t('customer.report.photoErrors.failed');
+
+  async function add(files: File[]) {
+    for (const file of files.slice(0, REPORT_PHOTOS_MAX - photos.length)) {
+      const key = next.current++;
+      const patch = (p: Partial<ReportPhoto>) => setPhotos((prev) => prev.map((x) => (x.key === key ? { ...x, ...p } : x)));
+      setPhotos((prev) => [...prev, { key, name: file.name, preview: URL.createObjectURL(file), state: 'uploading' }]);
+      try {
+        patch({ id: await uploadComplaintPhoto(orderId, file), state: 'done' });
+      } catch (err) {
+        patch({ state: 'failed', error: errorText(uploadErrorCode(err)) });
+      }
+    }
+  }
+
+  function remove(photo: ReportPhoto) {
+    URL.revokeObjectURL(photo.preview);
+    setPhotos((prev) => prev.filter((p) => p.key !== photo.key));
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-caption font-semibold text-ink-900">
+        {t('customer.report.photos')} <span className="font-normal text-ink-500">({t('common.optional')})</span>
+      </p>
+      {photos.length ? (
+        <ul className="flex flex-wrap gap-3">
+          {photos.map((p) => (
+            <li key={p.key} className="flex w-28 flex-col gap-1">
+              <span className="relative block size-28 overflow-hidden rounded-md border border-border-subtle bg-surface-sunken">
+                {/* eslint-disable-next-line @next/next/no-img-element -- a picture from this device, not yet uploaded */}
+                <img src={p.preview} alt="" className={cn('size-full object-cover', p.state !== 'done' && 'opacity-50')} />
+                {p.state === 'uploading' ? (
+                  <Spinner label={t('customer.report.photoUploading')} className="absolute inset-0 m-auto size-6 text-brand-700" />
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => remove(p)}
+                  aria-label={t('customer.report.photoRemove', { name: p.name })}
+                  className="absolute top-1 right-1 flex size-8 items-center justify-center rounded-full bg-ink-900/80 text-white focus-visible:outline-2 focus-visible:outline-brand-600"
+                >
+                  <X aria-hidden className="size-4" />
+                </button>
+              </span>
+              {p.error ? <span className="text-caption text-danger-ink">{p.error}</span> : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <input
+        ref={input}
+        type="file"
+        multiple
+        accept={ACCEPTED_IMAGES.join(',')}
+        className="sr-only"
+        tabIndex={-1}
+        aria-label={t('customer.report.photos')}
+        onChange={(e) => {
+          void add([...(e.target.files ?? [])]);
+          e.target.value = '';
+        }}
+      />
+      {full ? null : (
+        <Button variant="outline" size="sm" className="self-start" onClick={() => input.current?.click()}>
+          <ImagePlus aria-hidden />
+          {t('customer.report.photoAdd')}
+        </Button>
+      )}
+      <p className="text-caption text-ink-500">{t('customer.report.photosHint', { n: REPORT_PHOTOS_MAX })}</p>
+    </div>
   );
 }

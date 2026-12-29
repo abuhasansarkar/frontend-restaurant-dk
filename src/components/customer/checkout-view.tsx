@@ -6,9 +6,10 @@ import { useRouter } from 'next/navigation';
 import { prepareAttempt, readAttempt, recoverAttempt, clearAttempt, type Attempt } from '@/lib/customer/checkout-attempt';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ArrowLeft, Lock, MapPin, ShoppingBag } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Gift, Lock, MapPin, ShoppingBag } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Field, Input, NativeSelect, RequiredMark, Textarea } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
@@ -22,7 +23,9 @@ import { guestPhone, placeCheckout, useQuote, useSlots, type PaymentMethod, type
 import { ONLINE_METHODS, alignOnlineMethod, effectiveMethod } from '@/lib/customer/payment';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { comboPartsText } from '@/lib/customer/combo';
+import { groupOf, useSetGroupStatus } from '@/lib/customer/group-order';
 import { nameOf } from '@/lib/customer/localized';
+import { rewardText, useRewards } from '@/lib/customer/rewards';
 import { useHydrated } from '@/lib/use-hydrated';
 import { useLocationState } from '@/lib/customer/location';
 import { usePlatformStatus } from '@/lib/customer/platform';
@@ -84,6 +87,7 @@ const PLACE_ERRORS: Partial<Record<string, MessageKey>> = {
   ONLINE_PAYMENT_UNAVAILABLE: 'customer.checkout.onlineUnavailable',
   PAYMENT_PROVIDER_ERROR: 'customer.checkout.providerDown',
   MAINTENANCE: 'customer.maintenance.checkout',
+  AGE_CONFIRMATION_REQUIRED: 'customer.age.required',
 };
 
 /** Keep the idempotency key for these: the same attempt may still go through. */
@@ -133,6 +137,7 @@ export function CheckoutView() {
   /** The order button was pressed while something was missing: show it at the fields too. */
   const [tried, setTried] = useState(false);
   const [guestVerified, setGuestVerified] = useState<string | null>(() => guestPhone.get());
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [userPhoneEditing, setUserPhoneEditing] = useState(false);
   const [choices, setChoices] = useState<Record<string, GroupChoice>>({});
   const [placing, setPlacing] = useState(false);
@@ -222,6 +227,8 @@ export function CheckoutView() {
   const maintenance = !!platform.data?.maintenance;
   const charges = quoteGroups.filter((q) => ONLINE_METHODS.has(methodFor(q.restaurant.id) ?? '')).length;
   const addressMissing = hasDelivery && (!a || addressSave.isError);
+  // F37: the strictest age limit of everything in the cart.
+  const minAge = Math.max(0, ...quoteGroups.map((q) => q.minAge ?? 0));
   const missing: Missing[] = [];
   if (!contactName) missing.push({ id: 'checkout-name', text: t('customer.checkout.contactRequired') });
   if (!verifiedPhone) missing.push({ id: 'checkout-phone', text: t('customer.checkout.phoneNotVerified') });
@@ -234,6 +241,7 @@ export function CheckoutView() {
       if (issue.blocking && !(addressMissing && issue.code === 'ADDRESS_REQUIRED'))
         missing.push({ id: `checkout-group-${g.restaurant.id}`, text: prefix + issueText(issue) });
   }
+  if (minAge && !ageConfirmed) missing.push({ id: 'checkout-age', text: t('customer.age.required') });
   // The answers above are settled: nothing is being saved or priced right now.
   const settled =
     !!quote.data &&
@@ -254,6 +262,7 @@ export function CheckoutView() {
     const body: PlaceBody = {
       contact: { name: contactName },
       locale,
+      ...(minAge ? { ageConfirmed } : {}),
       groups: quote.data.groups.map((q) => {
         const id = q.restaurant.id;
         const group = groups.find((g) => g.restaurant.id === id)!;
@@ -413,8 +422,24 @@ export function CheckoutView() {
               method={methodFor(group.restaurant.id)}
               showMissing={tried}
               onChoice={(patch) => update(group.restaurant.id, patch)}
+              signedIn={!!user}
             />
           ))}
+
+          {minAge ? (
+            <Section id="age-title" title={t('customer.age.title')} required>
+              <div id="checkout-age">
+                <Checkbox
+                  checked={ageConfirmed}
+                  aria-invalid={(tried && !ageConfirmed) || undefined}
+                  onCheckedChange={(value) => setAgeConfirmed(value === true)}
+                  label={t('customer.age.confirm', { age: minAge })}
+                  description={t('customer.age.confirmHint')}
+                />
+                {tried && !ageConfirmed ? <p className="mt-2 text-caption text-danger-ink">{t('customer.age.required')}</p> : null}
+              </div>
+            </Section>
+          ) : null}
         </div>
 
         <aside
@@ -571,6 +596,7 @@ function GroupSection({
   method,
   showMissing,
   onChoice,
+  signedIn,
 }: {
   group: CartGroup;
   quote: QuoteGroup | undefined;
@@ -578,6 +604,7 @@ function GroupSection({
   method: PaymentMethod | undefined;
   showMissing: boolean;
   onChoice: (patch: GroupChoice) => void;
+  signedIn: boolean;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -590,6 +617,9 @@ function GroupSection({
   const setScheduling = (value: boolean) => onChoice({ scheduling: value });
   const slotMissing = scheduling && !group.scheduledFor;
   const slots = useSlots(id, group.fulfilment, scheduling);
+  const rewards = useRewards(signedIn).data?.rewards.filter((r) => r.restaurant.id === id) ?? [];
+  const sharing = groupOf(useCart().data, id);
+  const lockGroup = useSetGroupStatus();
   const [couponInput, setCouponInput] = useState('');
   const [prefsError, setPrefsError] = useState<string | null>(null);
 
@@ -627,6 +657,18 @@ function GroupSection({
         </ul>
       ) : null}
       <FormError message={prefsError} />
+      {sharing?.status === 'open' ? (
+        <Alert
+          tone="warning"
+          action={
+            <Button size="sm" variant="outline" loading={lockGroup.isPending} onClick={() => lockGroup.mutate({ restaurantId: id, status: 'locked' })}>
+              {t('customer.group.lock')}
+            </Button>
+          }
+        >
+          {t('customer.group.checkoutOpen')}
+        </Alert>
+      ) : null}
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-body font-semibold text-ink-900">
@@ -771,6 +813,18 @@ function GroupSection({
             </Button>
           </form>
         )}
+        {rewards.length && (!choice.coupon || quote?.couponError) ? (
+          <ul className="flex flex-wrap gap-2">
+            {rewards.map((r) => (
+              <li key={r.id}>
+                <Button size="sm" variant="secondary" onClick={() => onChoice({ coupon: r.code })}>
+                  <Gift aria-hidden />
+                  {t('customer.rewards.use', { reward: rewardText(t, locale, r) })}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {choice.coupon && quote?.couponError ? (
           <p role="alert" className="text-caption text-danger-ink">
             {couponText(quote.couponError.code, quote.couponError.minSubtotalOre)}
@@ -825,6 +879,7 @@ function QuoteSummary({ quote: q, lines }: { quote: QuoteGroup; lines: CartGroup
             <li key={line.id} className="tnum flex justify-between gap-3">
               <span className="min-w-0">
                 {line.qty} × {nameOf(locale, line)}
+                {line.forName ? <span className="block font-semibold text-brand-800">{t('customer.group.for', { name: line.forName })}</span> : null}
                 {details.length ? <span className="block text-ink-600">{details.join(', ')}</span> : null}
               </span>
               <span className="shrink-0">{formatMoney(line.lineTotalOre, locale)}</span>

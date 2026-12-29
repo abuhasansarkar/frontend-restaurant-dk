@@ -21,6 +21,7 @@ import { api, type Schemas } from '@/lib/api/client';
 import { isApiError } from '@/lib/api/errors';
 import { ApiImage } from '@/lib/customer/api-image';
 import { nameOf } from '@/lib/customer/localized';
+import { usePlatformStatus } from '@/lib/customer/platform';
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/format';
 import { merchantErrorMessage } from '@/lib/merchant/errors';
@@ -70,6 +71,7 @@ type FormState = {
   dietaryFlags: Diet[];
   deliveryAllowed: boolean;
   pickupAllowed: boolean;
+  minAge: '' | '16' | '18';
   imageMediaId: string | null;
   image: Schemas['Image'] | null;
 };
@@ -104,6 +106,7 @@ function initialState(item: MenuItem | null, categoryId: string): FormState {
     dietaryFlags: (item?.dietaryFlags ?? []) as Diet[],
     deliveryAllowed: item?.deliveryAllowed ?? true,
     pickupAllowed: item?.pickupAllowed ?? true,
+    minAge: item?.minAge ? (String(item.minAge) as '16' | '18') : '',
     imageMediaId: null,
     image: (item?.image as Schemas['Image'] | null) ?? null,
   };
@@ -159,6 +162,7 @@ function ItemForm({ menu, item }: { menu: MerchantMenu; item: MenuItem | null })
   const router = useRouter();
   const queryClient = useQueryClient();
   const { rid } = useMerchant();
+  const platform = usePlatformStatus();
   const initial = useMemo(() => initialState(item, menu.categories[0]!.id), [item, menu.categories]);
   const [form, setForm] = useState<FormState>(initial);
   const [error, setError] = useState<string | null>(null);
@@ -235,6 +239,7 @@ function ItemForm({ menu, item }: { menu: MerchantMenu; item: MenuItem | null })
       dietaryFlags: form.dietaryFlags,
       deliveryAllowed: form.deliveryAllowed,
       pickupAllowed: form.pickupAllowed,
+      minAge: form.minAge ? (Number(form.minAge) as 16 | 18) : null,
     };
     const P = { restaurantId: rid };
     try {
@@ -727,6 +732,14 @@ function ItemForm({ menu, item }: { menu: MerchantMenu; item: MenuItem | null })
           <Section id="availability" title={t('merchant.item.availability')}>
             <Switch label={t('merchant.fulfilment.delivery')} checked={form.deliveryAllowed} onCheckedChange={(v) => set('deliveryAllowed', v)} />
             <Switch label={t('merchant.fulfilment.pickup')} checked={form.pickupAllowed} onCheckedChange={(v) => set('pickupAllowed', v)} />
+            <Field label={t('merchant.item.age')} hint={t('merchant.item.ageHint')} className="max-w-md">
+              <NativeSelect value={form.minAge} onChange={(e) => set('minAge', e.target.value as FormState['minAge'])}>
+                <option value="">{t('merchant.item.ageNone')}</option>
+                <option value="16">{t('merchant.item.ageFrom', { age: 16 })}</option>
+                <option value="18">{t('merchant.item.ageFrom', { age: 18 })}</option>
+              </NativeSelect>
+            </Field>
+            {form.minAge && platform.data && !platform.data.ageRestrictedOrdering ? <Alert tone="warning">{t('merchant.item.ageOff')}</Alert> : null}
             {item ? <p className="text-caption text-ink-600">{t('merchant.item.soldOutHint')}</p> : null}
           </Section>
         </form>

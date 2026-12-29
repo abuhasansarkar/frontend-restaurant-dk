@@ -6,7 +6,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/field';
 import { toast } from '@/components/ui/toast';
 import { ApiImage } from '@/lib/customer/api-image';
-import { useAddToCart } from '@/lib/customer/cart';
+import { useAddToOrder } from '@/lib/customer/add-to-order';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { descriptionOf, nameOf } from '@/lib/customer/localized';
 import type { MenuItem } from '@/lib/customer/menu';
@@ -14,6 +14,7 @@ import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/format';
 import { useLocale, useT } from '@/i18n/client';
 import { FormError } from '@/components/auth/form-error';
+import { AgeNotice, useAgeBlocked } from './age-limit';
 import { QtyStepper } from './qty-stepper';
 
 type Group = MenuItem['modifierGroups'][number];
@@ -42,7 +43,8 @@ export function ItemDialog({ item, open, onOpenChange }: { item: MenuItem; open:
 function ItemDialogBody({ item, onDone }: { item: MenuItem; onDone: () => void }) {
   const t = useT();
   const locale = useLocale();
-  const add = useAddToCart();
+  const add = useAddToOrder();
+  const blocked = useAgeBlocked(item.minAge);
   const name = nameOf(locale, item);
   const description = descriptionOf(locale, item);
   const [variantId, setVariantId] = useState(() => (item.variants.find((v) => v.isDefault) ?? item.variants[0])?.id ?? null);
@@ -81,7 +83,7 @@ function ItemDialogBody({ item, onDone }: { item: MenuItem; onDone: () => void }
     }
     setError(null);
     try {
-      await add.mutateAsync({
+      await add.add({
         itemId: item.id,
         variantId: variantId ?? undefined,
         optionIds,
@@ -103,7 +105,7 @@ function ItemDialogBody({ item, onDone }: { item: MenuItem; onDone: () => void }
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
           <QtyStepper value={qty} onChange={setQty} label={name} />
-          <Button size="lg" className="flex-1 sm:flex-none" loading={add.isPending} onClick={submit}>
+          <Button size="lg" className="flex-1 sm:flex-none" loading={add.isPending} disabled={blocked} onClick={submit}>
             {t('customer.item.add', { price: formatMoney(unitOre * qty, locale) })}
           </Button>
         </div>
@@ -113,6 +115,7 @@ function ItemDialogBody({ item, onDone }: { item: MenuItem; onDone: () => void }
         {item.image ? <ApiImage image={item.image} size="full" alt="" loading="eager" className="aspect-[16/9] w-full rounded-lg" /> : null}
         {description ? <p className="text-body text-ink-800">{description}</p> : null}
         <FormError message={error} />
+        <AgeNotice minAge={item.minAge} />
 
         {item.variants.length > 1 ? (
           <fieldset className="flex flex-col gap-1">

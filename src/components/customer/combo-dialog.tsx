@@ -7,7 +7,7 @@ import { ApiImage } from '@/lib/customer/api-image';
 import { Textarea } from '@/components/ui/field';
 import { toast } from '@/components/ui/toast';
 import { FormError } from '@/components/auth/form-error';
-import { useAddToCart } from '@/lib/customer/cart';
+import { useAddToOrder } from '@/lib/customer/add-to-order';
 import {
   choiceLabel,
   comboChoices,
@@ -26,6 +26,7 @@ import { descriptionOf, nameOf } from '@/lib/customer/localized';
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/format';
 import { useLocale, useT } from '@/i18n/client';
+import { AgeNotice, useAgeBlocked } from './age-limit';
 import { QtyStepper } from './qty-stepper';
 
 const choiceRow =
@@ -47,7 +48,8 @@ export function ComboDialog({ combo, open, onOpenChange }: { combo: PublicCombo;
 function ComboDialogBody({ combo, onDone }: { combo: PublicCombo; onDone: () => void }) {
   const t = useT();
   const locale = useLocale();
-  const add = useAddToCart();
+  const add = useAddToOrder();
+  const blocked = useAgeBlocked(combo.minAge);
   const name = nameOf(locale, combo);
   const description = descriptionOf(locale, combo);
   const [picks, setPicks] = useState<ComboPicks>(() => initialPicks(combo));
@@ -69,7 +71,7 @@ function ComboDialogBody({ combo, onDone }: { combo: PublicCombo; onDone: () => 
     }
     setError(null);
     try {
-      await add.mutateAsync({ comboId: combo.id, choices: comboChoices(combo, picks), qty, note: note.trim() || undefined });
+      await add.add({ comboId: combo.id, choices: comboChoices(combo, picks), qty, note: note.trim() || undefined });
       toast.success({ title: t('customer.item.added', { name }) });
       onDone();
     } catch (err) {
@@ -85,7 +87,7 @@ function ComboDialogBody({ combo, onDone }: { combo: PublicCombo; onDone: () => 
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
           <QtyStepper value={qty} onChange={setQty} label={name} />
-          <Button size="lg" className="flex-1 sm:flex-none" loading={add.isPending} onClick={submit}>
+          <Button size="lg" className="flex-1 sm:flex-none" loading={add.isPending} disabled={blocked} onClick={submit}>
             {t('customer.item.add', { price: formatMoney(unitOre * qty, locale) })}
           </Button>
         </div>
@@ -98,6 +100,7 @@ function ComboDialogBody({ combo, onDone }: { combo: PublicCombo; onDone: () => 
           <span className="tnum font-semibold text-ink-900">{t('customer.combo.price', { price: formatMoney(combo.priceOre, locale) })}</span>
         </p>
         <FormError message={error} />
+        <AgeNotice minAge={combo.minAge} />
 
         {combo.slots.map((slot) => (
           <SlotField key={slot.id} slot={slot} picks={picks} invalid={showErrors && slotCount(picks, slot.id) < slot.minSelect} onPick={setPicks} />

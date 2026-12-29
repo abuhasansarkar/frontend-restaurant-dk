@@ -16,6 +16,7 @@ export const TOP_LEVEL_SEGMENTS = [
   'delivery',
   'design-system',
   'device',
+  'group',
   'help',
   'kitchen',
   'login',

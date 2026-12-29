@@ -15,8 +15,8 @@ import { AuthCard } from './auth-card';
 import { FormError } from './form-error';
 
 /**
- * Sign in with Google for customers (F02 §13). The button is a plain link: the API sends the
- * browser to Google and back, sets the session cookies and lands on `/login/google`, which loads
+ * Sign in with Google (F02 §13) or Apple (F36) for customers. The button is a plain link: the API
+ * sends the browser to the provider and back, sets the session cookies and lands on `/login/google`, which loads
  * the session and finishes like any sign-in (guest cart merged, then `next`).
  */
 
@@ -24,7 +24,7 @@ import { FormError } from './form-error';
 export function useSignInProviders() {
   return useQuery({
     queryKey: ['auth', 'providers'],
-    queryFn: async () => (await api.GET('/api/v1/auth/providers')).data ?? { google: false },
+    queryFn: async () => (await api.GET('/api/v1/auth/providers')).data ?? { google: false, apple: false },
     staleTime: Infinity,
     retry: false,
   });
@@ -32,6 +32,12 @@ export function useSignInProviders() {
 
 /** The `?error=` values the API redirects back with, and their messages. */
 const ERRORS: Record<string, MessageKey> = {
+  ...Object.fromEntries(
+    (['unavailable', 'cancelled', 'failed', 'unverified', 'business', 'mismatch'] as const).map((code) => [
+      `apple_${code}`,
+      `auth.apple.errors.${code}` as const,
+    ]),
+  ),
   google_unavailable: 'auth.google.errors.unavailable',
   google_cancelled: 'auth.google.errors.cancelled',
   google_failed: 'auth.google.errors.failed',
@@ -82,6 +88,15 @@ function GoogleMark() {
   );
 }
 
+/** Apple's logo in black on white (Sign in with Apple guidelines). */
+function AppleMark() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0 fill-black">
+      <path d="M17.05 12.54c-.03-2.86 2.33-4.23 2.44-4.3-1.33-1.94-3.4-2.21-4.13-2.24-1.76-.18-3.43 1.03-4.32 1.03-.89 0-2.27-1.01-3.73-.98-1.92.03-3.69 1.12-4.68 2.83-1.99 3.46-.51 8.58 1.43 11.39.95 1.37 2.08 2.92 3.57 2.86 1.43-.06 1.97-.93 3.7-.93 1.73 0 2.22.93 3.73.9 1.54-.03 2.51-1.4 3.45-2.78 1.09-1.6 1.54-3.14 1.56-3.22-.03-.01-2.99-1.15-3.02-4.56zM14.2 4.14c.79-.96 1.32-2.28 1.18-3.61-1.14.05-2.52.76-3.33 1.71-.73.85-1.37 2.2-1.2 3.5 1.27.1 2.57-.65 3.35-1.6z" />
+    </svg>
+  );
+}
+
 /**
  * "Continue with Google" at the top of the customer sign-in and sign-up cards, then "or with
  * email". Its space is kept while the API is asked whether Google is on, so the form does not
@@ -93,10 +108,10 @@ export function GoogleSignIn({ next }: { next?: string | null }) {
   const locale = useLocale();
   const providers = useSignInProviders();
   const error = useGoogleError();
-  const [leaving, setLeaving] = useState(false);
+  const [leaving, setLeaving] = useState<'google' | 'apple' | null>(null);
   // Back from Google with the browser's back button (page restored from the bfcache): ready again.
   useEffect(() => {
-    const reset = (e: PageTransitionEvent) => e.persisted && setLeaving(false);
+    const reset = (e: PageTransitionEvent) => e.persisted && setLeaving(null);
     window.addEventListener('pageshow', reset);
     return () => window.removeEventListener('pageshow', reset);
   }, []);
@@ -104,7 +119,7 @@ export function GoogleSignIn({ next }: { next?: string | null }) {
   const alert = error ? (
     <div className="flex flex-col gap-2">
       <FormError message={t(ERRORS[error]!)} />
-      {error === 'google_business' ? (
+      {error.endsWith('_business') ? (
         <Link href={href('/merchant/login')} className="text-caption font-semibold text-brand-800 hover:underline">
           {t('auth.portal.businessLogin')}
         </Link>
@@ -120,7 +135,7 @@ export function GoogleSignIn({ next }: { next?: string | null }) {
         <div aria-hidden className="h-[5.25rem]" />
       </div>
     );
-  if (!providers.data?.google) return alert ? <div className="mb-5">{alert}</div> : null;
+  if (!providers.data?.google && !providers.data?.apple) return alert ? <div className="mb-5">{alert}</div> : null;
 
   const params = new URLSearchParams({ locale });
   const safe = safeNext(next);
@@ -129,13 +144,33 @@ export function GoogleSignIn({ next }: { next?: string | null }) {
   return (
     <div className="mb-5 flex flex-col gap-5">
       {alert}
-      <Button asChild variant="outline" size="lg" block className="animate-fade-in">
-        {/* A full navigation, not a fetch: the API answers with a redirect to Google. */}
-        <a href={`${API_URL}/api/v1/auth/google/start?${params}`} onClick={() => setLeaving(true)} aria-busy={leaving || undefined} className="gap-3">
-          {leaving ? <Spinner className="size-5" /> : <GoogleMark />}
-          {t('auth.google.continue')}
-        </a>
-      </Button>
+      {/* Full navigations, not fetches: the API answers with a redirect to Google or Apple. */}
+      {providers.data.google ? (
+        <Button asChild variant="outline" size="lg" block className="animate-fade-in">
+          <a
+            href={`${API_URL}/api/v1/auth/google/start?${params}`}
+            onClick={() => setLeaving('google')}
+            aria-busy={leaving === 'google' || undefined}
+            className="gap-3"
+          >
+            {leaving === 'google' ? <Spinner className="size-5" /> : <GoogleMark />}
+            {t('auth.google.continue')}
+          </a>
+        </Button>
+      ) : null}
+      {providers.data.apple ? (
+        <Button asChild variant="outline" size="lg" block className="animate-fade-in">
+          <a
+            href={`${API_URL}/api/v1/auth/apple/start?${params}`}
+            onClick={() => setLeaving('apple')}
+            aria-busy={leaving === 'apple' || undefined}
+            className="gap-3"
+          >
+            {leaving === 'apple' ? <Spinner className="size-5" /> : <AppleMark />}
+            {t('auth.apple.continue')}
+          </a>
+        </Button>
+      ) : null}
       <div className="flex animate-fade-in items-center gap-3 text-caption text-ink-500" role="separator">
         <span className="h-px flex-1 bg-border-subtle" />
         {t('auth.google.orEmail')}

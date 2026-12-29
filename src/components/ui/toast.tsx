@@ -66,7 +66,7 @@ function ToastView({ item }: { item: ToastItem }) {
   }, [item.duration]);
   const { icon: Icon, classes } = toneStyles[item.tone];
   return (
-    <li
+    <div
       role={item.tone === 'danger' ? 'alert' : 'status'}
       onAnimationEnd={(e) => {
         if (leaving && e.target === e.currentTarget) remove(item.id);
@@ -101,7 +101,7 @@ function ToastView({ item }: { item: ToastItem }) {
       >
         <X aria-hidden className="size-4" />
       </button>
-    </li>
+    </div>
   );
 }
 
@@ -109,13 +109,13 @@ function ToastView({ item }: { item: ToastItem }) {
 export function Toaster() {
   const toasts = useToastStore((s) => s.toasts);
   return (
-    <ol
+    <div
       aria-live="polite"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:inset-x-auto sm:right-0 sm:items-end"
     >
       {toasts.map((item) => (
         <ToastView key={item.id} item={item} />
       ))}
-    </ol>
+    </div>
   );
 }

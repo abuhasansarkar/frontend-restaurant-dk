@@ -24,6 +24,8 @@ export interface MerchantContextValue {
   role?: StaffRole | 'support';
   permissions: ReadonlySet<string>;
   can: (permission: string) => boolean;
+  /** How many of the viewer's restaurants they may read reports of (F41); 0 in a support session. */
+  reportRestaurants: number;
 }
 
 const MerchantContext = createContext<MerchantContextValue | null>(null);
@@ -64,6 +66,7 @@ function SupportArea({ mode, children }: { mode: NonNullable<ReturnType<typeof u
     role: 'support',
     permissions,
     can: (p) => permissions.has(p),
+    reportRestaurants: 0,
   };
   return (
     <MerchantContext.Provider value={context}>
@@ -116,7 +119,15 @@ function StaffArea({ rid, children }: { rid: string; children: ReactNode }) {
   const permissions = new Set<string>(restaurant?.permissions ?? []);
   const role = restaurant && primaryRole(me.data!.isOwner ? [...restaurant.roles, 'owner'] : restaurant.roles);
   const context: MerchantContextValue | null = restaurant
-    ? { rid: restaurant.id, restaurantName: restaurant.name, company: me.data!.merchant.name, role, permissions, can: (p) => permissions.has(p) }
+    ? {
+        rid: restaurant.id,
+        restaurantName: restaurant.name,
+        company: me.data!.merchant.name,
+        role,
+        permissions,
+        can: (p) => permissions.has(p),
+        reportRestaurants: restaurants.filter((r) => r.permissions.includes('report.read')).length,
+      }
     : null;
 
   return (

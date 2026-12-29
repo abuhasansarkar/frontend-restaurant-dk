@@ -68,6 +68,15 @@ export function rangeProblem({ from, to }: Range): 'order' | 'tooLong' | null {
 /** Day buckets up to two months; weeks beyond (the chart stays readable). */
 export const groupingFor = (r: Range) => (daysBetween(r.from, r.to) <= 62 ? ('day' as const) : ('week' as const));
 
+/** F41: all my restaurants together, best sales first. */
+export function useBranchOverview(range: Range) {
+  return useQuery({
+    queryKey: ['merchant', 'overview', range.from, range.to],
+    staleTime: 60_000,
+    queryFn: async () => (await api.GET('/api/v1/merchant/overview', { params: { query: { from: range.from, to: range.to } } })).data!,
+  });
+}
+
 export function useReport<T>(name: 'summary' | 'items' | 'fulfilment' | 'cancellations' | 'drivers', rid: string, range: Range, enabled = true) {
   return useQuery({
     queryKey: ['merchant', rid, 'report', name, range.from, range.to],

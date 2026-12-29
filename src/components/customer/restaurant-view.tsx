@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { Bike, Clock, Info, MapPin, Phone, Plus, Search, Star, Store, UtensilsCrossed } from 'lucide-react';
+import { Bike, Clock, Gift, Info, MapPin, Phone, Plus, Search, Star, Store, UtensilsCrossed } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button, IconButton } from '@/components/ui/button';
@@ -13,7 +13,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
 import { isApiError } from '@/lib/api/errors';
-import { useAddToCart } from '@/lib/customer/cart';
+import { useAddToOrder } from '@/lib/customer/add-to-order';
+import { rewardText } from '@/lib/customer/rewards';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { ApiImage, imageUrl } from '@/lib/customer/api-image';
 import { usePlatformImages } from '@/lib/customer/platform';
@@ -28,9 +29,11 @@ import { formatDate, formatEtaRange, formatMoney, formatNumber, formatPhone, for
 import type { Locale } from '@/i18n/config';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { useDebounced } from '@/lib/use-debounced';
+import { AgeBadge, useAgeBlocked } from './age-limit';
 import { CartBar, CartRail } from './cart-rail';
 import { FavouriteButton } from './favourite-button';
 import { ComboDialog } from './combo-dialog';
+import { GroupOrderButton } from './group-order-panel';
 import { ItemDialog } from './item-dialog';
 import { RestaurantRail } from './restaurant-rail';
 
@@ -168,7 +171,8 @@ function RestaurantHeader({ restaurant: r }: { restaurant: PublicRestaurant }) {
           <h1 className="text-h1 font-bold text-ink-900">{r.name}</h1>
           <p className="text-body text-ink-600">{r.cuisines.map((c) => nameOf(locale, c)).join(' · ')}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <GroupOrderButton restaurantId={r.id} name={r.name} />
           <FavouriteButton restaurantId={r.id} name={r.name} />
           <Button variant="outline" onClick={() => setInfoOpen(true)}>
             <Info aria-hidden />
@@ -219,6 +223,16 @@ function RestaurantHeader({ restaurant: r }: { restaurant: PublicRestaurant }) {
           </li>
         ) : null}
       </ul>
+
+      {r.loyalty ? (
+        <p className="flex items-start gap-2 rounded-md bg-brand-50 px-4 py-3 text-body text-ink-900">
+          <Gift aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-700" />
+          <span>
+            {t('customer.rewards.terms', { n: r.loyalty.ordersRequired, reward: rewardText(t, locale, r.loyalty.reward) })}
+            {r.loyalty.minOrderOre ? ` ${t('customer.rewards.minOrder', { amount: formatMoney(r.loyalty.minOrderOre, locale) })}` : ''}
+          </span>
+        </p>
+      ) : null}
 
       {!location?.address ? (
         <Alert tone="info">{t('customer.restaurant.chooseAddressFirst')}</Alert>
@@ -340,7 +354,8 @@ interface MenuSection {
 
 const COMBO_SECTION = 'combos';
 
-function Menu({ categories, combos, popular }: { categories: MenuCategory[]; combos: PublicCombo[]; popular: string[] }) {
+/** The menu with its dish dialogs; also on a group order's page, where "add" goes to the shared list. */
+export function Menu({ categories, combos, popular }: { categories: MenuCategory[]; combos: PublicCombo[]; popular: string[] }) {
   const t = useT();
   const locale = useLocale();
   const [query, setQuery] = useState('');
@@ -515,15 +530,16 @@ function QuickAdd({ item, onOpen, className }: { item: MenuItem; onOpen: () => v
   const t = useT();
   const locale = useLocale();
   const mode = useLocationState()?.mode ?? 'delivery';
-  const add = useAddToCart();
+  const add = useAddToOrder();
+  const blocked = useAgeBlocked(item.minAge);
   const name = nameOf(locale, item);
   const notInMode = mode === 'delivery' ? !item.deliveryAllowed : !item.pickupAllowed;
   const needsChoice = item.variants.length > 1 || item.modifierGroups.some((g) => g.minSelect > 0);
 
   async function onClick() {
-    if (needsChoice || notInMode) return onOpen();
+    if (needsChoice || notInMode || blocked) return onOpen();
     try {
-      await add.mutateAsync({ itemId: item.id, variantId: item.variants[0]?.id, optionIds: [], qty: 1 });
+      await add.add({ itemId: item.id, variantId: item.variants[0]?.id, optionIds: [], qty: 1 });
       toast.success({ title: t('customer.item.added', { name }) });
     } catch (err) {
       toast.error({ title: customerErrorMessage(t, err) });
@@ -574,7 +590,9 @@ function FeaturedCard({ item, rank, onOpen }: { item: MenuItem; rank?: number; o
           ) : null}
         </span>
         <span className="flex flex-1 flex-col gap-0.5 p-3">
-          <span className="line-clamp-2 text-body font-semibold text-ink-900">{nameOf(locale, item)}</span>
+          <span className="line-clamp-2 text-body font-semibold text-ink-900">
+            {nameOf(locale, item)} <AgeBadge minAge={item.minAge} />
+          </span>
           <span className="tnum mt-auto text-caption font-semibold text-ink-800">
             {price.from ? t('customer.restaurant.from', { price: formatMoney(price.ore, locale) }) : formatMoney(price.ore, locale)}
           </span>
@@ -604,7 +622,9 @@ function MenuItemRow({ item, onOpen }: { item: MenuItem; onOpen: () => void }) {
         )}
       >
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-body-lg font-semibold text-ink-900">{nameOf(locale, item)}</span>
+          <span className="text-body-lg font-semibold text-ink-900">
+            {nameOf(locale, item)} <AgeBadge minAge={item.minAge} />
+          </span>
           {description ? <span className="line-clamp-2 text-caption text-ink-600">{description}</span> : null}
           <span className="mt-auto flex flex-wrap items-center gap-2 pt-1">
             <span className="tnum text-body font-semibold text-ink-900">
@@ -657,6 +677,7 @@ function ComboRow({ combo, itemsById, onOpen }: { combo: PublicCombo; itemsById:
           <Badge tone="action" size="sm">
             {t('customer.combo.badge')}
           </Badge>
+          <AgeBadge minAge={combo.minAge} />
         </span>
         <span className="line-clamp-2 text-caption text-ink-600">{description ?? parts}</span>
         <span className="tnum mt-auto pt-1 text-body font-semibold text-ink-900">
@@ -751,7 +772,7 @@ function RestaurantSkeleton() {
   );
 }
 
-function MenuSkeleton() {
+export function MenuSkeleton() {
   return (
     <div aria-hidden className="grid gap-3 md:grid-cols-2">
       {Array.from({ length: 6 }, (_, i) => (

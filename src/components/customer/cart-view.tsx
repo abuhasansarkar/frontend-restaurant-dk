@@ -11,6 +11,7 @@ import { toast } from '@/components/ui/toast';
 import { RestaurantLogo } from './restaurant-images';
 import { cartItemCount, useCart, useRemoveRestaurant, useSetPrefs, useSyncCartAddress, type CartGroup } from '@/lib/customer/cart';
 import { customerErrorMessage } from '@/lib/customer/errors';
+import { useGroupOrder, type HostGroup } from '@/lib/customer/group-order';
 import { useLocationState } from '@/lib/customer/location';
 import { useHydrated } from '@/lib/use-hydrated';
 import { cn } from '@/lib/cn';
@@ -19,6 +20,7 @@ import type { MessageKey } from '@/i18n/translate';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { AddressDialog } from './address-pill';
 import { CartLines } from './cart-rail';
+import { GroupOrderButton } from './group-order-panel';
 
 type Issue = CartGroup['issues'][number];
 
@@ -60,19 +62,26 @@ export function CartView() {
 
   const data = cart.data;
   const count = cartItemCount(data);
+  // A group order nobody has added food to yet: it has no card of its own below.
+  const waiting = data.groupOrders.filter((o) => !data.groups.some((g) => g.restaurant.id === o.restaurantId));
   if (!count) {
     return (
-      <EmptyState
-        variant="page"
-        icon={<ShoppingBag />}
-        title={t('customer.cart.emptyTitle')}
-        body={t('customer.cart.emptyBody')}
-        action={
-          <Button asChild>
-            <Link href={href('/restaurants')}>{t('customer.cart.browse')}</Link>
-          </Button>
-        }
-      />
+      <div className="flex flex-col gap-4">
+        <EmptyState
+          variant="page"
+          icon={<ShoppingBag />}
+          title={t('customer.cart.emptyTitle')}
+          body={t('customer.cart.emptyBody')}
+          action={
+            <Button asChild>
+              <Link href={href('/restaurants')}>{t('customer.cart.browse')}</Link>
+            </Button>
+          }
+        />
+        {waiting.map((o) => (
+          <WaitingGroup key={o.token} group={o} />
+        ))}
+      </div>
     );
   }
 
@@ -107,6 +116,9 @@ export function CartView() {
           {data.groups.length > 1 ? <Alert tone="info">{t('customer.cart.multiNote', { count: data.groups.length })}</Alert> : null}
           {data.groups.map((group) => (
             <GroupCard key={group.restaurant.id} group={group} />
+          ))}
+          {waiting.map((o) => (
+            <WaitingGroup key={o.token} group={o} />
           ))}
         </div>
 
@@ -175,6 +187,27 @@ function BlockingReasons({ groups }: { groups: CartGroup[] }) {
         )}
       </ul>
     </div>
+  );
+}
+
+/** F39: an open group order without food yet, so the host can still share the link or end it from the cart. */
+function WaitingGroup({ group }: { group: HostGroup }) {
+  const href = useHref();
+  const restaurant = useGroupOrder(group.token).data?.restaurant;
+  if (!restaurant) return null;
+  return (
+    <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border-subtle bg-surface p-4 shadow-e1">
+      <h2 className="text-body-lg font-bold text-ink-900">
+        {restaurant.slug ? (
+          <Link href={href(`/r/${restaurant.slug}`)} className="hover:underline">
+            {restaurant.name}
+          </Link>
+        ) : (
+          restaurant.name
+        )}
+      </h2>
+      <GroupOrderButton restaurantId={group.restaurantId} name={restaurant.name ?? ''} size="sm" />
+    </section>
   );
 }
 
@@ -275,6 +308,9 @@ function GroupCard({ group }: { group: CartGroup }) {
         ) : null}
         {showMinBar ? <MinOrderBar subtotal={group.subtotalOre} min={group.minOrderOre!} /> : null}
       </dl>
+      <div className="border-t border-border-subtle p-4">
+        <GroupOrderButton restaurantId={restaurantId} name={name} size="sm" />
+      </div>
     </section>
   );
 }

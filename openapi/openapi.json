@@ -137,6 +137,17 @@
               "emailVerified": {
                 "type": "boolean"
               },
+              "pendingEmail": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "New address waiting for its 6-digit code (F31)"
+              },
+              "hasPassword": {
+                "type": "boolean",
+                "description": "false = signed up with Google or Apple, no password yet"
+              },
               "phone": {
                 "type": [
                   "string",
@@ -178,6 +189,8 @@
               "id",
               "email",
               "emailVerified",
+              "pendingEmail",
+              "hasPassword",
               "phone",
               "phoneVerified",
               "firstName",
@@ -342,6 +355,8 @@
           "order.reject",
           "order.status.write",
           "order.handover",
+          "order.change",
+          "order.message",
           "order.cancel",
           "order.payment.mark_paid",
           "payment.manage",
@@ -762,6 +777,156 @@
           "address",
           "status",
           "companyType"
+        ]
+      },
+      "LoyaltyCardOffer": {
+        "type": "object",
+        "properties": {
+          "ordersRequired": {
+            "type": "integer"
+          },
+          "minOrderOre": {
+            "type": "integer",
+            "description": "Food subtotal after discounts that an order needs to count"
+          },
+          "reward": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "percent"
+                ]
+              },
+              "amountOre": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "percent": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "maxDiscountOre": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "validDays": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "type",
+              "amountOre",
+              "percent",
+              "maxDiscountOre",
+              "validDays"
+            ]
+          }
+        },
+        "required": [
+          "ordersRequired",
+          "minOrderOre",
+          "reward"
+        ]
+      },
+      "LoyaltyProgram": {
+        "type": "object",
+        "properties": {
+          "program": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "active": {
+                "type": "boolean"
+              },
+              "ordersRequired": {
+                "type": "integer"
+              },
+              "minOrderOre": {
+                "type": "integer"
+              },
+              "rewardType": {
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "percent"
+                ]
+              },
+              "rewardAmountOre": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "rewardPercent": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "rewardMaxOre": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "rewardValidDays": {
+                "type": "integer"
+              },
+              "version": {
+                "type": "integer",
+                "description": "Send it back with PUT; 0 = none yet"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "active",
+              "ordersRequired",
+              "minOrderOre",
+              "rewardType",
+              "rewardAmountOre",
+              "rewardPercent",
+              "rewardMaxOre",
+              "rewardValidDays",
+              "version",
+              "updatedAt"
+            ]
+          },
+          "stats": {
+            "type": "object",
+            "properties": {
+              "customers": {
+                "type": "integer"
+              },
+              "rewardsEarned": {
+                "type": "integer"
+              },
+              "rewardsUsed": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "customers",
+              "rewardsEarned",
+              "rewardsUsed"
+            ]
+          }
+        },
+        "required": [
+          "program",
+          "stats"
         ]
       },
       "ServiceStatus": {
@@ -1587,7 +1752,8 @@
               "combo",
               "banner",
               "cuisine",
-              "platform"
+              "platform",
+              "complaint"
             ]
           },
           "status": {
@@ -1979,6 +2145,13 @@
           "allergensDependOnChoices": {
             "type": "boolean"
           },
+          "minAge": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "F37: strictest age over every part that can be chosen"
+          },
           "dietaryFlags": {
             "type": "array",
             "items": {
@@ -2000,6 +2173,7 @@
           "slots",
           "allergens",
           "allergensDependOnChoices",
+          "minAge",
           "dietaryFlags"
         ]
       },
@@ -2482,6 +2656,26 @@
           "pickupAllowed": {
             "type": "boolean"
           },
+          "minAge": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  16
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  18
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "F37: the lowest age this may be sold to (alcohol, tobacco); null = everyone"
+          },
           "allergensDeclared": {
             "type": "boolean"
           },
@@ -2569,6 +2763,7 @@
           "dietaryFlags",
           "deliveryAllowed",
           "pickupAllowed",
+          "minAge",
           "allergensDeclared",
           "allergens",
           "variants",
@@ -2763,6 +2958,26 @@
                       "pickupAllowed": {
                         "type": "boolean"
                       },
+                      "minAge": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "enum": [
+                              16
+                            ]
+                          },
+                          {
+                            "type": "number",
+                            "enum": [
+                              18
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "F37: the lowest age this may be sold to (alcohol, tobacco); null = everyone"
+                      },
                       "variants": {
                         "type": "array",
                         "items": {
@@ -2879,6 +3094,7 @@
                       "image",
                       "deliveryAllowed",
                       "pickupAllowed",
+                      "minAge",
                       "variants",
                       "modifierGroups"
                     ]
@@ -3894,7 +4110,7 @@
           },
           "reason": {
             "type": "string",
-            "description": "ITEM_UNAVAILABLE: REMOVED, UNAVAILABLE, SOLD_OUT, OUTSIDE_HOURS, NOT_FOR_DELIVERY, NOT_FOR_PICKUP, VARIANT_REMOVED. MODIFIER_INVALID: OPTION_REMOVED, OPTION_NOT_ALLOWED, OPTION_UNAVAILABLE, GROUP_MIN, GROUP_MAX."
+            "description": "ITEM_UNAVAILABLE: REMOVED, UNAVAILABLE, SOLD_OUT, OUTSIDE_HOURS, NOT_FOR_DELIVERY, NOT_FOR_PICKUP, VARIANT_REMOVED, AGE_RESTRICTED (F37: the platform does not sell 16+/18+ items online). MODIFIER_INVALID: OPTION_REMOVED, OPTION_NOT_ALLOWED, OPTION_UNAVAILABLE, GROUP_MIN, GROUP_MAX."
           },
           "groupId": {
             "type": "string",
@@ -4180,8 +4396,22 @@
                           "null"
                         ]
                       },
+                      "forName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "F39: the person in a group order; null = the cart’s owner"
+                      },
                       "available": {
                         "type": "boolean"
+                      },
+                      "minAge": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "description": "F37: 16, 18 or null"
                       },
                       "unitPriceOre": {
                         "type": [
@@ -4206,7 +4436,9 @@
                       "combo",
                       "qty",
                       "note",
+                      "forName",
                       "available",
+                      "minAge",
                       "unitPriceOre",
                       "lineTotalOre"
                     ]
@@ -4267,6 +4499,59 @@
               ]
             }
           },
+          "groupOrders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "restaurantId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "token": {
+                  "type": "string",
+                  "description": "In the link others join with"
+                },
+                "hostName": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "locked"
+                  ]
+                },
+                "participants": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "restaurantId",
+                "token",
+                "hostName",
+                "status",
+                "participants"
+              ]
+            },
+            "description": "F39: running group orders of this cart"
+          },
           "subtotalOre": {
             "type": "integer"
           },
@@ -4290,11 +4575,244 @@
         "required": [
           "address",
           "groups",
+          "groupOrders",
           "subtotalOre",
           "deliveryFeeOre",
           "totalOre",
           "orderable",
           "expiresAt"
+        ]
+      },
+      "GroupOrder": {
+        "type": "object",
+        "properties": {
+          "restaurant": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "slug": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "name"
+            ]
+          },
+          "hostName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "locked"
+            ],
+            "description": "locked: the host closed the list"
+          },
+          "me": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "description": "Who the x-group-key header belongs to"
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "participantId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "null: the host"
+                },
+                "itemId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "comboId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "nameDa": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "nameEn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "variant": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "nameDa": {
+                      "type": "string"
+                    },
+                    "nameEn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "nameDa",
+                    "nameEn"
+                  ]
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "nameDa": {
+                        "type": "string"
+                      },
+                      "nameEn": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "nameDa",
+                      "nameEn"
+                    ]
+                  }
+                },
+                "combo": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ComboLine"
+                    },
+                    {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  ]
+                },
+                "qty": {
+                  "type": "integer"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Only on your own lines"
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "unitPriceOre": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lineTotalOre": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "participantId",
+                "itemId",
+                "comboId",
+                "nameDa",
+                "nameEn",
+                "variant",
+                "options",
+                "combo",
+                "qty",
+                "note",
+                "available",
+                "unitPriceOre",
+                "lineTotalOre"
+              ]
+            }
+          },
+          "subtotalOre": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "restaurant",
+          "hostName",
+          "status",
+          "me",
+          "participants",
+          "lines",
+          "subtotalOre"
         ]
       },
       "PaymentSession": {
@@ -4509,6 +5027,12 @@
                       "available": {
                         "type": "boolean"
                       },
+                      "minAge": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
                       "unitPriceOre": {
                         "type": [
                           "integer",
@@ -4531,6 +5055,7 @@
                       "qty",
                       "note",
                       "available",
+                      "minAge",
                       "unitPriceOre",
                       "lineTotalOre"
                     ]
@@ -4622,6 +5147,13 @@
                   ],
                   "description": "F27: why the code does not apply (the group is not orderable with it). Remove the code or fix the order. Per-customer and first-order rules are checked only once the phone is known."
                 },
+                "minAge": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "F37: 16 or 18 when the group holds an age-restricted item; placing then needs `ageConfirmed: true`"
+                },
                 "minOrderOre": {
                   "type": [
                     "integer",
@@ -4706,6 +5238,7 @@
                 "vatBreakdown",
                 "coupon",
                 "couponError",
+                "minAge",
                 "minOrderOre",
                 "etaMin",
                 "etaMax",
@@ -4726,6 +5259,105 @@
           "groups",
           "totalOre",
           "orderable"
+        ]
+      },
+      "OrderChange": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "removed",
+                    "reduced",
+                    "replaced"
+                  ]
+                },
+                "nameDa": {
+                  "type": "string"
+                },
+                "nameEn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "qtyBefore": {
+                  "type": "integer"
+                },
+                "qtyAfter": {
+                  "type": "integer"
+                },
+                "savedOre": {
+                  "type": "integer"
+                },
+                "replacement": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "nameDa": {
+                      "type": "string"
+                    },
+                    "nameEn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "nameDa",
+                    "nameEn"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "nameDa",
+                "nameEn",
+                "qtyBefore",
+                "qtyAfter",
+                "savedOre",
+                "replacement"
+              ]
+            }
+          },
+          "amountOre": {
+            "type": "integer",
+            "description": "What the customer saves. Cash orders: the totals are already lower. Paid online: the totals stay as paid and `refundOre` goes back to the card."
+          },
+          "refundOre": {
+            "type": "integer"
+          },
+          "refundedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "lines",
+          "amountOre",
+          "refundOre",
+          "refundedAt"
         ]
       },
       "Checkout": {
@@ -5069,6 +5701,19 @@
                             "level"
                           ]
                         }
+                      },
+                      "minAge": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "forName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "F39: whose food in a group order"
                       }
                     },
                     "required": [
@@ -5085,9 +5730,36 @@
                       "lineTotalOre",
                       "vatRateBp",
                       "note",
-                      "allergens"
+                      "allergens",
+                      "minAge",
+                      "forName"
                     ]
                   }
+                },
+                "minAge": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "F37: ID is checked at hand-over when set"
+                },
+                "deliveryPin": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "F33: 4 digits to tell the driver at the door. Only in the customer’s own view of a delivery order; the restaurant and the driver never see it."
+                },
+                "unreadMessages": {
+                  "type": "integer",
+                  "description": "F38: messages from the restaurant not read yet"
+                },
+                "changes": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderChange"
+                  },
+                  "description": "F34, oldest first"
                 },
                 "itemsSubtotalOre": {
                   "type": "integer"
@@ -5202,6 +5874,8 @@
                 "address",
                 "note",
                 "items",
+                "minAge",
+                "changes",
                 "itemsSubtotalOre",
                 "deliveryFeeOre",
                 "serviceFeeOre",
@@ -5223,6 +5897,83 @@
           "contact",
           "totalOre",
           "orders"
+        ]
+      },
+      "PlatformStatus": {
+        "type": "object",
+        "properties": {
+          "maintenance": {
+            "type": "boolean"
+          },
+          "ageRestrictedOrdering": {
+            "type": "boolean",
+            "description": "F37: false = 16+/18+ items are shown but cannot be ordered"
+          },
+          "app": {
+            "type": "object",
+            "properties": {
+              "android": {
+                "type": "object",
+                "properties": {
+                  "minBuild": {
+                    "type": "integer",
+                    "description": "Older builds must update; 0 = no limit"
+                  },
+                  "latestBuild": {
+                    "type": "integer",
+                    "description": "Older builds may be told; 0 = unknown"
+                  },
+                  "storeUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "minBuild",
+                  "latestBuild",
+                  "storeUrl"
+                ]
+              },
+              "ios": {
+                "type": "object",
+                "properties": {
+                  "minBuild": {
+                    "type": "integer",
+                    "description": "Older builds must update; 0 = no limit"
+                  },
+                  "latestBuild": {
+                    "type": "integer",
+                    "description": "Older builds may be told; 0 = unknown"
+                  },
+                  "storeUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "minBuild",
+                  "latestBuild",
+                  "storeUrl"
+                ]
+              }
+            },
+            "required": [
+              "android",
+              "ios"
+            ],
+            "description": "F35: app build limits"
+          }
+        },
+        "required": [
+          "maintenance",
+          "ageRestrictedOrdering",
+          "app"
         ]
       },
       "MerchantOrder": {
@@ -5310,6 +6061,22 @@
               "type": "object",
               "additionalProperties": {}
             }
+          },
+          "minAge": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderChange"
+            }
+          },
+          "unreadMessages": {
+            "type": "integer",
+            "description": "F38: messages from the customer nobody here has read"
           },
           "totalOre": {
             "type": "integer"
@@ -5498,6 +6265,29 @@
                   "string",
                   "null"
                 ]
+              },
+              "handover": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "pin",
+                  "left_at_door",
+                  "handed_to_other",
+                  "customer_no_pin",
+                  "unconfirmed",
+                  null
+                ],
+                "description": "F33: how the driver handed it over"
+              },
+              "idCheckedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "F37"
               }
             },
             "required": [
@@ -5505,7 +6295,9 @@
               "status",
               "driver",
               "assignedAt",
-              "failReason"
+              "failReason",
+              "handover",
+              "idCheckedAt"
             ],
             "description": "Current (or last finished) driver assignment (F16)"
           }
@@ -5522,6 +6314,9 @@
           "address",
           "note",
           "items",
+          "minAge",
+          "changes",
+          "unreadMessages",
           "totalOre",
           "prepMinutes",
           "releasedAt",
@@ -5537,6 +6332,69 @@
           "delivery"
         ],
         "description": "Plus the receipt fields of Checkout.orders[]"
+      },
+      "OrderConversation": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "boolean",
+            "description": "Messages can be sent"
+          },
+          "closesAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "24 h after the order ended; null while it is in progress"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "from": {
+                  "type": "string",
+                  "enum": [
+                    "customer",
+                    "restaurant"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "sentAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "readAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "from",
+                "text",
+                "sentAt",
+                "readAt"
+              ]
+            },
+            "description": "Oldest first; the newest 200"
+          }
+        },
+        "required": [
+          "open",
+          "closesAt",
+          "items"
+        ]
       },
       "StaffInvite": {
         "type": "object",
@@ -5889,6 +6747,13 @@
                   "null"
                 ]
               },
+              "minAge": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "F37: check ID and send `idChecked: true` with complete"
+              },
               "totalOre": {
                 "type": "integer"
               },
@@ -5951,6 +6816,7 @@
               "orderNumber",
               "status",
               "note",
+              "minAge",
               "totalOre",
               "estimatedReadyAt",
               "estimatedDeliveryAt",
@@ -6045,6 +6911,28 @@
               "collectedDifferenceOre"
             ]
           },
+          "pinRequired": {
+            "type": "boolean",
+            "description": "F33: the customer has a PIN to tell at the door"
+          },
+          "pinLocked": {
+            "type": "boolean",
+            "description": "Five wrong PINs: use another hand-over"
+          },
+          "handover": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "pin",
+              "left_at_door",
+              "handed_to_other",
+              "customer_no_pin",
+              "unconfirmed",
+              null
+            ]
+          },
           "assignedAt": {
             "type": "string",
             "format": "date-time"
@@ -6094,6 +6982,7 @@
               "wrong_address",
               "refused",
               "unsafe",
+              "age_not_verified",
               "other",
               null
             ]
@@ -6116,6 +7005,9 @@
           "address",
           "navigation",
           "payment",
+          "pinRequired",
+          "pinLocked",
+          "handover",
           "assignedAt",
           "acceptedAt",
           "pickedUpAt",
@@ -6458,6 +7350,10 @@
             "enum": [
               "checkout.confirmation",
               "order.accepted",
+              "order.changed",
+              "order.message",
+              "staff.order_message",
+              "loyalty.reward_earned",
               "order.rejected",
               "order.expired",
               "order.cancelled",
@@ -6520,6 +7416,10 @@
             "enum": [
               "checkout.confirmation",
               "order.accepted",
+              "order.changed",
+              "order.message",
+              "staff.order_message",
+              "loyalty.reward_earned",
               "order.rejected",
               "order.expired",
               "order.cancelled",
@@ -6753,6 +7653,13 @@
             ],
             "description": "The customer's note for the kitchen"
           },
+          "minAge": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "F37: 16+/18+ order"
+          },
           "items": {
             "type": "array",
             "items": {
@@ -6903,6 +7810,19 @@
                     ]
                   }
                 },
+                "forName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "F39: write it on the bag"
+                },
+                "minAge": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
                 "doneAt": {
                   "type": [
                     "string",
@@ -6921,6 +7841,8 @@
                 "components",
                 "note",
                 "allergens",
+                "forName",
+                "minAge",
                 "doneAt"
               ]
             }
@@ -6997,6 +7919,7 @@
           "dueAt",
           "warnAt",
           "note",
+          "minAge",
           "items",
           "allergens",
           "cancelled"
@@ -7222,6 +8145,163 @@
         ],
         "description": "Business days: the Copenhagen date of placement with a 04:00 cut-off (an order at 01:30 belongs to the day before)."
       },
+      "ReportOverview": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "previous": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date"
+              },
+              "to": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ]
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "orders": {
+                "type": "integer"
+              },
+              "completed": {
+                "type": "integer"
+              },
+              "lost": {
+                "type": "integer"
+              },
+              "grossOre": {
+                "type": "integer"
+              },
+              "refundsOre": {
+                "type": "integer"
+              },
+              "netOre": {
+                "type": "integer"
+              },
+              "averageOrderOre": {
+                "type": "integer"
+              },
+              "previousGrossOre": {
+                "type": "integer",
+                "description": "The same number of days just before"
+              }
+            },
+            "required": [
+              "orders",
+              "completed",
+              "lost",
+              "grossOre",
+              "refundsOre",
+              "netOre",
+              "averageOrderOre",
+              "previousGrossOre"
+            ]
+          },
+          "restaurants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "orders": {
+                  "type": "integer"
+                },
+                "completed": {
+                  "type": "integer"
+                },
+                "lost": {
+                  "type": "integer"
+                },
+                "grossOre": {
+                  "type": "integer"
+                },
+                "refundsOre": {
+                  "type": "integer"
+                },
+                "netOre": {
+                  "type": "integer"
+                },
+                "averageOrderOre": {
+                  "type": "integer"
+                },
+                "previousGrossOre": {
+                  "type": "integer",
+                  "description": "The same number of days just before"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "status",
+                "orders",
+                "completed",
+                "lost",
+                "grossOre",
+                "refundsOre",
+                "netOre",
+                "averageOrderOre",
+                "previousGrossOre"
+              ]
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "completed": {
+                  "type": "integer"
+                },
+                "grossOre": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "day",
+                "completed",
+                "grossOre"
+              ]
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "previous",
+          "totals",
+          "restaurants",
+          "series"
+        ]
+      },
       "AdminLiveMetrics": {
         "type": "object",
         "properties": {
@@ -7440,6 +8520,26 @@
               ]
             }
           },
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "ready": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "ready"
+              ]
+            },
+            "description": "The customer's photos (F32); not ready = still processing or unusable"
+          },
           "resolution": {
             "type": [
               "string",
@@ -7484,6 +8584,7 @@
           "restaurantId",
           "assignedTo",
           "messages",
+          "photos",
           "resolution",
           "resolvedAt",
           "createdBy",
@@ -7644,6 +8745,11 @@
               "discovery.delivery_speed_kmh",
               "platform.maintenance",
               "payments.online_enabled",
+              "orders.age_restricted_enabled",
+              "app.android_min_build",
+              "app.android_latest_build",
+              "app.ios_min_build",
+              "app.ios_latest_build",
               "dac7.consideration_basis",
               "dac7.period_date",
               "dac7.exclusions"
@@ -8783,6 +9889,9 @@
               "resolved"
             ]
           },
+          "photoCount": {
+            "type": "integer"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -8800,6 +9909,7 @@
           "orderId",
           "category",
           "status",
+          "photoCount",
           "createdAt",
           "resolvedAt"
         ]
@@ -10106,13 +11216,295 @@
         }
       }
     },
+    "/api/v1/me/profile": {
+      "patch": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Change my name",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "firstName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "firstName",
+                  "lastName"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The changed user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error (VALIDATION_FAILED, WEAK_PASSWORD, OTP_INVALID, …)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/email/change": {
+      "post": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Change my email: sends a 6-digit code to the new address",
+        "description": "Needs the password. The old address keeps working until the code is confirmed, and gets a notice. The answer is the same when the new address belongs to another account. Limit: 5 per hour.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Code sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "email"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error (VALIDATION_FAILED, WEAK_PASSWORD, OTP_INVALID, …)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "REAUTH_FAILED (wrong password), ADMIN_ACCOUNT",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PASSWORD_REQUIRED (Google/Apple account without one), EMAIL_UNCHANGED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Forget an email change that was not confirmed",
+        "responses": {
+          "204": {
+            "description": "Forgotten"
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/email/confirm": {
+      "post": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Confirm the new email with its code",
+        "description": "The code works for 30 minutes and 5 tries. Other sessions are signed out.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The changed user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "OTP_INVALID (details.attemptsLeft), OTP_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "EMAIL_IN_USE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/providers": {
       "get": {
         "tags": [
           "Auth"
         ],
         "summary": "Which outside sign-in providers are on",
-        "description": "The web app shows \"Continue with Google\" only when `google` is true.",
+        "description": "The website shows a button only when its value is true. `appleNative`: the iPhone app may use Sign in with Apple.",
         "responses": {
           "200": {
             "description": "Providers",
@@ -10123,10 +11515,18 @@
                   "properties": {
                     "google": {
                       "type": "boolean"
+                    },
+                    "apple": {
+                      "type": "boolean"
+                    },
+                    "appleNative": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
-                    "google"
+                    "google",
+                    "apple",
+                    "appleNative"
                   ]
                 }
               }
@@ -10231,6 +11631,101 @@
         "responses": {
           "302": {
             "description": "To the web app"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/apple/start": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Start Sign in with Apple (browser navigation, 302)",
+        "description": "As `/auth/google/start`, for Apple. Off: redirects to `/login?error=apple_unavailable`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "da",
+                "en"
+              ]
+            },
+            "required": false,
+            "name": "locale",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "next",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "mobileChallenge",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "To Apple's sign-in page (or back to /login with an error)"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/apple/callback": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Apple posts the result here (browser navigation, 303 to the GET callback)",
+        "responses": {
+          "303": {
+            "description": "To GET /auth/apple/callback"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Finishes Sign in with Apple (browser navigation, 302)",
+        "description": "Same rules and outcomes as the Google callback, with `apple_` instead of `google_` in the error names.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "code",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "error",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Back to the web app"
           }
         }
       }
@@ -10717,7 +12212,7 @@
     },
     "/api/v1/mobile/auth/google/exchange": {
       "post": {
-        "summary": "Exchange one-time Google code using the device verifier",
+        "summary": "Exchange the one-time code of a Google or Apple web sign-in using the device verifier",
         "tags": [
           "Mobile"
         ],
@@ -10754,6 +12249,142 @@
                   "code",
                   "verifier"
                 ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeSession"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not available",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mobile/auth/apple": {
+      "post": {
+        "summary": "Sign in with Apple on the iPhone (identity token from iOS; nonce = raw value, iOS gets its SHA-256 hex)",
+        "tags": [
+          "Mobile"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "native"
+              ]
+            },
+            "required": true,
+            "name": "x-rdk-client",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "identityToken": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 8000
+                  },
+                  "nonce": {
+                    "type": "string",
+                    "pattern": "^[\\w.~-]{32,128}$"
+                  },
+                  "authorizationCode": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "firstName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80
+                  },
+                  "lastName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80
+                  },
+                  "locale": {
+                    "type": "string",
+                    "enum": [
+                      "da",
+                      "en"
+                    ],
+                    "default": "da"
+                  }
+                },
+                "required": [
+                  "identityToken",
+                  "nonce"
+                ],
+                "additionalProperties": false
               }
             }
           }
@@ -12457,6 +14088,422 @@
         }
       }
     },
+    "/api/v1/merchant/restaurants/{restaurantId}/loyalty": {
+      "get": {
+        "tags": [
+          "Merchant"
+        ],
+        "x-permissions": [
+          "coupon.manage"
+        ],
+        "x-tenant-scope": "restaurant",
+        "summary": "The restaurant’s stamp card and how it is used",
+        "description": "F40: every completed order of a signed-in customer (above `minOrderOre`) is one stamp. A full card becomes a personal single-use coupon that the restaurant pays for; the card starts again. Owners and managers.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "restaurantId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stamp card",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyProgram"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, MERCHANT_SUSPENDED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Merchant"
+        ],
+        "x-permissions": [
+          "coupon.manage"
+        ],
+        "x-tenant-scope": "restaurant",
+        "summary": "Create or change the stamp card",
+        "description": "F40: every completed order of a signed-in customer (above `minOrderOre`) is one stamp. A full card becomes a personal single-use coupon that the restaurant pays for; the card starts again. Owners and managers.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "restaurantId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "ordersRequired": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 50
+                  },
+                  "minOrderOre": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000,
+                    "default": 0
+                  },
+                  "rewardType": {
+                    "type": "string",
+                    "enum": [
+                      "fixed",
+                      "percent"
+                    ]
+                  },
+                  "rewardAmountOre": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 100000
+                  },
+                  "rewardPercent": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "rewardMaxOre": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 100000
+                  },
+                  "rewardValidDays": {
+                    "type": "integer",
+                    "minimum": 7,
+                    "maximum": 365,
+                    "default": 90
+                  }
+                },
+                "required": [
+                  "version",
+                  "active",
+                  "ordersRequired",
+                  "rewardType"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The stamp card",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyProgram"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, MERCHANT_SUSPENDED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VERSION_CONFLICT",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/rewards": {
+      "get": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "My stamp cards, and rewards I can still use",
+        "description": "Use a reward as `couponCode` of that restaurant’s group at checkout. It works for this account only, once.",
+        "responses": {
+          "200": {
+            "description": "Rewards",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cards": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "restaurant": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "slug": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "slug",
+                              "name"
+                            ]
+                          },
+                          "stamps": {
+                            "type": "integer"
+                          },
+                          "ordersRequired": {
+                            "type": "integer"
+                          },
+                          "minOrderOre": {
+                            "type": "integer"
+                          },
+                          "reward": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "fixed",
+                                  "percent"
+                                ]
+                              },
+                              "amountOre": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "percent": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "maxDiscountOre": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "validDays": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "amountOre",
+                              "percent",
+                              "maxDiscountOre",
+                              "validDays"
+                            ]
+                          },
+                          "rewardsEarned": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "restaurant",
+                          "stamps",
+                          "ordersRequired",
+                          "minOrderOre",
+                          "reward",
+                          "rewardsEarned"
+                        ]
+                      }
+                    },
+                    "rewards": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "code": {
+                            "type": "string",
+                            "example": "KORT-7F3K9QPA"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "fixed",
+                              "percent"
+                            ]
+                          },
+                          "amountOre": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "percent": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "maxDiscountOre": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "validUntil": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "restaurant": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "slug": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "slug",
+                              "name"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "type",
+                          "amountOre",
+                          "percent",
+                          "maxDiscountOre",
+                          "validUntil",
+                          "restaurant"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "cards",
+                    "rewards"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/merchant/restaurants/{restaurantId}": {
       "get": {
         "tags": [
@@ -13529,10 +15576,27 @@
                     {
                       "type": "object",
                       "properties": {
+                        "loyalty": {
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/LoyaltyCardOffer"
+                            },
+                            {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "description": "F40: the stamp card; null without one"
+                            }
+                          ]
+                        },
                         "eligibility": {
                           "$ref": "#/components/schemas/RestaurantEligibility"
                         }
-                      }
+                      },
+                      "required": [
+                        "loyalty"
+                      ]
                     }
                   ]
                 }
@@ -15364,6 +17428,25 @@
                   "pickupAllowed": {
                     "type": "boolean"
                   },
+                  "minAge": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          16
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          18
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "imageMediaId": {
                     "type": [
                       "string",
@@ -15646,6 +17729,25 @@
                   },
                   "pickupAllowed": {
                     "type": "boolean"
+                  },
+                  "minAge": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          16
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          18
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "imageMediaId": {
                     "type": [
@@ -21162,6 +23264,915 @@
         }
       }
     },
+    "/api/v1/cart/restaurants/{restaurantId}/group": {
+      "post": {
+        "tags": [
+          "Group orders"
+        ],
+        "summary": "Start a group order for a restaurant (host)",
+        "description": "F39: the host shares a link to one restaurant of their cart; others join with a name and add their own food. The host checks out as usual. The link never shows the host’s address, phone or payment. Starting again keeps the link. The link’s token is in `groupOrders` of the cart.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "restaurantId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "hostName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "hostName"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The host’s cart",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (restaurant)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Group orders"
+        ],
+        "summary": "Lock or open the list (host)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "restaurantId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "locked"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The host’s cart",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "GROUP_ORDER_NOT_FOUND (closed or already ordered)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Group orders"
+        ],
+        "summary": "End the group order; the others’ food leaves the cart (host)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "restaurantId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The host’s cart",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "GROUP_ORDER_NOT_FOUND (closed or already ordered)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cart/restaurants/{restaurantId}/group/participants/{participantId}": {
+      "delete": {
+        "tags": [
+          "Group orders"
+        ],
+        "summary": "Remove one person and their food (host)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "restaurantId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "participantId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The host’s cart",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/group-orders/{token}": {
+      "get": {
+        "tags": [
+          "Group orders"
+        ],
+        "summary": "The shared list behind a link",
+        "description": "F39: the host shares a link to one restaurant of their cart; others join with a name and add their own food. The host checks out as usual. The link never shows the host’s address, phone or payment.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,64}$"
+            },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The `key` from joining"
+            },
+            "required": false,
+            "description": "The `key` from joining",
+            "name": "x-group-key",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The shared list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupOrder"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "GROUP_ORDER_NOT_FOUND (closed or already ordered)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/group-orders/{token}/join": {
+      "post": {
+        "tags": [
+          "Group orders"
+        ],
+        "summary": "Join with a name; returns your own key",
+        "description": "Keep `key` on the device and send it as `x-group-key`. It is shown once. At most 30 people.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,64}$"
+            },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Joined",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "restaurant": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "slug": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "slug",
+                        "name"
+                      ]
+                    },
+                    "hostName": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "locked"
+                      ],
+                      "description": "locked: the host closed the list"
+                    },
+                    "me": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "description": "Who the x-group-key header belongs to"
+                    },
+                    "participants": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "participantId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid",
+                            "description": "null: the host"
+                          },
+                          "itemId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "comboId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "nameDa": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "nameEn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "variant": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "nameDa": {
+                                "type": "string"
+                              },
+                              "nameEn": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "nameDa",
+                              "nameEn"
+                            ]
+                          },
+                          "options": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "nameDa": {
+                                  "type": "string"
+                                },
+                                "nameEn": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "nameDa",
+                                "nameEn"
+                              ]
+                            }
+                          },
+                          "combo": {
+                            "allOf": [
+                              {
+                                "$ref": "#/components/schemas/ComboLine"
+                              },
+                              {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ]
+                              }
+                            ]
+                          },
+                          "qty": {
+                            "type": "integer"
+                          },
+                          "note": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Only on your own lines"
+                          },
+                          "available": {
+                            "type": "boolean"
+                          },
+                          "unitPriceOre": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "lineTotalOre": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "participantId",
+                          "itemId",
+                          "comboId",
+                          "nameDa",
+                          "nameEn",
+                          "variant",
+                          "options",
+                          "combo",
+                          "qty",
+                          "note",
+                          "available",
+                          "unitPriceOre",
+                          "lineTotalOre"
+                        ]
+                      }
+                    },
+                    "subtotalOre": {
+                      "type": "integer"
+                    },
+                    "key": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "restaurant",
+                    "hostName",
+                    "status",
+                    "me",
+                    "participants",
+                    "lines",
+                    "subtotalOre",
+                    "key"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "GROUP_ORDER_NOT_FOUND (closed or already ordered)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GROUP_NAME_TAKEN, GROUP_ORDER_LOCKED, GROUP_ORDER_FULL",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/group-orders/{token}/items": {
+      "post": {
+        "tags": [
+          "Group orders"
+        ],
+        "summary": "Add food of the group’s restaurant",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,64}$"
+            },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The `key` from joining"
+            },
+            "required": true,
+            "description": "The `key` from joining",
+            "name": "x-group-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "itemId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "variantId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
+                  },
+                  "optionIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 50,
+                    "default": []
+                  },
+                  "comboId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "choices": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "slotId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "choiceId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "qty": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 5,
+                          "default": 1
+                        }
+                      },
+                      "required": [
+                        "slotId",
+                        "choiceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 30
+                  },
+                  "qty": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 99,
+                    "default": 1
+                  },
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The shared list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupOrder"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "GROUP_KEY_INVALID (join first), CSRF_INVALID",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "GROUP_ORDER_NOT_FOUND (closed or already ordered)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GROUP_ORDER_LOCKED, GROUP_WRONG_RESTAURANT, ITEM_UNAVAILABLE, CART_LINE_LIMIT, CART_QTY_LIMIT",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/group-orders/{token}/items/{lineId}": {
+      "patch": {
+        "tags": [
+          "Group orders"
+        ],
+        "summary": "Change the quantity or note of your own line",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,64}$"
+            },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "lineId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The `key` from joining"
+            },
+            "required": true,
+            "description": "The `key` from joining",
+            "name": "x-group-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "qty": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 99
+                  },
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The shared list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupOrder"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "GROUP_KEY_INVALID (join first), CSRF_INVALID",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "GROUP_ORDER_NOT_FOUND (closed or already ordered)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GROUP_ORDER_LOCKED, GROUP_WRONG_RESTAURANT, ITEM_UNAVAILABLE, CART_LINE_LIMIT, CART_QTY_LIMIT",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Group orders"
+        ],
+        "summary": "Remove your own line",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,64}$"
+            },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "lineId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The `key` from joining"
+            },
+            "required": true,
+            "description": "The `key` from joining",
+            "name": "x-group-key",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The shared list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupOrder"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "GROUP_KEY_INVALID (join first), CSRF_INVALID",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "GROUP_ORDER_NOT_FOUND (closed or already ordered)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GROUP_ORDER_LOCKED, GROUP_WRONG_RESTAURANT, ITEM_UNAVAILABLE, CART_LINE_LIMIT, CART_QTY_LIMIT",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/checkouts/quote": {
       "post": {
         "tags": [
@@ -21313,6 +24324,9 @@
                   "addressId": {
                     "type": "string",
                     "format": "uuid"
+                  },
+                  "ageConfirmed": {
+                    "type": "boolean"
                   },
                   "locale": {
                     "type": "string",
@@ -21501,7 +24515,7 @@
             }
           },
           "422": {
-            "description": "CHECKOUT_INVALID (groups[] with restaurantId and issues[]), CART_EMPTY, IDEMPOTENCY_KEY_REUSED; F27 coupon codes with `restaurantId`: COUPON_INACTIVE, COUPON_EXPIRED, COUPON_NOT_STARTED, COUPON_MIN_ORDER_NOT_MET (`minSubtotalOre`), COUPON_USAGE_LIMIT_REACHED, COUPON_CUSTOMER_LIMIT_REACHED, COUPON_NOT_ELIGIBLE, COUPON_FULFILMENT_NOT_ALLOWED. A refused coupon places nothing.",
+            "description": "CHECKOUT_INVALID (groups[] with restaurantId and issues[]), CART_EMPTY, IDEMPOTENCY_KEY_REUSED; AGE_CONFIRMATION_REQUIRED (`minAge`; F37: send `ageConfirmed: true`), F27 coupon codes with `restaurantId`: COUPON_INACTIVE, COUPON_EXPIRED, COUPON_NOT_STARTED, COUPON_MIN_ORDER_NOT_MET (`minSubtotalOre`), COUPON_USAGE_LIMIT_REACHED, COUPON_CUSTOMER_LIMIT_REACHED, COUPON_NOT_ELIGIBLE, COUPON_FULFILMENT_NOT_ALLOWED. A refused coupon places nothing.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -21546,15 +24560,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "maintenance": {
-                      "type": "boolean"
-                    }
-                  },
-                  "required": [
-                    "maintenance"
-                  ]
+                  "$ref": "#/components/schemas/PlatformStatus"
                 }
               }
             }
@@ -22952,6 +25958,9 @@
                       "null"
                     ],
                     "maxLength": 300
+                  },
+                  "idChecked": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -23232,6 +26241,406 @@
           },
           "409": {
             "description": "ORDER_STATE_CONFLICT (stale version or a concurrent change; `current` has status and version), ORDER_TRANSITION_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ID_CHECK_REQUIRED (F37: picked_up of a 16+/18+ order needs idChecked)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/merchant/restaurants/{restaurantId}/orders/{orderId}/changes": {
+      "post": {
+        "tags": [
+          "Merchant"
+        ],
+        "x-permissions": [
+          "order.change"
+        ],
+        "x-tenant-scope": "restaurant",
+        "summary": "Remove, lower or replace items of an order (F34)",
+        "description": "From placement until the food leaves. `qty: 0` removes a line; `replacement` puts another dish in its place at the lower of the two prices, after the customer agreed. The price never rises. Unpaid orders get a lower total; for orders paid online the difference is refunded. The customer is told.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "restaurantId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "orderId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 100,
+              "description": "Optional: a repeat with the same key returns the stored response"
+            },
+            "required": false,
+            "description": "Optional: a repeat with the same key returns the stored response",
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "orderItemId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "qty": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 99
+                        },
+                        "replacement": {
+                          "type": "object",
+                          "properties": {
+                            "itemId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "variantId": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "uuid"
+                            }
+                          },
+                          "required": [
+                            "itemId"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "orderItemId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 50
+                  },
+                  "customerAgreed": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "version",
+                  "items"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MerchantOrder"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "history": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "from": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "enum": [
+                                  "placed",
+                                  "accepted",
+                                  "preparing",
+                                  "ready",
+                                  "picked_up",
+                                  "out_for_delivery",
+                                  "delivered",
+                                  "delivery_failed",
+                                  "completed",
+                                  "rejected",
+                                  "cancelled_by_customer",
+                                  "cancelled_by_restaurant",
+                                  "cancelled_by_admin",
+                                  "expired",
+                                  "awaiting_payment",
+                                  "payment_expired",
+                                  null
+                                ]
+                              },
+                              "to": {
+                                "type": "string",
+                                "enum": [
+                                  "placed",
+                                  "accepted",
+                                  "preparing",
+                                  "ready",
+                                  "picked_up",
+                                  "out_for_delivery",
+                                  "delivered",
+                                  "delivery_failed",
+                                  "completed",
+                                  "rejected",
+                                  "cancelled_by_customer",
+                                  "cancelled_by_restaurant",
+                                  "cancelled_by_admin",
+                                  "expired",
+                                  "awaiting_payment",
+                                  "payment_expired"
+                                ]
+                              },
+                              "actorRole": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "at": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "from",
+                              "to",
+                              "actorRole",
+                              "reason",
+                              "at"
+                            ]
+                          }
+                        },
+                        "transactions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "cash_collection",
+                                  "terminal_collection",
+                                  "refund_offline",
+                                  "adjustment",
+                                  "online_payment",
+                                  "refund_online"
+                                ]
+                              },
+                              "amountOre": {
+                                "type": "integer",
+                                "description": "Refunds are negative"
+                              },
+                              "terminalRef": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "shiftId": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "uuid"
+                              },
+                              "recordedBy": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "uuid"
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "amountOre",
+                              "terminalRef",
+                              "reason",
+                              "shiftId",
+                              "recordedBy",
+                              "createdAt"
+                            ]
+                          },
+                          "description": "Collections, online payments and refunds of the payment (F17, F25)"
+                        },
+                        "refunds": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "amountOre": {
+                                "type": "integer"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "handled": {
+                                "type": "string",
+                                "enum": [
+                                  "offline",
+                                  "provider"
+                                ]
+                              },
+                              "method": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "enum": [
+                                  "cash",
+                                  "terminal",
+                                  "mobilepay",
+                                  "bank_transfer",
+                                  "other",
+                                  null
+                                ]
+                              },
+                              "recordedBy": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "uuid"
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "amountOre",
+                              "reason",
+                              "handled",
+                              "method",
+                              "recordedBy",
+                              "createdAt"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "history",
+                        "transactions",
+                        "refunds"
+                      ]
+                    }
+                  ],
+                  "description": "Plus the receipt fields of Checkout.orders[]"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, MERCHANT_SUSPENDED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ORDER_STATE_CONFLICT (stale version), ORDER_NOT_CHANGEABLE (the food has left), ORDER_ALREADY_PAID (paid at the counter)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ORDER_CHANGE_EMPTY (reject or cancel instead), ORDER_CHANGE_QTY (`max`), ORDER_CHANGE_COMBO, REPLACEMENT_UNAVAILABLE (`reason`), CUSTOMER_AGREEMENT_REQUIRED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -23625,6 +27034,335 @@
           },
           "409": {
             "description": "ORDER_STATE_CONFLICT (stale version or a concurrent change; `current` has status and version), ORDER_TRANSITION_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{orderId}/messages": {
+      "get": {
+        "tags": [
+          "Checkout"
+        ],
+        "summary": "My conversation with the restaurant about an order",
+        "description": "The customer, or the guest whose verified phone placed it. Reading marks the other side’s messages as read. Real-time: `order.message` in the `checkout:{id}` and `restaurant:{id}` rooms (ids only; load the conversation again).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "orderId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The conversation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderConversation"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Checkout"
+        ],
+        "summary": "Write to the restaurant about an order",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "orderId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The conversation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderConversation"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ORDER_CHAT_CLOSED (the order ended more than 24 h ago)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/merchant/restaurants/{restaurantId}/orders/{orderId}/messages": {
+      "get": {
+        "tags": [
+          "Merchant"
+        ],
+        "x-permissions": [
+          "order.message"
+        ],
+        "x-tenant-scope": "restaurant",
+        "summary": "The conversation with the customer of an order",
+        "description": "Owners, managers and cashiers. Closed conversations are empty here (the customer’s data is hidden after 24 h). Reading marks the other side’s messages as read. Real-time: `order.message` in the `checkout:{id}` and `restaurant:{id}` rooms (ids only; load the conversation again).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "restaurantId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "orderId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The conversation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderConversation"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, MERCHANT_SUSPENDED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Merchant"
+        ],
+        "x-permissions": [
+          "order.message"
+        ],
+        "x-tenant-scope": "restaurant",
+        "summary": "Write to the customer of an order",
+        "description": "Owners, managers and cashiers. Closed conversations are empty here (the customer’s data is hidden after 24 h). Reading marks the other side’s messages as read. Real-time: `order.message` in the `checkout:{id}` and `restaurant:{id}` rooms (ids only; load the conversation again).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "restaurantId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "orderId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The conversation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderConversation"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, MERCHANT_SUSPENDED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ORDER_CHAT_CLOSED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -25477,7 +29215,7 @@
           "Delivery"
         ],
         "summary": "Delivered, with how the customer paid",
-        "description": "Cash or terminal (with `terminalRef`) for unpaid orders, or `collections` for a split (part cash, part card); `prepaid` with 0 for orders paid online. More than due is a tip; less is flagged for review (cash within 25 øre is rounding). The collection belongs to your open shift (one is opened if needed) for the cash count. The order completes.",
+        "description": "Cash or terminal (with `terminalRef`) for unpaid orders, or `collections` for a split (part cash, part card); `prepaid` with 0 for orders paid online. More than due is a tip; less is flagged for review (cash within 25 øre is rounding). The collection belongs to your open shift (one is opened if needed) for the cash count. The order completes. F33: `handover` says how it was handed over; with `pin` the driver sends the 4 digits the customer told them.",
         "x-permissions": [
           "delivery.own"
         ],
@@ -25512,6 +29250,21 @@
                   {
                     "type": "object",
                     "properties": {
+                      "pin": {
+                        "type": "string",
+                        "pattern": "^\\d{4}$"
+                      },
+                      "handover": {
+                        "type": "string",
+                        "enum": [
+                          "left_at_door",
+                          "handed_to_other",
+                          "customer_no_pin"
+                        ]
+                      },
+                      "idChecked": {
+                        "type": "boolean"
+                      },
                       "method": {
                         "type": "string",
                         "enum": [
@@ -25543,6 +29296,21 @@
                   {
                     "type": "object",
                     "properties": {
+                      "pin": {
+                        "type": "string",
+                        "pattern": "^\\d{4}$"
+                      },
+                      "handover": {
+                        "type": "string",
+                        "enum": [
+                          "left_at_door",
+                          "handed_to_other",
+                          "customer_no_pin"
+                        ]
+                      },
+                      "idChecked": {
+                        "type": "boolean"
+                      },
                       "collections": {
                         "type": "array",
                         "items": {
@@ -25640,7 +29408,17 @@
             }
           },
           "409": {
-            "description": "ASSIGNMENT_STATE_CONFLICT (`current` has status and version), ORDER_NOT_READY, ORDER_STATE_CONFLICT",
+            "description": "ASSIGNMENT_STATE_CONFLICT (`current` has status and version), ORDER_NOT_READY, ORDER_STATE_CONFLICT, DELIVERY_PIN_LOCKED (five wrong PINs)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "DELIVERY_PIN_INVALID (`attemptsLeft`), ID_CHECK_REQUIRED (`minAge`)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -25698,6 +29476,7 @@
                       "wrong_address",
                       "refused",
                       "unsafe",
+                      "age_not_verified",
                       "other"
                     ]
                   },
@@ -28108,6 +31887,10 @@
                             "enum": [
                               "checkout.confirmation",
                               "order.accepted",
+                              "order.changed",
+                              "order.message",
+                              "staff.order_message",
+                              "loyalty.reward_earned",
                               "order.rejected",
                               "order.expired",
                               "order.cancelled",
@@ -29917,6 +33700,91 @@
                     "totalRevenueOre",
                     "items"
                   ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED, REPORT_RANGE_TOO_LONG",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, MERCHANT_SUSPENDED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/merchant/overview": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "x-permissions": [
+          "report.read"
+        ],
+        "x-tenant-scope": "merchant",
+        "summary": "All my restaurants together (F41)",
+        "description": "Business days `from`..`to` (inclusive, at most 366); default the last 7 days up to today. Sales count completed orders. The restaurants whose reports you may read, best sales first.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Totals, per restaurant and per day",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOverview"
                 }
               }
             }
@@ -32625,6 +36493,104 @@
         }
       }
     },
+    "/api/v1/admin/complaints/{id}/photos/{photoId}": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "One of the customer's photos (WebP)",
+        "x-permissions": [
+          "admin.complaint.manage"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "photoId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "thumb",
+                "card",
+                "full"
+              ],
+              "default": "full"
+            },
+            "required": false,
+            "name": "size",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The image",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, ADMIN_IP_NOT_ALLOWED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/complaints/{id}/messages": {
       "post": {
         "tags": [
@@ -34450,6 +38416,11 @@
                 "discovery.delivery_speed_kmh",
                 "platform.maintenance",
                 "payments.online_enabled",
+                "orders.age_restricted_enabled",
+                "app.android_min_build",
+                "app.android_latest_build",
+                "app.ios_min_build",
+                "app.ios_latest_build",
                 "dac7.consideration_basis",
                 "dac7.period_date",
                 "dac7.exclusions"
@@ -38484,7 +42455,7 @@
           "Checkout"
         ],
         "summary": "Report a problem with an order",
-        "description": "Opens a support case (admin complaints, `source: customer`) linked to the order, checkout, customer and restaurant. Up to 14 days after the order; one open report per order; message 10–2000 characters; 5 reports per hour per customer or guest phone.",
+        "description": "Opens a support case (admin complaints, `source: customer`) linked to the order, checkout, customer and restaurant. Up to 14 days after the order; one open report per order; message 10–2000 characters; 5 reports per hour per customer or guest phone. Up to 3 photos (`photoIds`), uploaded first with …/complaints/photos.",
         "parameters": [
           {
             "schema": {
@@ -38519,6 +42490,14 @@
                     "type": "string",
                     "minLength": 10,
                     "maxLength": 2000
+                  },
+                  "photoIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 3
                   }
                 },
                 "required": [
@@ -38542,7 +42521,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "VALIDATION_FAILED, PHOTO_NOT_USABLE",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -38583,6 +42562,250 @@
           },
           "429": {
             "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{orderId}/complaints/photos": {
+      "post": {
+        "tags": [
+          "Checkout"
+        ],
+        "summary": "Start uploading a photo of a problem (F32)",
+        "description": "POST multipart/form-data to `upload.url` with every field of `upload.fields` first and the file last (field name `file`), then call …/complete, then name the id in `photoIds` of the report. The photo is private: only support sees it. JPEG, PNG, WebP or HEIC up to 10 MB; not used within 24 hours = deleted.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "orderId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contentType": {
+                    "type": "string",
+                    "enum": [
+                      "image/jpeg",
+                      "image/png",
+                      "image/webp",
+                      "image/heic",
+                      "image/heif"
+                    ]
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "contentType",
+                  "size"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Upload slot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "upload": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "expiresAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "url",
+                        "fields",
+                        "expiresAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "upload"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED, FILE_TOO_LARGE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED (no customer session or guest checkout cookie)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (not your order)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "COMPLAINT_WINDOW_CLOSED, ORDER_NOT_REPORTABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "STORAGE_NOT_CONFIGURED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{orderId}/complaints/photos/{photoId}/complete": {
+      "post": {
+        "tags": [
+          "Checkout"
+        ],
+        "summary": "The photo is uploaded (idempotent)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "orderId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "photoId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Processing or ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "processing",
+                        "ready",
+                        "failed"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED (no customer session or guest checkout cookie)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (not your order)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "UPLOAD_MISSING",
             "content": {
               "application/problem+json": {
                 "schema": {

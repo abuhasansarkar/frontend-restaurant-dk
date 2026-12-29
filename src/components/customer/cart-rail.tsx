@@ -45,6 +45,7 @@ export function CartLines({ group, compact }: { group: CartGroup; compact?: bool
                   <span className="ml-2 rounded bg-danger-tint px-1.5 py-0.5 text-caption font-semibold text-danger-ink">{t('customer.cart.unavailable')}</span>
                 ) : null}
               </p>
+              {line.forName ? <p className="text-caption font-semibold text-brand-800">{t('customer.group.for', { name: line.forName })}</p> : null}
               {details.length ? <p className="text-caption text-ink-600">{details.join(', ')}</p> : null}
               {line.note ? <p className="text-caption italic text-ink-600">“{line.note}”</p> : null}
               <QtyStepper
