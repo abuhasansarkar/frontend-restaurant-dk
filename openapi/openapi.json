@@ -21965,6 +21965,8 @@
                                   "cancelled_by_restaurant",
                                   "cancelled_by_admin",
                                   "expired",
+                                  "awaiting_payment",
+                                  "payment_expired",
                                   null
                                 ]
                               },
@@ -21984,7 +21986,9 @@
                                   "cancelled_by_customer",
                                   "cancelled_by_restaurant",
                                   "cancelled_by_admin",
-                                  "expired"
+                                  "expired",
+                                  "awaiting_payment",
+                                  "payment_expired"
                                 ]
                               },
                               "actorRole": {
@@ -22025,7 +22029,9 @@
                                   "cash_collection",
                                   "terminal_collection",
                                   "refund_offline",
-                                  "adjustment"
+                                  "adjustment",
+                                  "online_payment",
+                                  "refund_online"
                                 ]
                               },
                               "amountOre": {
@@ -22074,7 +22080,7 @@
                               "createdAt"
                             ]
                           },
-                          "description": "Collections and offline refunds of the payment (F17)"
+                          "description": "Collections, online payments and refunds of the payment (F17, F25)"
                         },
                         "refunds": {
                           "type": "array",
@@ -22287,6 +22293,8 @@
                                   "cancelled_by_restaurant",
                                   "cancelled_by_admin",
                                   "expired",
+                                  "awaiting_payment",
+                                  "payment_expired",
                                   null
                                 ]
                               },
@@ -22306,7 +22314,9 @@
                                   "cancelled_by_customer",
                                   "cancelled_by_restaurant",
                                   "cancelled_by_admin",
-                                  "expired"
+                                  "expired",
+                                  "awaiting_payment",
+                                  "payment_expired"
                                 ]
                               },
                               "actorRole": {
@@ -22347,7 +22357,9 @@
                                   "cash_collection",
                                   "terminal_collection",
                                   "refund_offline",
-                                  "adjustment"
+                                  "adjustment",
+                                  "online_payment",
+                                  "refund_online"
                                 ]
                               },
                               "amountOre": {
@@ -22396,7 +22408,7 @@
                               "createdAt"
                             ]
                           },
-                          "description": "Collections and offline refunds of the payment (F17)"
+                          "description": "Collections, online payments and refunds of the payment (F17, F25)"
                         },
                         "refunds": {
                           "type": "array",
@@ -22631,6 +22643,8 @@
                                   "cancelled_by_restaurant",
                                   "cancelled_by_admin",
                                   "expired",
+                                  "awaiting_payment",
+                                  "payment_expired",
                                   null
                                 ]
                               },
@@ -22650,7 +22664,9 @@
                                   "cancelled_by_customer",
                                   "cancelled_by_restaurant",
                                   "cancelled_by_admin",
-                                  "expired"
+                                  "expired",
+                                  "awaiting_payment",
+                                  "payment_expired"
                                 ]
                               },
                               "actorRole": {
@@ -22691,7 +22707,9 @@
                                   "cash_collection",
                                   "terminal_collection",
                                   "refund_offline",
-                                  "adjustment"
+                                  "adjustment",
+                                  "online_payment",
+                                  "refund_online"
                                 ]
                               },
                               "amountOre": {
@@ -22740,7 +22758,7 @@
                               "createdAt"
                             ]
                           },
-                          "description": "Collections and offline refunds of the payment (F17)"
+                          "description": "Collections, online payments and refunds of the payment (F17, F25)"
                         },
                         "refunds": {
                           "type": "array",
@@ -22983,6 +23001,8 @@
                                   "cancelled_by_restaurant",
                                   "cancelled_by_admin",
                                   "expired",
+                                  "awaiting_payment",
+                                  "payment_expired",
                                   null
                                 ]
                               },
@@ -23002,7 +23022,9 @@
                                   "cancelled_by_customer",
                                   "cancelled_by_restaurant",
                                   "cancelled_by_admin",
-                                  "expired"
+                                  "expired",
+                                  "awaiting_payment",
+                                  "payment_expired"
                                 ]
                               },
                               "actorRole": {
@@ -23043,7 +23065,9 @@
                                   "cash_collection",
                                   "terminal_collection",
                                   "refund_offline",
-                                  "adjustment"
+                                  "adjustment",
+                                  "online_payment",
+                                  "refund_online"
                                 ]
                               },
                               "amountOre": {
@@ -23092,7 +23116,7 @@
                               "createdAt"
                             ]
                           },
-                          "description": "Collections and offline refunds of the payment (F17)"
+                          "description": "Collections, online payments and refunds of the payment (F17, F25)"
                         },
                         "refunds": {
                           "type": "array",
@@ -23380,6 +23404,8 @@
                                   "cancelled_by_restaurant",
                                   "cancelled_by_admin",
                                   "expired",
+                                  "awaiting_payment",
+                                  "payment_expired",
                                   null
                                 ]
                               },
@@ -23399,7 +23425,9 @@
                                   "cancelled_by_customer",
                                   "cancelled_by_restaurant",
                                   "cancelled_by_admin",
-                                  "expired"
+                                  "expired",
+                                  "awaiting_payment",
+                                  "payment_expired"
                                 ]
                               },
                               "actorRole": {
@@ -23440,7 +23468,9 @@
                                   "cash_collection",
                                   "terminal_collection",
                                   "refund_offline",
-                                  "adjustment"
+                                  "adjustment",
+                                  "online_payment",
+                                  "refund_online"
                                 ]
                               },
                               "amountOre": {
@@ -23489,7 +23519,7 @@
                               "createdAt"
                             ]
                           },
-                          "description": "Collections and offline refunds of the payment (F17)"
+                          "description": "Collections, online payments and refunds of the payment (F17, F25)"
                         },
                         "refunds": {
                           "type": "array",

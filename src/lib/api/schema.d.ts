@@ -9306,20 +9306,20 @@ export interface paths {
                         "application/json": components["schemas"]["MerchantOrder"] & {
                             history: {
                                 /** @enum {string|null} */
-                                from: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | null;
+                                from: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | "awaiting_payment" | "payment_expired" | null;
                                 /** @enum {string} */
-                                to: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired";
+                                to: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | "awaiting_payment" | "payment_expired";
                                 actorRole: string;
                                 reason: string | null;
                                 /** Format: date-time */
                                 at: string;
                             }[];
-                            /** @description Collections and offline refunds of the payment (F17) */
+                            /** @description Collections, online payments and refunds of the payment (F17, F25) */
                             transactions: {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                type: "cash_collection" | "terminal_collection" | "refund_offline" | "adjustment";
+                                type: "cash_collection" | "terminal_collection" | "refund_offline" | "adjustment" | "online_payment" | "refund_online";
                                 /** @description Refunds are negative */
                                 amountOre: number;
                                 terminalRef: string | null;
@@ -9429,20 +9429,20 @@ export interface paths {
                         "application/json": components["schemas"]["MerchantOrder"] & {
                             history: {
                                 /** @enum {string|null} */
-                                from: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | null;
+                                from: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | "awaiting_payment" | "payment_expired" | null;
                                 /** @enum {string} */
-                                to: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired";
+                                to: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | "awaiting_payment" | "payment_expired";
                                 actorRole: string;
                                 reason: string | null;
                                 /** Format: date-time */
                                 at: string;
                             }[];
-                            /** @description Collections and offline refunds of the payment (F17) */
+                            /** @description Collections, online payments and refunds of the payment (F17, F25) */
                             transactions: {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                type: "cash_collection" | "terminal_collection" | "refund_offline" | "adjustment";
+                                type: "cash_collection" | "terminal_collection" | "refund_offline" | "adjustment" | "online_payment" | "refund_online";
                                 /** @description Refunds are negative */
                                 amountOre: number;
                                 terminalRef: string | null;
@@ -9561,20 +9561,20 @@ export interface paths {
                         "application/json": components["schemas"]["MerchantOrder"] & {
                             history: {
                                 /** @enum {string|null} */
-                                from: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | null;
+                                from: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | "awaiting_payment" | "payment_expired" | null;
                                 /** @enum {string} */
-                                to: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired";
+                                to: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | "awaiting_payment" | "payment_expired";
                                 actorRole: string;
                                 reason: string | null;
                                 /** Format: date-time */
                                 at: string;
                             }[];
-                            /** @description Collections and offline refunds of the payment (F17) */
+                            /** @description Collections, online payments and refunds of the payment (F17, F25) */
                             transactions: {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                type: "cash_collection" | "terminal_collection" | "refund_offline" | "adjustment";
+                                type: "cash_collection" | "terminal_collection" | "refund_offline" | "adjustment" | "online_payment" | "refund_online";
                                 /** @description Refunds are negative */
                                 amountOre: number;
                                 terminalRef: string | null;
@@ -9695,20 +9695,20 @@ export interface paths {
                         "application/json": components["schemas"]["MerchantOrder"] & {
                             history: {
                                 /** @enum {string|null} */
-                                from: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | null;
+                                from: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | "awaiting_payment" | "payment_expired" | null;
                                 /** @enum {string} */
-                                to: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired";
+                                to: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | "awaiting_payment" | "payment_expired";
                                 actorRole: string;
                                 reason: string | null;
                                 /** Format: date-time */
                                 at: string;
                             }[];
-                            /** @description Collections and offline refunds of the payment (F17) */
+                            /** @description Collections, online payments and refunds of the payment (F17, F25) */
                             transactions: {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                type: "cash_collection" | "terminal_collection" | "refund_offline" | "adjustment";
+                                type: "cash_collection" | "terminal_collection" | "refund_offline" | "adjustment" | "online_payment" | "refund_online";
                                 /** @description Refunds are negative */
                                 amountOre: number;
                                 terminalRef: string | null;
@@ -9903,20 +9903,20 @@ export interface paths {
                         "application/json": components["schemas"]["MerchantOrder"] & {
                             history: {
                                 /** @enum {string|null} */
-                                from: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | null;
+                                from: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | "awaiting_payment" | "payment_expired" | null;
                                 /** @enum {string} */
-                                to: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired";
+                                to: "placed" | "accepted" | "preparing" | "ready" | "picked_up" | "out_for_delivery" | "delivered" | "delivery_failed" | "completed" | "rejected" | "cancelled_by_customer" | "cancelled_by_restaurant" | "cancelled_by_admin" | "expired" | "awaiting_payment" | "payment_expired";
                                 actorRole: string;
                                 reason: string | null;
                                 /** Format: date-time */
                                 at: string;
                             }[];
-                            /** @description Collections and offline refunds of the payment (F17) */
+                            /** @description Collections, online payments and refunds of the payment (F17, F25) */
                             transactions: {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                type: "cash_collection" | "terminal_collection" | "refund_offline" | "adjustment";
+                                type: "cash_collection" | "terminal_collection" | "refund_offline" | "adjustment" | "online_payment" | "refund_online";
                                 /** @description Refunds are negative */
                                 amountOre: number;
                                 terminalRef: string | null;
