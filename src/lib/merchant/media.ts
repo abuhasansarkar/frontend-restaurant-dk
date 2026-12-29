@@ -19,17 +19,14 @@ function check(file: File) {
   if (file.size > MAX_IMAGE_BYTES) throw new UploadError('FILE_TOO_LARGE');
 }
 
-/** POSTs the file straight to storage with the fields the API signed. */
-async function store(slot: { url: string; fields: Record<string, string> }, file: File) {
-  const form = new FormData();
-  for (const [k, v] of Object.entries(slot.fields)) form.append(k, v);
-  form.append('file', file);
-  const put = await fetch(slot.url, { method: 'POST', body: form });
+/** Sends the file straight to the storage, exactly the way the API signed it. */
+async function store({ url, method, headers }: Schemas['UploadTarget'], file: File) {
+  const put = await fetch(url, { method, headers, body: file, credentials: 'omit' });
   if (!put.ok) throw new UploadError('UPLOAD_FAILED');
 }
 
 /**
- * Upload an image the way the API asks: presign → POST the file straight to storage → complete →
+ * Upload an image the way the API asks: presign → PUT the file straight to the storage → complete →
  * poll until processed. Resolves with the ready media; rejects with an ApiError-like code.
  */
 async function upload(

@@ -4338,8 +4338,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Start an image upload: returns a presigned POST straight to storage
-         * @description POST multipart/form-data to `upload.url` with every field of `upload.fields` first and the file last (field name `file`). The policy enforces the content type and at most 10 MB; it expires after 10 minutes. Logo/cover need restaurant.write, menu and combo images menu.write. Then call …/complete.
+         * Start an image upload: returns a signed PUT straight to the storage
+         * @description PUT the file itself as the body to `upload.url` with `upload.headers`, without other headers or cookies. Another content type is refused by the storage, more than 10 MB by …/complete; the URL expires after 10 minutes. Logo/cover need restaurant.write, menu and combo images menu.write. Then call …/complete.
          */
         post: {
             parameters: {
@@ -4471,6 +4471,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["Media"];
+                    };
+                };
+                /** @description FILE_TOO_LARGE */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
                     };
                 };
                 /** @description UNAUTHORIZED */
@@ -23214,7 +23223,7 @@ export interface paths {
         put?: never;
         /**
          * Start uploading a photo of a problem (F32)
-         * @description POST multipart/form-data to `upload.url` with every field of `upload.fields` first and the file last (field name `file`), then call …/complete, then name the id in `photoIds` of the report. The photo is private: only support sees it. JPEG, PNG, WebP or HEIC up to 10 MB; not used within 24 hours = deleted.
+         * @description PUT the file itself as the body to `upload.url` with `upload.headers`, then call …/complete, then name the id in `photoIds` of the report. The photo is private: only support sees it. JPEG, PNG, WebP or HEIC up to 10 MB; not used within 24 hours = deleted.
          */
         post: {
             parameters: {
@@ -23244,14 +23253,7 @@ export interface paths {
                         "application/json": {
                             /** Format: uuid */
                             id: string;
-                            upload: {
-                                url: string;
-                                fields: {
-                                    [key: string]: string;
-                                };
-                                /** Format: date-time */
-                                expiresAt: string;
-                            };
+                            upload: components["schemas"]["UploadTarget"];
                         };
                     };
                 };
@@ -23351,6 +23353,15 @@ export interface paths {
                             /** @enum {string} */
                             status: "pending" | "processing" | "ready" | "failed";
                         };
+                    };
+                };
+                /** @description FILE_TOO_LARGE */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
                     };
                 };
                 /** @description UNAUTHORIZED (no customer session or guest checkout cookie) */
@@ -25383,15 +25394,20 @@ export interface components {
             attached: boolean;
             createdAt: string;
         };
+        UploadTarget: {
+            url: string;
+            /** @enum {string} */
+            method: "PUT";
+            /** @description Send exactly these */
+            headers: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            expiresAt: string;
+        };
         UploadSlot: {
             media: components["schemas"]["Media"];
-            upload: {
-                url: string;
-                fields: {
-                    [key: string]: string;
-                };
-                expiresAt: string;
-            };
+            upload: components["schemas"]["UploadTarget"];
         };
         /** @description F28: the parts picked per slot. On a cart line that cannot be ordered, only the stored picks are shown (names null). */
         ComboLine: {
