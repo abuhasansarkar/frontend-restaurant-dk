@@ -21,6 +21,13 @@ const LINKS: Array<{ label: MessageKey; href: string }> = [
   { label: 'footer.allergens', href: '/allergens-info' },
 ];
 
+/** Who runs the site (Danish e-commerce act §7): name, CVR number, address and email, split by "|". */
+const COMPANY = (process.env.NEXT_PUBLIC_COMPANY_INFO ?? '')
+  .split('|')
+  .map((part) => part.trim())
+  .filter(Boolean)
+  .join(' · ');
+
 export async function CustomerFooter() {
   const [t, locale, year] = await Promise.all([getT(), getLocale(), currentYear()]);
   return (
@@ -41,7 +48,10 @@ export async function CustomerFooter() {
             ))}
           </ul>
         </nav>
-        <p className="text-caption text-ink-500">{t('footer.copyright', { year })}</p>
+        <div className="text-caption text-ink-500">
+          {COMPANY ? <p>{COMPANY}</p> : null}
+          <p>{t('footer.copyright', { year })}</p>
+        </div>
       </div>
     </footer>
   );

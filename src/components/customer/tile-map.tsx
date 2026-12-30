@@ -17,6 +17,8 @@ const TILE = 256;
 const MIN_ZOOM = 3;
 const MAX_ZOOM = 18;
 const TILE_URL = process.env.NEXT_PUBLIC_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+/** MapTiler's terms ask for its own credit next to OpenStreetMap's. */
+const FROM_MAPTILER = TILE_URL.startsWith('https://api.maptiler.com/');
 const COPENHAGEN = { lat: 55.6761, lng: 12.5683 };
 
 export interface LatLng {
@@ -346,6 +348,14 @@ export function TileMap({
         </IconButton>
       </div>
       <p className="absolute right-0 bottom-0 z-30 bg-surface/85 px-1.5 py-0.5 text-[0.6875rem] text-ink-700">
+        {FROM_MAPTILER ? (
+          <>
+            ©{' '}
+            <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">
+              MapTiler
+            </a>{' '}
+          </>
+        ) : null}
         ©{' '}
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">
           OpenStreetMap

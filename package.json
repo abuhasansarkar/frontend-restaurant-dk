@@ -15,6 +15,7 @@
     "api:sync": "npm run api:export && npm run api:types",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "check:launch": "node scripts/check-launch.mjs",
     "test": "node scripts/vitest.mjs run",
     "test:watch": "node scripts/vitest.mjs",
     "test:e2e": "playwright test"

@@ -21,7 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t('footer.tagline'),
     icons: { apple: '/icons/apple-touch-icon.png' },
     appleWebApp: { capable: true, title: brand, statusBarStyle: 'default' },
-    openGraph: { siteName: brand, locale: (await getLocale()) === 'en' ? 'en_GB' : 'da_DK', type: 'website' },
+    openGraph: {
+      siteName: brand,
+      locale: (await getLocale()) === 'en' ? 'en_GB' : 'da_DK',
+      type: 'website',
+      images: [{ url: '/icons/icon-512.png', width: 512, height: 512, alt: brand }],
+    },
   };
 }
 
