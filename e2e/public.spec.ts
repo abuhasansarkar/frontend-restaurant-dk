@@ -39,6 +39,18 @@ test.describe('public pages are accessible', () => {
   });
 });
 
+test('the server and the browser draw the same page', async ({ page }) => {
+  // React reports a difference as a page error and draws everything again.
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(`${new URL(page.url()).pathname}: ${error.message}`));
+  await setDemoAddress(page);
+  for (const path of ['/', '/restaurants', `/r/${DEMO.restaurantSlug}`, '/cart', '/checkout', '/en/cart', '/login']) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+  }
+  expect(errors).toEqual([]);
+});
+
 test.describe('restaurant page (C04)', () => {
   test('shows the menu and is accessible with an address', async ({ page }) => {
     await setDemoAddress(page);

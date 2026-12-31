@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { ShoppingBag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -11,6 +10,7 @@ import { useLocationState } from '@/lib/customer/location';
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/format';
 import { useHref, useLocale, useT } from '@/i18n/client';
+import { usePublicPath } from '@/i18n/use-public-path';
 import { CartLines } from './cart-rail';
 import { useIssueText } from './cart-view';
 
@@ -54,9 +54,9 @@ function CartIcon({ count }: { count: number }) {
 /** Reads the pathname, so it only renders inside the Suspense boundary above. */
 function CartButtonForPath({ className }: { className?: string }) {
   const href = useHref();
-  const pathname = usePathname();
+  const path = usePublicPath();
   const { count, label } = useCartLabel();
-  if (pathname === href('/cart') || pathname.startsWith(href('/checkout'))) {
+  if (path === '/cart' || path.startsWith('/checkout')) {
     return (
       <Link href={href('/cart')} className={cn(className, 'relative')} aria-label={label}>
         <CartIcon count={count} />
