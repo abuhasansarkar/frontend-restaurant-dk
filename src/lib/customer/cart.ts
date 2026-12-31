@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Schemas } from '@/lib/api/client';
 import type { paths } from '@/lib/api/schema';
+import { useLocationState, type Mode } from './location';
 
 export type Cart = Schemas['Cart'];
 export type CartGroup = Cart['groups'][number];
@@ -37,8 +38,30 @@ export function useCartWrite<V>(write: (vars: V) => Promise<Cart>) {
 
 export type AddToCartBody = NonNullable<paths['/api/v1/cart/items']['post']['requestBody']>['content']['application/json'];
 
+/**
+ * The restaurant that just came into the cart with `body` but not with the delivery/pickup chosen in
+ * the header. A restaurant that was there already keeps its own choice (made in the cart or checkout).
+ */
+export function restaurantToSwitch(cart: Cart, body: Pick<AddToCartBody, 'itemId' | 'comboId' | 'qty'>, mode: Mode): string | null {
+  const group = cart.groups.find((g) => g.lines.some((l) => (body.comboId ? l.comboId === body.comboId : l.itemId === body.itemId)));
+  const isNew = group?.lines.length === 1 && group.lines[0]!.qty === (body.qty ?? 1);
+  return group && isNew && group.fulfilment !== mode ? group.restaurant.id : null;
+}
+
 export function useAddToCart() {
-  return useCartWrite(async (body: AddToCartBody) => (await api.POST('/api/v1/cart/items', { body })).data as Cart);
+  const mode = useLocationState()?.mode ?? 'delivery';
+  return useCartWrite(async (body: AddToCartBody) => {
+    const cart = (await api.POST('/api/v1/cart/items', { body })).data as Cart;
+    const restaurantId = restaurantToSwitch(cart, body, mode);
+    if (!restaurantId) return cart;
+    try {
+      const params = { path: { restaurantId } };
+      return (await api.PUT('/api/v1/cart/restaurants/{restaurantId}/prefs', { params, body: { fulfilment: mode } })).data as Cart;
+    } catch {
+      // The restaurant doesn't offer it. The dish is in the cart either way, which shows what applies.
+      return cart;
+    }
+  });
 }
 
 export function useUpdateLine() {

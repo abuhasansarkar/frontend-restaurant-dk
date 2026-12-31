@@ -51,6 +51,30 @@ test('the server and the browser draw the same page', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('a new cart follows the pickup chosen in the header, and keeps the customer’s own choice after that', async ({ page }) => {
+  const add = async () => {
+    await page.locator('section[id^="cat-"] button[aria-haspopup=dialog]', { hasText: 'Margherita' }).first().click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByText('Hvidløg').click();
+    await dialog.getByRole('button', { name: /^Læg i kurv/ }).click();
+    await expect(dialog).toBeHidden();
+  };
+  const inCart = (name: string) => page.getByRole('main').getByRole('radio', { name, exact: true });
+
+  await page.goto(`/r/${DEMO.restaurantSlug}`);
+  await page.getByRole('banner').getByRole('radio', { name: 'Afhentning' }).filter({ visible: true }).first().click();
+  await add();
+  await page.goto('/cart');
+  await expect(inCart('Afhentning')).toBeChecked();
+
+  await inCart('Levering').click();
+  await expect(inCart('Levering')).toBeChecked();
+  await page.goto(`/r/${DEMO.restaurantSlug}`);
+  await add();
+  await page.goto('/cart');
+  await expect(inCart('Levering')).toBeChecked();
+});
+
 test.describe('restaurant page (C04)', () => {
   test('shows the menu and is accessible with an address', async ({ page }) => {
     await setDemoAddress(page);
