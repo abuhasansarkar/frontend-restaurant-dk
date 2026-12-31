@@ -12,6 +12,19 @@ for (const path of ['/cart', '/en/cart', '/r/' + DEMO.restaurantSlug, '/en/check
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
 }
+test('the message about an added dish leaves the way to the cart free', async ({ page }) => {
+  await page.goto(`/r/${DEMO.restaurantSlug}`);
+  await page.locator('section[id^="cat-"] button[aria-haspopup=dialog]', { hasText: 'Margherita' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByText('Hvidløg').click();
+  await dialog.getByRole('button', { name: /^Læg i kurv/ }).click();
+  await expect(page.getByText('Margherita er lagt i kurven')).toBeVisible();
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /Se kurv/ })
+    .click({ trial: true, timeout: 2_500 });
+  await expect(page.getByText('Margherita er lagt i kurven')).toBeVisible();
+});
 for (const [who, path] of [
   ['customer', '/account/profile'],
   ['customer', '/account/rewards'],

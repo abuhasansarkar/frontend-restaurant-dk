@@ -387,6 +387,12 @@ test.describe('team', () => {
       await dialog.getByLabel('Fornavn').fill('Eva');
       await dialog.getByRole('button', { name: 'Send invitation' }).click();
       await expect(page.getByText(`Invitation sendt til ${INVITEE}`)).toBeVisible();
+      // The message leaves the button free, so the next person can be invited straight away.
+      await page.getByRole('button', { name: 'Invitér' }).click();
+      await dialog.getByRole('button', { name: 'Send invitation' }).click({ trial: true, timeout: 2_500 });
+      await expect(page.getByText(`Invitation sendt til ${INVITEE}`)).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
       expect((await staff()).invites.some((i) => i.email === INVITEE)).toBe(true);
 
       await page.getByRole('tab', { name: /^Invitationer/ }).click();

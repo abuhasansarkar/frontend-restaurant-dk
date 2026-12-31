@@ -127,7 +127,7 @@ export function CartBar({ className }: { className?: string }) {
   const count = cartItemCount(cart.data);
   if (!count || !cart.data) return null;
   return (
-    <div className={`fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 px-4 md:bottom-4 ${className ?? ''}`}>
+    <div data-bottom-bar="cart" className={`fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 px-4 md:bottom-4 ${className ?? ''}`}>
       <Link
         href={href('/cart')}
         className="mx-auto flex h-14 max-w-xl items-center gap-3 rounded-full bg-brand-700 px-5 text-white shadow-e3 hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"

@@ -176,8 +176,11 @@ test.describe.serial('delivery order, end to end', () => {
     await expect(page).toHaveURL(/\/delivery\/task\//);
     await page.getByRole('button', { name: 'Hentet' }).click();
     await expect(page.getByText('Markeret som hentet')).toBeVisible();
+    // The message leaves the next step free, so the driver needn't wait for it to go away.
+    await page.getByRole('button', { name: 'På vej' }).click({ trial: true, timeout: 2_500 });
     await page.getByRole('button', { name: 'På vej' }).click();
     await expect(page.getByText('Du er på vej')).toBeVisible();
+    await page.getByRole('link', { name: 'Leveret' }).click({ trial: true, timeout: 2_500 });
     await page.context().grantPermissions(['geolocation']);
     await page.context().setGeolocation({ latitude: 55.67, longitude: 12.56, accuracy: 8 });
     const gps = page.waitForResponse((r) => r.url().endsWith('/location') && r.request().method() === 'PUT');

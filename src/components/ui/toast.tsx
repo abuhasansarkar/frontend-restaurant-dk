@@ -6,7 +6,11 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { useT } from '@/i18n/client';
 
-/** Toasts (02 §2.6): bottom-right on desktop, bottom on mobile, 5 s, max 3 visible. */
+/**
+ * Toasts (02 §2.6): bottom-right on desktop, bottom on mobile, 5 s, max 3 visible. They sit above the
+ * bottom row, where sheets, save bars and the mobile tabs have their buttons, so they never cover those.
+ * A bar that itself floats above the tabs is marked with `data-bottom-bar` and lifts them further.
+ */
 
 type ToastTone = 'success' | 'danger' | 'info';
 interface ToastItem {
@@ -111,7 +115,7 @@ export function Toaster() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:inset-x-auto sm:right-0 sm:items-end"
+      className="pointer-events-none fixed inset-x-0 bottom-17 z-[60] flex flex-col items-center gap-2 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:inset-x-auto sm:right-0 sm:items-end max-md:[body:has([data-bottom-bar=cart])_&]:bottom-32 [body:has([data-bottom-bar=task])_&]:bottom-52"
     >
       {toasts.map((item) => (
         <ToastView key={item.id} item={item} />

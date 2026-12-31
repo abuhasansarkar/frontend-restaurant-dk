@@ -403,7 +403,7 @@ function TaskDetail({ task }: { task: Task }) {
       </section>
 
       {step ? (
-        <div className="fixed inset-x-0 bottom-16 z-10 border-t border-border-subtle bg-surface/95 px-4 py-3 backdrop-blur">
+        <div data-bottom-bar="task" className="fixed inset-x-0 bottom-16 z-10 border-t border-border-subtle bg-surface/95 px-4 py-3 backdrop-blur">
           <div className="mx-auto flex w-full max-w-xl flex-col gap-2">
             {blocked ? (
               <p className="text-caption font-semibold text-warning-ink">
