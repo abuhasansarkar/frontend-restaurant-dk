@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { Languages } from 'lucide-react';
+import { Flag } from '@/components/ui/flag';
 import { cn } from '@/lib/cn';
 import { localizePath, type Locale } from '@/i18n/config';
 import { useLocale, useT } from '@/i18n/client';
@@ -25,7 +25,7 @@ function Switch({ className, tone }: { className?: string; tone: 'light' | 'dark
         className,
       )}
     >
-      <Languages aria-hidden className="size-4" />
+      <Flag locale={other} />
       <span className="sr-only">{t('common.language')}: </span>
       {other === 'da' ? t('common.danish') : t('common.english')}
     </Link>
