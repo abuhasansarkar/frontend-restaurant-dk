@@ -18,10 +18,13 @@ import { useSession } from '@/lib/auth/session';
 import { ReorderButton } from '@/components/customer/reorder-button';
 import { cancelOrder, FINAL_STATUSES, useCheckout, type CheckoutOrder } from '@/lib/customer/checkout';
 import { customerErrorMessage } from '@/lib/customer/errors';
+import { OfferSaving } from '@/components/customer/cart-rail';
+import { BeforePrice, OfferBadge } from '@/components/customer/offer';
 import { ReportProblem } from '@/components/customer/report-problem';
 import { CHAT_OPEN_HOURS, OrderChatButton } from '@/components/order-chat';
 import { comboPartsText } from '@/lib/customer/combo';
 import { nameOf } from '@/lib/customer/localized';
+import { beforeTotalOre } from '@/lib/customer/offers';
 import { ONLINE_METHODS, PAYMENT_POLL_LIMIT_MS, PAYMENT_POLL_MS, paymentOutcome, type PaymentStatus } from '@/lib/customer/payment';
 import { DeliveryTracking } from '@/components/delivery-tracking';
 import { getSocket, joinRoom } from '@/lib/realtime';
@@ -436,8 +439,12 @@ export function OrderCard({
                       .join(', ')}
                   </span>
                 ) : null}
+                {item.offer ? <OfferBadge offer={item.offer} className="mt-0.5 flex w-fit" /> : null}
               </span>
-              <span>{formatMoney(item.lineTotalOre, locale)}</span>
+              <span className="shrink-0 text-right">
+                {formatMoney(item.lineTotalOre, locale)}
+                {beforeTotalOre(item) ? <BeforePrice ore={beforeTotalOre(item)!} className="block text-caption" /> : null}
+              </span>
             </li>
           ))}
         </ul>
@@ -468,6 +475,7 @@ export function OrderCard({
             <dt>{t('customer.cart.total')}</dt>
             <dd>{formatMoney(o.totalOre, locale)}</dd>
           </div>
+          <OfferSaving lines={o.items} past />
         </dl>
       </details>
 

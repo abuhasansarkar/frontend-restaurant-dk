@@ -13,6 +13,7 @@ const MERCHANT_PAGES = [
   '/deliveries',
   '/deliveries/drivers',
   '/deliveries/cash',
+  '/marketing/offers',
   '/marketing/coupons',
   '/reviews',
   '/reports',

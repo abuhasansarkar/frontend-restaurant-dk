@@ -15,6 +15,7 @@ import { formatMoney } from '@/lib/format';
 import { useLocale, useT } from '@/i18n/client';
 import { FormError } from '@/components/auth/form-error';
 import { AgeNotice, useAgeBlocked } from './age-limit';
+import { BeforePrice, ItemPrice, OfferBadge, OfferTime } from './offer';
 import { QtyStepper } from './qty-stepper';
 
 type Group = MenuItem['modifierGroups'][number];
@@ -114,6 +115,18 @@ function ItemDialogBody({ item, onDone }: { item: MenuItem; onDone: () => void }
       <div className="flex flex-col gap-6">
         {item.image ? <ApiImage image={item.image} size="full" alt="" loading="eager" className="aspect-[16/9] w-full rounded-lg" /> : null}
         {description ? <p className="text-body text-ink-800">{description}</p> : null}
+        {item.offer ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-danger-tint px-4 py-3 text-body-lg font-semibold text-ink-900">
+            <OfferBadge offer={item.offer} />
+            <ItemPrice item={item} />
+            <OfferTime item={item} />
+          </div>
+        ) : item.upcomingOffer ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-surface-sunken px-4 py-3">
+            <OfferBadge offer={item.upcomingOffer} />
+            <OfferTime item={item} />
+          </div>
+        ) : null}
         <FormError message={error} />
         <AgeNotice minAge={item.minAge} />
 
@@ -127,7 +140,10 @@ function ItemDialogBody({ item, onDone }: { item: MenuItem; onDone: () => void }
               <label key={v.id} className={choiceRow}>
                 <input type="radio" name="variant" className="size-5 accent-brand-700" checked={variantId === v.id} onChange={() => setVariantId(v.id)} />
                 <span className="flex-1 text-body text-ink-900">{nameOf(locale, v)}</span>
-                <span className="tnum text-body text-ink-800">{formatMoney(v.priceOre, locale)}</span>
+                <span className="tnum text-body text-ink-800">
+                  {v.beforePriceOre ? <BeforePrice ore={v.beforePriceOre} className="mr-2 text-caption" /> : null}
+                  {formatMoney(v.priceOre, locale)}
+                </span>
               </label>
             ))}
           </fieldset>

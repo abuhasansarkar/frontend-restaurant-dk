@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { replaceEqualDeep, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Schemas } from '@/lib/api/client';
 import type { paths } from '@/lib/api/schema';
 import { useLocationState, type Mode } from './location';
+import { freshFor, refetchAt } from './offers';
 
 export type Cart = Schemas['Cart'];
 export type CartGroup = Cart['groups'][number];
@@ -12,14 +13,43 @@ export type CartLine = CartGroup['lines'][number];
 
 export const CART_KEY = ['cart'] as const;
 
+/** When the first offer in the cart ends (F42). A scheduled order keeps the price of its own time. */
+const nextOfferEnd = (cart: Cart | undefined) =>
+  cart?.groups
+    .filter((g) => !g.scheduledFor)
+    .flatMap((g) => g.lines.map((l) => l.offer?.endsAt))
+    .filter((at): at is string => !!at)
+    .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+
+/**
+ * The API reports a changed price once, and the cart is fetched often. What it said stays with the
+ * line while its price stays the same, so a customer cannot miss that an offer ended (F42).
+ */
+export function keepPriceNotices(old: Cart | undefined, next: Cart): Cart {
+  const before = old?.groups.flatMap((g) => g.issues.filter((i) => i.code === 'PRICE_CHANGED')) ?? [];
+  if (!before.length) return next;
+  return {
+    ...next,
+    groups: next.groups.map((g) => {
+      const kept = before.filter(
+        (i) =>
+          g.lines.some((l) => l.id === i.lineId && l.unitPriceOre === i.unitPriceOre) &&
+          !g.issues.some((n) => n.code === 'PRICE_CHANGED' && n.lineId === i.lineId),
+      );
+      return kept.length ? { ...g, issues: [...g.issues, ...kept] } : g;
+    }),
+  };
+}
+
 /** The cart (guest or signed-in): grouped per restaurant with live prices and issues. */
 export function useCart() {
   return useQuery({
     queryKey: CART_KEY,
     queryFn: async () => (await api.GET('/api/v1/cart')).data as Cart,
-    staleTime: 15_000,
+    structuralSharing: (old, next) => replaceEqualDeep(old, keepPriceNotices(old as Cart | undefined, next as Cart)),
+    staleTime: (query) => freshFor(15_000, nextOfferEnd(query.state.data), query.state.dataUpdatedAt),
     // F39: others add food to a running group order.
-    refetchInterval: (query) => (query.state.data?.groupOrders.some((g) => g.status === 'open') ? 10_000 : false),
+    refetchInterval: (query) => (query.state.data?.groupOrders.some((g) => g.status === 'open') ? 10_000 : refetchAt(nextOfferEnd(query.state.data))),
   });
 }
 

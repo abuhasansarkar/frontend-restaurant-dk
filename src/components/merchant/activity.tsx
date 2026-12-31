@@ -33,7 +33,7 @@ const AREAS = {
   orders: ['order.', 'payment.', 'shift.', 'terminal.', 'delivery.'],
   team: ['staff.'],
   settings: ['restaurant.', 'zone.', 'pos.', 'hours.'],
-  marketing: ['coupon.', 'review.'],
+  marketing: ['offer.', 'coupon.', 'review.'],
 } as const;
 type Area = 'all' | keyof typeof AREAS;
 const areaOf = (action: string): Area => (Object.keys(AREAS) as (keyof typeof AREAS)[]).find((a) => AREAS[a].some((p) => action.startsWith(p))) ?? 'all';
@@ -83,6 +83,8 @@ function entityHref(e: Entry, rid: string): string | null {
       return `/merchant/${rid}/menu/items/${e.entityId}`;
     case 'combo':
       return `/merchant/${rid}/menu/combos/${e.entityId}`;
+    case 'offer':
+      return `/merchant/${rid}/marketing/offers`;
     case 'coupon':
       return `/merchant/${rid}/marketing/coupons`;
     case 'delivery_zone':

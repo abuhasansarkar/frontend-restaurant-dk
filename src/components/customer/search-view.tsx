@@ -15,6 +15,7 @@ import { formatMoney, formatNumber } from '@/lib/format';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { AddressSearch } from './address-search';
 import { CuisineRail } from './cuisine-rail';
+import { OfferBadge } from './offer';
 import { RecentRail } from './recent-rail';
 import { RestaurantCard, RestaurantCardSkeleton } from './restaurant-card';
 
@@ -217,9 +218,8 @@ export function SearchView() {
                           <span className="text-body-lg font-semibold text-ink-900">{nameOf(locale, d)}</span>
                           <span className="text-caption text-ink-600">{t('customer.search.dishAt', { name: d.restaurant.name })}</span>
                           <span className="tnum mt-auto pt-1 font-semibold text-ink-900">
-                            {d.fromPriceOre < d.basePriceOre
-                              ? t('customer.restaurant.from', { price: formatMoney(d.fromPriceOre, locale) })
-                              : formatMoney(d.basePriceOre, locale)}
+                            {d.hasSizes ? t('customer.restaurant.from', { price: formatMoney(d.fromPriceOre, locale) }) : formatMoney(d.fromPriceOre, locale)}
+                            {d.onOffer ? <OfferBadge className="ml-2 align-middle" /> : null}
                           </span>
                         </Link>
                       </li>

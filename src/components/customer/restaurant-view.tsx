@@ -22,7 +22,7 @@ import { RestaurantCover, RestaurantLogo } from './restaurant-images';
 import { recentActions } from '@/lib/customer/recent';
 import { locationActions, useLocationState } from '@/lib/customer/location';
 import { descriptionOf, nameOf } from '@/lib/customer/localized';
-import { displayPrice, useMenu, useRestaurant, useReviews, type MenuCategory, type MenuItem, type PublicRestaurant } from '@/lib/customer/menu';
+import { useMenu, useRestaurant, useReviews, type MenuCategory, type MenuItem, type PublicRestaurant } from '@/lib/customer/menu';
 import { comboHasSupplements, type PublicCombo } from '@/lib/customer/combo';
 import { cn } from '@/lib/cn';
 import { formatDate, formatEtaRange, formatMoney, formatNumber, formatPhone, formatRating, formatTime } from '@/lib/format';
@@ -35,6 +35,7 @@ import { FavouriteButton } from './favourite-button';
 import { ComboDialog } from './combo-dialog';
 import { GroupOrderButton } from './group-order-panel';
 import { ItemDialog } from './item-dialog';
+import { ItemPrice, OfferBadge, OfferTime } from './offer';
 import { RestaurantRail } from './restaurant-rail';
 
 /** "10:00" → "10.00" in Danish, unchanged in English. */
@@ -358,6 +359,9 @@ interface MenuSection {
 }
 
 const COMBO_SECTION = 'combos';
+/** With the whole menu on offer, the strip on top shows only the first dishes. */
+const MAX_OFFER_CARDS = 12;
+const rail = '-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden';
 
 /** The menu with its dish dialogs; also on a group order's page, where "add" goes to the shared list. */
 export function Menu({ categories, combos, popular }: { categories: MenuCategory[]; combos: PublicCombo[]; popular: string[] }) {
@@ -367,7 +371,7 @@ export function Menu({ categories, combos, popular }: { categories: MenuCategory
   const debounced = useDebounced(query, 150);
   // `?item=<id>` (from search results) opens that dish straight away.
   const linkedItem = useSearchParams().get('item');
-  const [openItem, setOpenItem] = useState<MenuItem | null>(() => (linkedItem && categories.flatMap((c) => c.items).find((i) => i.id === linkedItem)) || null);
+  const [openItemId, setOpenItemId] = useState<string | null>(linkedItem);
   const [openCombo, setOpenCombo] = useState<PublicCombo | null>(null);
   const [active, setActive] = useState<string | null>(null);
 
@@ -401,6 +405,9 @@ export function Menu({ categories, combos, popular }: { categories: MenuCategory
   // "Populære retter" from real orders (the API sends the most ordered item ids); until a restaurant has
   // enough sales, "Udvalgte" falls back to the first dish with a photo per category (the restaurant's order).
   const itemsById = useMemo(() => new Map(categories.flatMap((c) => c.items.map((i) => [i.id, i] as const))), [categories]);
+  // Looked up again after every fetch: an open dish follows its price when an offer starts or ends.
+  const openItem = openItemId ? itemsById.get(openItemId) : undefined;
+  const onOffer = useMemo(() => [...itemsById.values()].filter((i) => i.offer).slice(0, MAX_OFFER_CARDS), [itemsById]);
   const { featured, isPopular } = useMemo(() => {
     const top = popular.map((id) => itemsById.get(id)).filter((i): i is MenuItem => !!i);
     if (top.length >= 3) return { featured: top, isPopular: true };
@@ -470,16 +477,31 @@ export function Menu({ categories, combos, popular }: { categories: MenuCategory
         ) : null}
       </div>
 
+      {!debounced.trim() && onOffer.length ? (
+        <section aria-labelledby="offers-title" className="flex flex-col gap-3">
+          <h2 id="offers-title" className="text-h2 font-bold text-ink-900">
+            {t('customer.offer.now')}
+          </h2>
+          <ul className={rail}>
+            {onOffer.map((item) => (
+              <li key={item.id} className="w-44 shrink-0 snap-start sm:w-52">
+                <FeaturedCard item={item} onOpen={() => setOpenItemId(item.id)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {!debounced.trim() && featured.length >= 3 ? (
         <section aria-labelledby="featured-title" className="flex flex-col gap-3">
           <h2 id="featured-title" className="text-h2 font-bold text-ink-900">
             {isPopular ? t('customer.restaurant.popular') : t('customer.restaurant.featured')}
           </h2>
           {isPopular ? <p className="-mt-2 text-caption text-ink-600">{t('customer.restaurant.popularHint')}</p> : null}
-          <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+          <ul className={rail}>
             {featured.map((item, i) => (
               <li key={item.id} className="w-44 shrink-0 snap-start sm:w-52">
-                <FeaturedCard item={item} rank={isPopular ? i + 1 : undefined} onOpen={() => setOpenItem(item)} />
+                <FeaturedCard item={item} rank={isPopular ? i + 1 : undefined} onOpen={() => setOpenItemId(item.id)} />
               </li>
             ))}
           </ul>
@@ -515,7 +537,7 @@ export function Menu({ categories, combos, popular }: { categories: MenuCategory
                 ))}
                 {c.items.map((item) => (
                   <li key={item.id}>
-                    <MenuItemRow item={item} onOpen={() => setOpenItem(item)} />
+                    <MenuItemRow item={item} onOpen={() => setOpenItemId(item.id)} />
                   </li>
                 ))}
               </ul>
@@ -524,7 +546,7 @@ export function Menu({ categories, combos, popular }: { categories: MenuCategory
         })
       )}
 
-      {openItem ? <ItemDialog item={openItem} open onOpenChange={(open) => !open && setOpenItem(null)} /> : null}
+      {openItem ? <ItemDialog item={openItem} open onOpenChange={(open) => !open && setOpenItemId(null)} /> : null}
       {openCombo ? <ComboDialog combo={openCombo} open onOpenChange={(open) => !open && setOpenCombo(null)} /> : null}
     </section>
   );
@@ -572,7 +594,6 @@ function QuickAdd({ item, onOpen, className }: { item: MenuItem; onOpen: () => v
 function FeaturedCard({ item, rank, onOpen }: { item: MenuItem; rank?: number; onOpen: () => void }) {
   const t = useT();
   const locale = useLocale();
-  const price = displayPrice(item);
   return (
     <div className="group relative h-full animate-rise-in transition-[translate] duration-300 ease-out-soft hover:-translate-y-0.5">
       <button
@@ -598,8 +619,10 @@ function FeaturedCard({ item, rank, onOpen }: { item: MenuItem; rank?: number; o
           <span className="line-clamp-2 text-body font-semibold text-ink-900">
             {nameOf(locale, item)} <AgeBadge minAge={item.minAge} />
           </span>
-          <span className="tnum mt-auto text-caption font-semibold text-ink-800">
-            {price.from ? t('customer.restaurant.from', { price: formatMoney(price.ore, locale) }) : formatMoney(price.ore, locale)}
+          {item.offer ? <OfferBadge offer={item.offer} className="my-0.5 self-start" /> : null}
+          <span className="mt-auto text-caption font-semibold text-ink-800">
+            <ItemPrice item={item} />
+            <OfferTime item={item} />
           </span>
         </span>
       </button>
@@ -612,7 +635,6 @@ function MenuItemRow({ item, onOpen }: { item: MenuItem; onOpen: () => void }) {
   const t = useT();
   const locale = useLocale();
   const mode = useLocationState()?.mode ?? 'delivery';
-  const price = displayPrice(item);
   const description = descriptionOf(locale, item);
   const notInMode = mode === 'delivery' ? !item.deliveryAllowed : !item.pickupAllowed;
   return (
@@ -632,14 +654,16 @@ function MenuItemRow({ item, onOpen }: { item: MenuItem; onOpen: () => void }) {
           </span>
           {description ? <span className="line-clamp-2 text-caption text-ink-600">{description}</span> : null}
           <span className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-            <span className="tnum text-body font-semibold text-ink-900">
-              {price.from ? t('customer.restaurant.from', { price: formatMoney(price.ore, locale) }) : formatMoney(price.ore, locale)}
+            <span className="text-body font-semibold text-ink-900">
+              <ItemPrice item={item} />
             </span>
+            {item.offer ? <OfferBadge offer={item.offer} /> : null}
             {notInMode ? (
               <Badge tone="neutral" size="sm">
                 {item.deliveryAllowed ? t('customer.restaurant.deliveryOnly') : t('customer.restaurant.pickupOnlyItem')}
               </Badge>
             ) : null}
+            <OfferTime item={item} className="w-full" />
           </span>
         </span>
         {item.image ? (

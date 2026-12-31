@@ -4,6 +4,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import type { paths } from '@/lib/api/schema';
+import { freshFor, refetchAt } from './offers';
 
 type Json<P extends keyof paths> = paths[P]['get'] extends { responses: { 200: { content: { 'application/json': infer T } } } } ? T : never;
 
@@ -31,12 +32,14 @@ export function useRestaurant(slug: string, at: { lat: number; lng: number } | n
 }
 
 /** The public menu: only items available now, with declared allergens. */
+/** Prices follow the clock (F42), so the menu is read again the moment one changes. */
 export function useMenu(slug: string) {
   return useQuery({
     queryKey: ['menu', slug],
     queryFn: async () => (await api.GET('/api/v1/restaurants/{slug}/menu', { params: { path: { slug } } })).data as PublicMenu,
     retry: noRetryOn404,
-    staleTime: 60_000,
+    staleTime: (query) => freshFor(60_000, query.state.data?.nextPriceChangeAt, query.state.dataUpdatedAt),
+    refetchInterval: (query) => refetchAt(query.state.data?.nextPriceChangeAt),
   });
 }
 
@@ -55,11 +58,9 @@ export function useReviews(slug: string, limit = 3) {
   });
 }
 
-/** The price shown on a menu row: the default variant, or "from" the cheapest. */
-export function displayPrice(item: MenuItem): { ore: number; from: boolean } {
-  if (item.variants.length > 1) {
-    const min = Math.min(...item.variants.map((v) => v.priceOre));
-    return { ore: item.fromPriceOre ?? min, from: true };
-  }
-  return { ore: item.variants[0]?.priceOre ?? item.priceOre, from: false };
+/** The price shown on a menu row: the default variant, or "from" the cheapest, with that one's before price (F42). */
+export function displayPrice(item: MenuItem): { ore: number; from: boolean; beforeOre?: number } {
+  const cheapest = item.variants.reduce<MenuItem['variants'][number] | undefined>((a, v) => (a && a.priceOre <= v.priceOre ? a : v), undefined);
+  const shown = cheapest ?? item;
+  return { ore: shown.priceOre, from: item.variants.length > 1, ...(shown.beforePriceOre ? { beforeOre: shown.beforePriceOre } : {}) };
 }

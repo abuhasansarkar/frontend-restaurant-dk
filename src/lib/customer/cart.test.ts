@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { restaurantToSwitch, sameAddress, type Cart } from './cart';
+import { keepPriceNotices, restaurantToSwitch, sameAddress, type Cart } from './cart';
 const cart = { address: { street: 'Vestergade', houseNo: '10', postcode: '5000' } } as Cart;
 it('checks the full house number and postcode before reusing a delivery address', () => {
   expect(sameAddress(cart, 'Vestergade 100, 5000 Odense C')).toBe(false);
@@ -29,4 +29,18 @@ it('leaves a restaurant that has the choice already, or was in the cart before, 
   expect(restaurantToSwitch(cartOf('delivery', line('b'), line('a')), { itemId: 'a' }, 'pickup')).toBeNull();
   // The same dish once more: its line grew from 1 to 2.
   expect(restaurantToSwitch(cartOf('delivery', line('a', 2)), { itemId: 'a', qty: 1 }, 'pickup')).toBeNull();
+});
+
+it('keeps a changed price in view while the line and that price are still there', () => {
+  const issue = (unitPriceOre: number) => ({ code: 'PRICE_CHANGED', blocking: false, lineId: 'l1', reason: 'OFFER_ENDED', unitPriceOre });
+  const priced = (unitPriceOre: number, ...issues: object[]) =>
+    ({ groups: [{ restaurant: { id: 'r1' }, lines: [{ id: 'l1', unitPriceOre }], issues }] }) as unknown as Cart;
+  const told = priced(12_900, issue(12_900));
+  expect(keepPriceNotices(undefined, told)).toBe(told);
+  // The next answer no longer says it.
+  expect(keepPriceNotices(told, priced(12_900)).groups[0]!.issues).toEqual([issue(12_900)]);
+  // Told again, changed again, or the line is gone: only what the API says.
+  expect(keepPriceNotices(told, told).groups[0]!.issues).toEqual([issue(12_900)]);
+  expect(keepPriceNotices(told, priced(9675)).groups[0]!.issues).toEqual([]);
+  expect(keepPriceNotices(told, { groups: [] } as unknown as Cart).groups).toEqual([]);
 });

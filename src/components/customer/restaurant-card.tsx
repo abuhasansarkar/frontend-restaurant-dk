@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Bike, Clock, Star, Store } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { OfferBadge } from './offer';
 import { RestaurantCover, RestaurantLogo } from './restaurant-images';
 import { nameOf } from '@/lib/customer/localized';
 import type { RestaurantCardData } from '@/lib/customer/restaurants';
@@ -52,6 +53,7 @@ export function RestaurantCard({
               {r.status.nextOpenAt ? t('customer.card.opensAt', { time: formatTime(r.status.nextOpenAt, locale) }) : t('customer.card.closed')}
             </Badge>
           ) : null}
+          {r.badges.includes('offer') ? <OfferBadge className="h-6 px-2.5 text-caption" /> : null}
           {r.badges.includes('free_delivery') ? <Badge tone="success">{t('customer.card.freeDelivery')}</Badge> : null}
           {!r.modes.delivery ? <Badge tone="transit">{t('customer.card.pickupOnly')}</Badge> : null}
         </div>

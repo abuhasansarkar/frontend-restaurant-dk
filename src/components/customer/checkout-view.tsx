@@ -25,6 +25,7 @@ import { customerErrorMessage } from '@/lib/customer/errors';
 import { comboPartsText } from '@/lib/customer/combo';
 import { groupOf, useSetGroupStatus } from '@/lib/customer/group-order';
 import { nameOf } from '@/lib/customer/localized';
+import { beforeTotalOre } from '@/lib/customer/offers';
 import { rewardText, useRewards } from '@/lib/customer/rewards';
 import { useHydrated } from '@/lib/use-hydrated';
 import { useLocationState } from '@/lib/customer/location';
@@ -34,7 +35,9 @@ import { formatDateTime, formatEtaRange, formatMoney } from '@/lib/format';
 import type { MessageKey } from '@/i18n/translate';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { AddressPill } from './address-pill';
+import { OfferSaving } from './cart-rail';
 import { useIssueText } from './cart-view';
+import { BeforePrice, OfferBadge } from './offer';
 import { PhoneVerify } from './phone-verify';
 
 interface GroupChoice {
@@ -74,6 +77,7 @@ const COUPON_CODES = [
   'COUPON_CUSTOMER_LIMIT_REACHED',
   'COUPON_NOT_ELIGIBLE',
   'COUPON_FULFILMENT_NOT_ALLOWED',
+  'COUPON_NOT_FOR_OFFERS',
 ] as const;
 
 const PLACE_ERRORS: Partial<Record<string, MessageKey>> = {
@@ -181,7 +185,8 @@ export function CheckoutView() {
       }
     : null;
   const a = cart.data?.address;
-  const quote = useQuote(quoteBody, a ? `${a.darId}|${a.floor ?? ''}|${a.door ?? ''}` : null);
+  const cartKey = groups.flatMap((g) => g.lines.map((l) => `${l.id}:${l.lineTotalOre}`)).join();
+  const quote = useQuote(quoteBody, a ? `${a.darId}|${a.floor ?? ''}|${a.door ?? ''}` : null, cartKey);
 
   if (done) return <FullPageLoading />;
   if (checking || cart.isPending || session.isPending || !hydrated) return <CheckoutSkeleton />;
@@ -636,7 +641,9 @@ function GroupSection({
     );
   }
 
-  const issues = (quote?.issues ?? group.issues) as CartGroup['issues'];
+  // Changed prices are reported to the cart only (lib/customer/cart.ts keeps them).
+  const isNotice = (i: CartGroup['issues'][number]) => i.code === 'PRICE_CHANGED';
+  const issues = [...group.issues.filter(isNotice), ...((quote?.issues ?? group.issues) as CartGroup['issues']).filter((i) => !isNotice(i))];
   const methodHint = (m: PaymentMethod) =>
     m === 'pay_on_delivery'
       ? t('customer.checkout.payOnDeliveryHint')
@@ -825,6 +832,7 @@ function GroupSection({
             ))}
           </ul>
         ) : null}
+        {quote?.coupon?.offersExcluded ? <p className="text-caption text-ink-600">{t('customer.checkout.couponNotOffers')}</p> : null}
         {choice.coupon && quote?.couponError ? (
           <p role="alert" className="text-caption text-danger-ink">
             {couponText(quote.couponError.code, quote.couponError.minSubtotalOre)}
@@ -875,14 +883,19 @@ function QuoteSummary({ quote: q, lines }: { quote: QuoteGroup; lines: CartGroup
             ...line.options.map((o) => nameOf(locale, o)),
             comboPartsText(locale, line.combo),
           ].filter(Boolean);
+          const before = beforeTotalOre(line);
           return (
             <li key={line.id} className="tnum flex justify-between gap-3">
               <span className="min-w-0">
                 {line.qty} × {nameOf(locale, line)}
                 {line.forName ? <span className="block font-semibold text-brand-800">{t('customer.group.for', { name: line.forName })}</span> : null}
                 {details.length ? <span className="block text-ink-600">{details.join(', ')}</span> : null}
+                {line.offer ? <OfferBadge offer={line.offer} className="mt-0.5 flex w-fit" /> : null}
               </span>
-              <span className="shrink-0">{formatMoney(line.lineTotalOre, locale)}</span>
+              <span className="shrink-0 text-right">
+                {formatMoney(line.lineTotalOre, locale)}
+                {before ? <BeforePrice ore={before} className="block" /> : null}
+              </span>
             </li>
           );
         })}
@@ -897,6 +910,7 @@ function QuoteSummary({ quote: q, lines }: { quote: QuoteGroup; lines: CartGroup
           <dd>{formatMoney(q.totalOre, locale)}</dd>
         </div>
       </dl>
+      <OfferSaving lines={lines} />
       {vat ? <p className="text-caption text-ink-600">{t('customer.checkout.vat', { amount: formatMoney(vat, locale) })}</p> : null}
     </div>
   );

@@ -4,6 +4,7 @@ import {
   Bell,
   BellRing,
   Bike,
+  CalendarClock,
   Check,
   ChefHat,
   Circle,
@@ -110,6 +111,14 @@ export const STATUS_MAP = {
     expired: s('neutral', CircleX),
     used_up: s('neutral', CircleDashed),
     inactive: s('neutral', Circle),
+  },
+  /** Timed offers (F42); follows the clock. */
+  offer: {
+    running: s('success', CircleCheck),
+    today: s('progress', Clock),
+    scheduled: s('progress', CalendarClock),
+    paused: s('warning', Pause),
+    ended: s('neutral', CircleX),
   },
   membership: {
     active: s('success', CircleCheck),

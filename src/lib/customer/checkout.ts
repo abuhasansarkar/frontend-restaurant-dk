@@ -13,10 +13,14 @@ export type PlaceBody = NonNullable<paths['/api/v1/checkouts']['post']['requestB
 export type QuoteBody = NonNullable<paths['/api/v1/checkouts/quote']['post']['requestBody']>['content']['application/json'];
 export type PlaceResult = Checkout & { paymentSession?: Schemas['PaymentSession'] | null };
 
-/** Totals, fees, VAT, coupons and issues for the groups as chosen right now (no writes). */
-export function useQuote(body: QuoteBody | null, addressKey: string | null) {
+/**
+ * Totals, fees, VAT, coupons and issues for the groups as chosen right now (no writes).
+ * `cartKey`: what the cart's food costs. When it changes (an offer ended, F42) the total
+ * is asked for again at once.
+ */
+export function useQuote(body: QuoteBody | null, addressKey: string | null, cartKey: string) {
   return useQuery({
-    queryKey: ['quote', body, addressKey],
+    queryKey: ['quote', body, addressKey, cartKey],
     enabled: !!body && body.groups.length > 0,
     queryFn: async () => (await api.POST('/api/v1/checkouts/quote', { body: body! })).data as Quote,
     placeholderData: keepPreviousData,

@@ -26,10 +26,12 @@ import {
   type GroupOrder,
 } from '@/lib/customer/group-order';
 import { nameOf } from '@/lib/customer/localized';
+import { beforeTotalOre } from '@/lib/customer/offers';
 import { useMenu } from '@/lib/customer/menu';
 import { useHydrated } from '@/lib/use-hydrated';
 import { formatMoney } from '@/lib/format';
 import { useHref, useLocale, useT } from '@/i18n/client';
+import { BeforePrice, OfferBadge } from './offer';
 import { QtyStepper } from './qty-stepper';
 import { Menu, MenuSkeleton } from './restaurant-view';
 
@@ -177,8 +179,12 @@ function SharedList({ token, group: g }: { token: string; group: GroupOrder }) {
                             {mine && g.status === 'open' ? '' : `${line.qty} × `}
                             {name}
                           </span>
-                          <span className="shrink-0">{formatMoney(line.lineTotalOre, locale)}</span>
+                          <span className="shrink-0 text-right">
+                            {formatMoney(line.lineTotalOre, locale)}
+                            {beforeTotalOre(line) ? <BeforePrice ore={beforeTotalOre(line)!} className="block text-caption" /> : null}
+                          </span>
                         </div>
+                        {line.offer ? <OfferBadge offer={line.offer} /> : null}
                         {details ? <p className="text-caption text-ink-600">{details}</p> : null}
                         {line.note ? <p className="text-caption italic text-ink-600">“{line.note}”</p> : null}
                         {!line.available ? <p className="text-caption font-semibold text-danger-ink">{t('customer.cart.unavailable')}</p> : null}

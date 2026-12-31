@@ -26,6 +26,7 @@ const SIGNATURES: Partial<Record<StatusDomain, string[]>> = {
   restaurant: ['draft', 'live', 'paused', 'suspended'],
   review: ['published', 'reported', 'hidden'],
   complaint: ['in_progress', 'resolved'],
+  offer: ['running', 'today', 'ended'],
   outbox: ['pending', 'published', 'dead'],
 };
 

@@ -8797,6 +8797,672 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/merchant/restaurants/{restaurantId}/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The restaurant’s offers, newest first
+         * @description Timed offers (F42): a lower price on chosen items, on chosen days and hours, without a code. First and last day are required (at most 92 days); at most 3 daily windows. The price at the order’s time counts (scheduled orders: the scheduled time). Extras are not discounted; overlapping offers do not add up, the lowest price wins; combos keep their own price. The restaurant funds it. Changes are audited. Owners and managers.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Offers */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["Offer"][];
+                        };
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, MERCHANT_SUSPENDED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create an offer
+         * @description Timed offers (F42): a lower price on chosen items, on chosen days and hours, without a code. First and last day are required (at most 92 days); at most 3 daily windows. The price at the order’s time counts (scheduled orders: the scheduled time). Extras are not discounted; overlapping offers do not add up, the lowest price wins; combos keep their own price. The restaurant funds it. Changes are audited. Owners and managers.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        nameDa: string;
+                        nameEn?: string | null;
+                        /** @enum {string} */
+                        kind: "percent" | "amount" | "price";
+                        percent?: number | null;
+                        amountOre?: number | null;
+                        items: {
+                            /** Format: uuid */
+                            itemId: string;
+                            /** Format: uuid */
+                            variantId?: string | null;
+                            priceOre?: number | null;
+                        }[];
+                        /** Format: date */
+                        startsOn: string;
+                        /** Format: date */
+                        endsOn: string;
+                        weekdays?: number[] | null;
+                        windows?: {
+                            from: string;
+                            until: string;
+                        }[];
+                        combineWithCoupons?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Offer"];
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, MERCHANT_SUSPENDED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description OFFER_LIMIT */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description OFFER_NOT_LOWER (`items`: the prices the offer would not lower) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchant/restaurants/{restaurantId}/offers/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * What an offer would do: prices, before prices and warnings (nothing is saved)
+         * @description Timed offers (F42): a lower price on chosen items, on chosen days and hours, without a code. First and last day are required (at most 92 days); at most 3 daily windows. The price at the order’s time counts (scheduled orders: the scheduled time). Extras are not discounted; overlapping offers do not add up, the lowest price wins; combos keep their own price. The restaurant funds it. Changes are audited. Owners and managers.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        kind: "percent" | "amount" | "price";
+                        percent?: number | null;
+                        amountOre?: number | null;
+                        items: {
+                            /** Format: uuid */
+                            itemId: string;
+                            /** Format: uuid */
+                            variantId?: string | null;
+                            priceOre?: number | null;
+                        }[];
+                        /** Format: date */
+                        startsOn: string;
+                        /** Format: date */
+                        endsOn: string;
+                        weekdays?: number[] | null;
+                        windows?: {
+                            from: string;
+                            until: string;
+                        }[];
+                        /** Format: uuid */
+                        offerId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Preview */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OfferPreview"];
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, MERCHANT_SUSPENDED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchant/restaurants/{restaurantId}/offers/{offerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An offer
+         * @description Timed offers (F42): a lower price on chosen items, on chosen days and hours, without a code. First and last day are required (at most 92 days); at most 3 daily windows. The price at the order’s time counts (scheduled orders: the scheduled time). Extras are not discounted; overlapping offers do not add up, the lowest price wins; combos keep their own price. The restaurant funds it. Changes are audited. Owners and managers.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                    offerId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Offer */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Offer"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, MERCHANT_SUSPENDED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /**
+         * Delete an offer (placed orders keep their price)
+         * @description Timed offers (F42): a lower price on chosen items, on chosen days and hours, without a code. First and last day are required (at most 92 days); at most 3 daily windows. The price at the order’s time counts (scheduled orders: the scheduled time). Extras are not discounted; overlapping offers do not add up, the lowest price wins; combos keep their own price. The restaurant funds it. Changes are audited. Owners and managers.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                    offerId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, MERCHANT_SUSPENDED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Change an offer (once it has begun: its name, last day, hours and coupon switch)
+         * @description Timed offers (F42): a lower price on chosen items, on chosen days and hours, without a code. First and last day are required (at most 92 days); at most 3 daily windows. The price at the order’s time counts (scheduled orders: the scheduled time). Extras are not discounted; overlapping offers do not add up, the lowest price wins; combos keep their own price. The restaurant funds it. Changes are audited. Owners and managers.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                    offerId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        version: number;
+                        nameDa?: string;
+                        nameEn?: string | null;
+                        /** @enum {string} */
+                        kind?: "percent" | "amount" | "price";
+                        percent?: number | null;
+                        amountOre?: number | null;
+                        items?: {
+                            /** Format: uuid */
+                            itemId: string;
+                            /** Format: uuid */
+                            variantId?: string | null;
+                            priceOre?: number | null;
+                        }[];
+                        /** Format: date */
+                        startsOn?: string;
+                        /** Format: date */
+                        endsOn?: string;
+                        weekdays?: number[] | null;
+                        windows?: {
+                            from: string;
+                            until: string;
+                        }[];
+                        combineWithCoupons?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Offer"];
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, MERCHANT_SUSPENDED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description VERSION_CONFLICT, OFFER_STARTED, OFFER_ENDED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description OFFER_NOT_LOWER (`items`: the prices the offer would not lower) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/merchant/restaurants/{restaurantId}/offers/{offerId}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pause an offer: normal prices apply at once
+         * @description Timed offers (F42): a lower price on chosen items, on chosen days and hours, without a code. First and last day are required (at most 92 days); at most 3 daily windows. The price at the order’s time counts (scheduled orders: the scheduled time). Extras are not discounted; overlapping offers do not add up, the lowest price wins; combos keep their own price. The restaurant funds it. Changes are audited. Owners and managers.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                    offerId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Offer */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Offer"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, MERCHANT_SUSPENDED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description OFFER_ENDED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchant/restaurants/{restaurantId}/offers/{offerId}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resume a paused offer
+         * @description Timed offers (F42): a lower price on chosen items, on chosen days and hours, without a code. First and last day are required (at most 92 days); at most 3 daily windows. The price at the order’s time counts (scheduled orders: the scheduled time). Extras are not discounted; overlapping offers do not add up, the lowest price wins; combos keep their own price. The restaurant funds it. Changes are audited. Owners and managers.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    restaurantId: string;
+                    offerId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Offer */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Offer"];
+                    };
+                };
+                /** @description UNAUTHORIZED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description FORBIDDEN, MERCHANT_SUSPENDED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description OFFER_ENDED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/restaurants": {
         parameters: {
             query?: never;
@@ -9818,6 +10484,7 @@ export interface paths {
                                 available: boolean;
                                 unitPriceOre: number | null;
                                 lineTotalOre: number;
+                                offer: components["schemas"]["LineOffer"] & (Record<string, never> | null);
                             }[];
                             subtotalOre: number;
                             key: string;
@@ -10274,7 +10941,7 @@ export interface paths {
                         "application/problem+json": components["schemas"]["Problem"];
                     };
                 };
-                /** @description CHECKOUT_INVALID (groups[] with restaurantId and issues[]), CART_EMPTY, IDEMPOTENCY_KEY_REUSED; AGE_CONFIRMATION_REQUIRED (`minAge`; F37: send `ageConfirmed: true`), F27 coupon codes with `restaurantId`: COUPON_INACTIVE, COUPON_EXPIRED, COUPON_NOT_STARTED, COUPON_MIN_ORDER_NOT_MET (`minSubtotalOre`), COUPON_USAGE_LIMIT_REACHED, COUPON_CUSTOMER_LIMIT_REACHED, COUPON_NOT_ELIGIBLE, COUPON_FULFILMENT_NOT_ALLOWED. A refused coupon places nothing. */
+                /** @description CHECKOUT_INVALID (groups[] with restaurantId and issues[]), CART_EMPTY, IDEMPOTENCY_KEY_REUSED; AGE_CONFIRMATION_REQUIRED (`minAge`; F37: send `ageConfirmed: true`), F27 coupon codes with `restaurantId`: COUPON_INACTIVE, COUPON_EXPIRED, COUPON_NOT_STARTED, COUPON_MIN_ORDER_NOT_MET (`minSubtotalOre`), COUPON_USAGE_LIMIT_REACHED, COUPON_CUSTOMER_LIMIT_REACHED, COUPON_NOT_ELIGIBLE, COUPON_FULFILMENT_NOT_ALLOWED, COUPON_NOT_FOR_OFFERS (F42: too little that is not on offer). A refused coupon places nothing. */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -19885,7 +20552,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    key: "checkout.max_restaurants" | "checkout.cod_max_open_checkouts" | "checkout.first_order_max_ore" | "orders.ack_escalation_minutes" | "orders.auto_expire_minutes" | "discovery.pickup_radius_m" | "discovery.delivery_speed_kmh" | "platform.maintenance" | "payments.online_enabled" | "orders.age_restricted_enabled" | "app.android_min_build" | "app.android_latest_build" | "app.ios_min_build" | "app.ios_latest_build" | "dac7.consideration_basis" | "dac7.period_date" | "dac7.exclusions";
+                    key: "checkout.max_restaurants" | "checkout.cod_max_open_checkouts" | "checkout.first_order_max_ore" | "orders.ack_escalation_minutes" | "orders.auto_expire_minutes" | "discovery.pickup_radius_m" | "discovery.delivery_speed_kmh" | "platform.maintenance" | "payments.online_enabled" | "orders.age_restricted_enabled" | "offers.before_price_days" | "app.android_min_build" | "app.android_latest_build" | "app.ios_min_build" | "app.ios_latest_build" | "dac7.consideration_basis" | "dac7.period_date" | "dac7.exclusions";
                 };
                 cookie?: never;
             };
@@ -25677,7 +26344,37 @@ export interface components {
                     nameEn: string | null;
                     descriptionDa: string | null;
                     descriptionEn: string | null;
+                    /** @description What it costs now: the offer price while an offer runs (F42) */
                     priceOre: number;
+                    /** @description ⚖️ F42: the price that may be struck through (the lowest of the 30 days before the offer). Absent: show no before price and no percentage. */
+                    beforePriceOre?: number;
+                    /** @description F42: running now on the item, or on one of its sizes */
+                    offer?: {
+                        /** Format: uuid */
+                        id: string;
+                        nameDa: string;
+                        nameEn: string | null;
+                        /**
+                         * Format: date-time
+                         * @description When the offer price ends (today’s hours)
+                         */
+                        endsAt: string;
+                    };
+                    /** @description F42: starts later today */
+                    upcomingOffer?: {
+                        /** Format: uuid */
+                        id: string;
+                        nameDa: string;
+                        nameEn: string | null;
+                        /**
+                         * Format: date-time
+                         * @description When the offer price ends (today’s hours)
+                         */
+                        endsAt: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        priceOre: number;
+                    };
                     dietaryFlags: string[];
                     allergens: {
                         /** @enum {string} */
@@ -25699,6 +26396,8 @@ export interface components {
                         nameEn: string | null;
                         priceOre: number;
                         isDefault: boolean;
+                        /** @description ⚖️ F42: the price that may be struck through (the lowest of the 30 days before the offer). Absent: show no before price and no percentage. */
+                        beforePriceOre?: number;
                     }[];
                     modifierGroups: {
                         /** Format: uuid */
@@ -25723,6 +26422,11 @@ export interface components {
             combos?: components["schemas"]["PublicCombo"][];
             /** @description Absent without sales data: ids of the items included in the most orders over the last 30 days (at least 3 orders each, at most 6), most ordered first. Only items currently on the returned menu. */
             popular?: string[];
+            /**
+             * Format: date-time
+             * @description F42: when an offer starts or ends next. Fetch the menu again then. Absent when no offer is running or coming.
+             */
+            nextPriceChangeAt?: string;
             /** @description Only when `dietary` or `excludeAllergens` is used: the filters rely on the restaurant’s own declarations and are not a medical guarantee. */
             notice?: {
                 da: string;
@@ -25910,6 +26614,125 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        Offer: {
+            /** Format: uuid */
+            id: string;
+            nameDa: string;
+            nameEn: string | null;
+            /** @enum {string} */
+            kind: "percent" | "amount" | "price";
+            percent: number | null;
+            amountOre: number | null;
+            /** Format: date */
+            startsOn: string;
+            /**
+             * Format: date
+             * @description Included
+             */
+            endsOn: string;
+            /** @description ISO weekdays (1 = Monday); null = every day */
+            weekdays: number[] | null;
+            /** @description Daily hours, Copenhagen time; empty = all day. The end is exclusive. 22:00–02:00 belongs to the day it begins. */
+            windows: {
+                from: string;
+                until: string;
+            }[];
+            combineWithCoupons: boolean;
+            items: {
+                /** Format: uuid */
+                itemId: string;
+                /** Format: uuid */
+                variantId: string | null;
+                priceOre: number | null;
+            }[];
+            lines: {
+                /** Format: uuid */
+                itemId: string;
+                /** Format: uuid */
+                variantId: string | null;
+                nameDa: string;
+                nameEn: string | null;
+                variantNameDa: string | null;
+                variantNameEn: string | null;
+                normalPriceOre: number;
+                /** @description Null: the offer does not lower this price (any more), so it does not apply */
+                offerPriceOre: number | null;
+            }[];
+            /** @enum {string} */
+            status: "running" | "today" | "scheduled" | "paused" | "ended";
+            /** @description It has run: only its name, last day, hours, weekdays and coupon switch can change */
+            begun: boolean;
+            /** @description The hours running now, or the next ones */
+            period: {
+                /** Format: date-time */
+                startsAt: string;
+                /** Format: date-time */
+                endsAt: string;
+            } | null;
+            /** @description Orders with it that were not rejected, cancelled or unpaid */
+            stats: {
+                orders: number;
+                qty: number;
+                salesOre: number;
+                /** @description Off the normal prices */
+                discountOre: number;
+            };
+            /** @description Send it back with PATCH */
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        OfferPreview: {
+            lines: {
+                /** Format: uuid */
+                itemId: string;
+                /** Format: uuid */
+                variantId: string | null;
+                nameDa: string;
+                nameEn: string | null;
+                variantNameDa: string | null;
+                variantNameEn: string | null;
+                normalPriceOre: number;
+                /** @description Null: the offer does not lower this price (any more), so it does not apply */
+                offerPriceOre: number | null;
+                /** @description ⚖️ The price customers would see struck through; null = none */
+                beforePriceOre: number | null;
+            }[];
+            first: {
+                /** Format: date-time */
+                startsAt: string;
+                /** Format: date-time */
+                endsAt: string;
+            } | null;
+            warnings: ({
+                /** @enum {string} */
+                code: "OVERLAPS";
+                offers: {
+                    /** Format: uuid */
+                    id: string;
+                    nameDa: string;
+                    nameEn: string | null;
+                }[];
+            } | {
+                /** @enum {string} */
+                code: "CLOSED";
+                dates: string[];
+                all: boolean;
+            } | {
+                /** @enum {string} */
+                code: "NO_BEFORE_PRICE";
+                /** @enum {string} */
+                reason: "HISTORY" | "NOT_LOWER";
+                itemIds: string[];
+            } | {
+                /** @enum {string} */
+                code: "BEFORE_PRICE_ENDS";
+                /** Format: date */
+                date: string;
+            })[];
+        };
         RestaurantCard: {
             /** Format: uuid */
             id: string;
@@ -25955,7 +26778,8 @@ export interface components {
             minOrderOre: number | null;
             etaMin: number;
             etaMax: number;
-            badges: "free_delivery"[];
+            /** @description offer (F42): something on the menu is on offer right now */
+            badges: ("free_delivery" | "offer")[];
         };
         RestaurantList: {
             items: components["schemas"]["RestaurantCard"][];
@@ -25974,8 +26798,11 @@ export interface components {
                     nameDa: string;
                     nameEn: string | null;
                     basePriceOre: number;
-                    /** @description Lowest variant price, or the base price without variants (no modifiers) */
+                    /** @description Lowest variant price, or the base price without variants (no modifiers); an offer price while the offer runs (F42) */
                     fromPriceOre: number;
+                    onOffer: boolean;
+                    /** @description `fromPriceOre` is a “from” price */
+                    hasSizes: boolean;
                 }[];
             }[];
             total: number;
@@ -25987,7 +26814,7 @@ export interface components {
             blocking: boolean;
             /** Format: uuid */
             lineId?: string;
-            /** @description ITEM_UNAVAILABLE: REMOVED, UNAVAILABLE, SOLD_OUT, OUTSIDE_HOURS, NOT_FOR_DELIVERY, NOT_FOR_PICKUP, VARIANT_REMOVED, AGE_RESTRICTED (F37: the platform does not sell 16+/18+ items online). MODIFIER_INVALID: OPTION_REMOVED, OPTION_NOT_ALLOWED, OPTION_UNAVAILABLE, GROUP_MIN, GROUP_MAX. */
+            /** @description ITEM_UNAVAILABLE: REMOVED, UNAVAILABLE, SOLD_OUT, OUTSIDE_HOURS, NOT_FOR_DELIVERY, NOT_FOR_PICKUP, VARIANT_REMOVED, AGE_RESTRICTED (F37: the platform does not sell 16+/18+ items online). MODIFIER_INVALID: OPTION_REMOVED, OPTION_NOT_ALLOWED, OPTION_UNAVAILABLE, GROUP_MIN, GROUP_MAX. PRICE_CHANGED: OFFER_ENDED (F42) when the price seen was an offer’s. */
             reason?: string;
             /** Format: uuid */
             groupId?: string;
@@ -25996,6 +26823,22 @@ export interface components {
             nextOpenAt?: string | null;
             previousUnitPriceOre?: number;
             unitPriceOre?: number;
+            /** @description F42: PRICE_CHANGED with reason OFFER_ENDED: the offer that ended */
+            offer?: {
+                nameDa: string;
+                nameEn: string | null;
+            };
+        };
+        LineOffer: {
+            nameDa: string;
+            nameEn: string | null;
+            /** @description ⚖️ The price that may be struck through (extras included): the lowest of the 30 days before the offer. Null: show no before price and no saving. */
+            beforeUnitPriceOre: number | null;
+            /**
+             * Format: date-time
+             * @description When the offer price ends
+             */
+            endsAt: string | null;
         };
         Cart: {
             address: {
@@ -26066,6 +26909,7 @@ export interface components {
                     minAge: number | null;
                     unitPriceOre: number | null;
                     lineTotalOre: number;
+                    offer: components["schemas"]["LineOffer"] & (Record<string, never> | null);
                 }[];
                 /** @description Available lines only */
                 subtotalOre: number;
@@ -26152,6 +26996,7 @@ export interface components {
                 available: boolean;
                 unitPriceOre: number | null;
                 lineTotalOre: number;
+                offer: components["schemas"]["LineOffer"] & (Record<string, never> | null);
             }[];
             subtotalOre: number;
         };
@@ -26209,6 +27054,7 @@ export interface components {
                     minAge: number | null;
                     unitPriceOre: number | null;
                     lineTotalOre: number;
+                    offer: components["schemas"]["LineOffer"] & (Record<string, never> | null);
                 }[];
                 itemsSubtotalOre: number;
                 deliveryFeeOre: number;
@@ -26230,11 +27076,13 @@ export interface components {
                 coupon: {
                     code: string;
                     discountOre: number;
+                    /** @description F42: items on offer in this group did not count for the coupon */
+                    offersExcluded: boolean;
                 } | null;
                 /** @description F27: why the code does not apply (the group is not orderable with it). Remove the code or fix the order. Per-customer and first-order rules are checked only once the phone is known. */
                 couponError: {
                     /**
-                     * @description COUPON_NOT_FOUND, COUPON_INACTIVE, COUPON_EXPIRED, COUPON_NOT_STARTED, COUPON_MIN_ORDER_NOT_MET, COUPON_USAGE_LIMIT_REACHED, COUPON_CUSTOMER_LIMIT_REACHED, COUPON_NOT_ELIGIBLE, COUPON_FULFILMENT_NOT_ALLOWED
+                     * @description COUPON_NOT_FOUND, COUPON_INACTIVE, COUPON_EXPIRED, COUPON_NOT_STARTED, COUPON_MIN_ORDER_NOT_MET, COUPON_USAGE_LIMIT_REACHED, COUPON_CUSTOMER_LIMIT_REACHED, COUPON_NOT_ELIGIBLE, COUPON_FULFILMENT_NOT_ALLOWED, COUPON_NOT_FOR_OFFERS (F42: too little that is not on offer)
                      * @example COUPON_MIN_ORDER_NOT_MET
                      */
                     code: string;
@@ -26366,6 +27214,13 @@ export interface components {
                     qty: number;
                     unitPriceOre: number;
                     lineTotalOre: number;
+                    /** @description F42: the offer it was bought on, as it was then */
+                    offer: {
+                        nameDa: string;
+                        nameEn: string | null;
+                        /** @description ⚖️ The price that may be struck through (extras included): the lowest of the 30 days before the offer. Null: show no before price and no saving. */
+                        beforeUnitPriceOre: number | null;
+                    } | null;
                     vatRateBp: number;
                     note: string | null;
                     allergens: {
@@ -27160,7 +28015,7 @@ export interface components {
         };
         AppSetting: {
             /** @enum {string} */
-            key: "checkout.max_restaurants" | "checkout.cod_max_open_checkouts" | "checkout.first_order_max_ore" | "orders.ack_escalation_minutes" | "orders.auto_expire_minutes" | "discovery.pickup_radius_m" | "discovery.delivery_speed_kmh" | "platform.maintenance" | "payments.online_enabled" | "orders.age_restricted_enabled" | "app.android_min_build" | "app.android_latest_build" | "app.ios_min_build" | "app.ios_latest_build" | "dac7.consideration_basis" | "dac7.period_date" | "dac7.exclusions";
+            key: "checkout.max_restaurants" | "checkout.cod_max_open_checkouts" | "checkout.first_order_max_ore" | "orders.ack_escalation_minutes" | "orders.auto_expire_minutes" | "discovery.pickup_radius_m" | "discovery.delivery_speed_kmh" | "platform.maintenance" | "payments.online_enabled" | "orders.age_restricted_enabled" | "offers.before_price_days" | "app.android_min_build" | "app.android_latest_build" | "app.ios_min_build" | "app.ios_latest_build" | "dac7.consideration_basis" | "dac7.period_date" | "dac7.exclusions";
             value: number;
             default: number;
             min: number;

@@ -1,10 +1,10 @@
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { apiOf, AUTH, DEMO, hideDevOverlay, type Call } from './helpers';
+import { apiOf, AUTH, DEMO, expectAccessible, hideDevOverlay, type Call } from './helpers';
 
 /**
  * Merchant back office, as the owner, against the live dev backend: the menu item editor, menu
- * import, coupons, delivery zones, the team, special days and pause. Each test creates its own
+ * import, timed offers, coupons, delivery zones, the team, special days and pause. Each test creates its own
  * "E2E" records, removes them again, and first clears what an interrupted run left behind.
  */
 
@@ -167,6 +167,67 @@ test.describe('menu', () => {
 test.describe('marketing', () => {
   type Coupon = { id: string; code: string; type: string; percent: number | null; maxDiscountOre: number | null; active: boolean; status: string };
   const coupons = async () => (await api<{ items: Coupon[] }>('GET', `${R}/coupons`)).items;
+
+  test('a timed offer is created, shown to customers, paused and deleted (F42)', async ({ page, browser }, info) => {
+    type Offer = {
+      id: string;
+      nameDa: string;
+      status: string;
+      kind: string;
+      percent: number | null;
+      lines: { itemId: string; offerPriceOre: number | null }[];
+    };
+    const offers = async () => (await api<{ items: Offer[] }>('GET', `${R}/offers`)).items;
+    for (const o of (await offers()).filter((o) => o.nameDa.startsWith('E2E'))) await api('DELETE', `${R}/offers/${o.id}`);
+    const dish = (await items()).find((i) => i.allergensDeclared && !i.variants.length && i.basePriceOre >= 2000)!;
+
+    await page.goto(`/merchant/${RID}/marketing/offers`);
+    await page.getByRole('button', { name: 'Nyt tilbud' }).first().click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Opret tilbud' }).click();
+    await expect(dialog).toContainText('Vælg mindst én ret.');
+    await dialog.getByRole('textbox', { name: /^Navn, som kunden ser/ }).fill('E2E happy hour');
+    await dialog.getByRole('searchbox', { name: 'Søg ret eller kategori' }).fill(dish.nameDa);
+    await dialog.getByRole('checkbox', { name: dish.nameDa, exact: true }).click();
+    await dialog.getByRole('textbox', { name: /^Rabat i procent/ }).fill('50');
+    await dialog.getByRole('button', { name: '7 dage' }).click();
+    // The sample a customer will see comes from the server before anything is saved.
+    await expect(dialog.getByRole('region', { name: 'Sådan ser kunden det' })).toContainText('50 % rabat · 1 ret');
+    await expect(dialog.getByRole('region', { name: 'Sådan ser kunden det' })).toContainText(dish.nameDa);
+    await expectAccessible(page);
+    await dialog.getByRole('button', { name: 'Opret tilbud' }).click();
+    await expect(page.getByText('E2E happy hour er oprettet')).toBeVisible();
+    const created = (await offers()).find((o) => o.nameDa === 'E2E happy hour')!;
+    const offerPriceOre = Math.floor((dish.basePriceOre + 1) / 2);
+    expect(created).toMatchObject({ kind: 'percent', percent: 50, status: 'running', lines: [{ itemId: dish.id, offerPriceOre }] });
+
+    const guest = await browser.newContext({ baseURL: String(info.project.use.baseURL), locale: 'da-DK', serviceWorkers: 'block' });
+    try {
+      const customer = await guest.newPage();
+      await customer.goto(`/r/${DEMO.restaurantSlug}?item=${dish.id}`);
+      await expect(customer.getByRole('dialog')).toContainText('E2E happy hour');
+      await customer.keyboard.press('Escape');
+      const strip = customer.getByRole('region', { name: 'Tilbud lige nu' });
+      await expect(strip).toContainText(dish.nameDa);
+      await expect(strip).toContainText('Til og med');
+      await expectAccessible(customer);
+    } finally {
+      await guest.close();
+    }
+
+    await page.getByRole('button', { name: 'Sæt E2E happy hour på pause' }).click();
+    await expect(page.getByText('E2E happy hour er på pause')).toBeVisible();
+    expect((await offers()).find((o) => o.id === created.id)?.status).toBe('paused');
+    // Its price and dishes are evidence for later before prices: only the rest can still change.
+    await page.getByRole('button', { name: 'Redigér E2E happy hour' }).click();
+    await expect(dialog.getByRole('textbox', { name: /^Rabat i procent/ })).toBeDisabled();
+    await page.keyboard.press('Escape');
+
+    await page.getByRole('button', { name: 'Slet E2E happy hour' }).click();
+    await topDialog(page).getByRole('button', { name: 'Slet tilbud' }).click();
+    await expect(page.getByText('E2E happy hour er slettet')).toBeVisible();
+    expect((await offers()).some((o) => o.id === created.id)).toBe(false);
+  });
 
   test('a coupon is created, checked, switched off and deleted (M12)', async ({ page }) => {
     for (const c of (await coupons()).filter((c) => c.code.startsWith('E2E'))) await api('DELETE', `${R}/coupons/${c.id}`);

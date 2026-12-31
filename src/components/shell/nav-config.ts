@@ -1,5 +1,6 @@
 import {
   Activity,
+  BadgePercent,
   BarChart3,
   Bike,
   ClipboardList,
@@ -91,6 +92,7 @@ export const MERCHANT_NAV: NavGroup[] = [
     label: 'nav.group.menu',
     items: [
       { label: 'nav.menu', href: '/menu', icon: UtensilsCrossed, permission: 'menu.read' },
+      { label: 'nav.offers', href: '/marketing/offers', icon: BadgePercent, permission: 'coupon.manage' },
       { label: 'nav.coupons', href: '/marketing/coupons', icon: TicketPercent, permission: 'coupon.manage' },
       { label: 'nav.loyalty', href: '/marketing/loyalty', icon: Stamp, permission: 'coupon.manage' },
     ],

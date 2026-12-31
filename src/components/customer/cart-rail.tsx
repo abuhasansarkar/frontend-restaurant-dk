@@ -9,8 +9,10 @@ import { cartItemCount, useCart, useRemoveLine, useUpdateLine, type CartGroup } 
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { comboPartsText } from '@/lib/customer/combo';
 import { nameOf } from '@/lib/customer/localized';
+import { beforeTotalOre, offerEndText, savedOre } from '@/lib/customer/offers';
 import { formatMoney } from '@/lib/format';
 import { useHref, useLocale, useT } from '@/i18n/client';
+import { BeforePrice, OfferBadge } from './offer';
 import { QtyStepper } from './qty-stepper';
 
 /** Lines of one restaurant with steppers (cart rail, cart page). */
@@ -31,6 +33,7 @@ export function CartLines({ group, compact }: { group: CartGroup; compact?: bool
           ...line.options.map((o) => nameOf(locale, o)),
           comboPartsText(locale, line.combo),
         ].filter(Boolean);
+        const before = beforeTotalOre(line);
         return (
           <li key={line.id} className="flex animate-rise-in gap-3 py-3">
             {line.image ? (
@@ -47,6 +50,12 @@ export function CartLines({ group, compact }: { group: CartGroup; compact?: bool
               </p>
               {line.forName ? <p className="text-caption font-semibold text-brand-800">{t('customer.group.for', { name: line.forName })}</p> : null}
               {details.length ? <p className="text-caption text-ink-600">{details.join(', ')}</p> : null}
+              {line.offer ? (
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-ink-600">
+                  <OfferBadge offer={line.offer} />
+                  {line.offer.endsAt && !group.scheduledFor ? offerEndText(t, locale, line.offer.endsAt) : null}
+                </p>
+              ) : null}
               {line.note ? <p className="text-caption italic text-ink-600">“{line.note}”</p> : null}
               <QtyStepper
                 className="mt-2"
@@ -58,11 +67,27 @@ export function CartLines({ group, compact }: { group: CartGroup; compact?: bool
                 onRemove={() => remove.mutate(line.id, { onError: fail })}
               />
             </div>
-            <p className={`tnum shrink-0 font-semibold text-ink-900 ${compact ? 'text-caption' : 'text-body'}`}>{formatMoney(line.lineTotalOre, locale)}</p>
+            <p className={`tnum shrink-0 text-right font-semibold text-ink-900 ${compact ? 'text-caption' : 'text-body'}`}>
+              {formatMoney(line.lineTotalOre, locale)}
+              {before ? <BeforePrice ore={before} className="block text-caption" /> : null}
+            </p>
           </li>
         );
       })}
     </ul>
+  );
+}
+
+/** "Du sparer 24,75 kr.": what offers with a before price take off these lines. */
+export function OfferSaving({ lines, past }: { lines: Parameters<typeof savedOre>[0]; past?: boolean }) {
+  const t = useT();
+  const locale = useLocale();
+  const saved = savedOre(lines);
+  if (!saved) return null;
+  return (
+    <p className="tnum text-caption font-semibold text-success-ink">
+      {t(past ? 'customer.offer.saved' : 'customer.offer.saving', { amount: formatMoney(saved, locale) })}
+    </p>
   );
 }
 
@@ -93,6 +118,7 @@ export function CartRail({ restaurantId }: { restaurantId: string }) {
               <span>{t('customer.cart.subtotal')}</span>
               <span>{formatMoney(group.subtotalOre, locale)}</span>
             </p>
+            <OfferSaving lines={group.lines} />
             {group.minOrderOre && group.subtotalOre < group.minOrderOre ? (
               <p className="text-caption text-warning-ink">
                 {t('customer.cart.minOrderMissing', { amount: formatMoney(group.minOrderOre - group.subtotalOre, locale) })}

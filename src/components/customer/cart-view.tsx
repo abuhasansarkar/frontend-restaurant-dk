@@ -12,6 +12,7 @@ import { RestaurantLogo } from './restaurant-images';
 import { cartItemCount, useCart, useRemoveRestaurant, useSetPrefs, useSyncCartAddress, type CartGroup } from '@/lib/customer/cart';
 import { customerErrorMessage } from '@/lib/customer/errors';
 import { useGroupOrder, type HostGroup } from '@/lib/customer/group-order';
+import { nameOf } from '@/lib/customer/localized';
 import { useLocationState } from '@/lib/customer/location';
 import { useHydrated } from '@/lib/use-hydrated';
 import { cn } from '@/lib/cn';
@@ -19,7 +20,7 @@ import { formatDateTime, formatEtaRange, formatMoney } from '@/lib/format';
 import type { MessageKey } from '@/i18n/translate';
 import { useHref, useLocale, useT } from '@/i18n/client';
 import { AddressDialog } from './address-pill';
-import { CartLines } from './cart-rail';
+import { CartLines, OfferSaving } from './cart-rail';
 import { GroupOrderButton } from './group-order-panel';
 
 type Issue = CartGroup['issues'][number];
@@ -34,6 +35,9 @@ export function useIssueText() {
     }
     if (issue.code === 'RESTAURANT_CLOSED' && issue.nextOpenAt) {
       return `${t('customer.cart.issue.RESTAURANT_CLOSED')} ${t('customer.restaurant.opensNext', { when: formatDateTime(issue.nextOpenAt, locale) })}`;
+    }
+    if (issue.code === 'PRICE_CHANGED' && issue.reason === 'OFFER_ENDED' && issue.offer && issue.unitPriceOre) {
+      return t('customer.offer.ended', { name: nameOf(locale, issue.offer), price: formatMoney(issue.unitPriceOre, locale) });
     }
     return t(`customer.cart.issue.${issue.code}` as MessageKey);
   };
@@ -145,6 +149,7 @@ export function CartView() {
               <dd>{formatMoney(data.totalOre, locale)}</dd>
             </div>
           </dl>
+          <OfferSaving lines={data.groups.flatMap((g) => g.lines)} />
           {data.orderable ? (
             <Button asChild size="lg" block>
               <Link href={href('/checkout')}>{t('customer.cart.checkout')}</Link>
