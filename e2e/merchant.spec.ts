@@ -37,6 +37,19 @@ const items = async () => (await api<Menu>('GET', `${R}/menu`)).categories.flatM
 const topDialog = (page: Page) => page.getByRole('dialog').last();
 
 test.describe('menu', () => {
+  test('the first option group starts without an empty search result (M09)', async ({ page }) => {
+    await page.route(`**/api/v1${R}/menu`, async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...(await response.json()), modifierGroups: [] } });
+    });
+    await page.goto(`/merchant/${RID}/menu/modifiers`);
+    await page.getByRole('button', { name: 'Ny gruppe' }).first().click();
+    await expect(page.getByLabel('Navn (dansk)').first()).toBeVisible();
+    await expect(page.getByText(/^Ingen grupper matcher/)).toHaveCount(0);
+    await page.getByRole('searchbox', { name: 'Søg i grupper' }).fill('ost');
+    await expect(page.getByText('Ingen grupper matcher “ost”')).toBeVisible();
+  });
+
   test('a dish is created, filled in and deleted (M08)', async ({ page }) => {
     for (const item of (await items()).filter((i) => i.nameDa === 'E2E Testret')) await api('DELETE', `${R}/menu/items/${item.id}`);
 

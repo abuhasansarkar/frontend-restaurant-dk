@@ -107,7 +107,7 @@ export function ModifierGroups() {
               aria-label={t('merchant.groups.search')}
               leading={<Search aria-hidden className="size-4" />}
             />
-            {shown.length === 0 ? <p className="px-1 text-body text-ink-600">{t('merchant.groups.noMatch', { q: query.trim() })}</p> : null}
+            {shown.length === 0 && query.trim() ? <p className="px-1 text-body text-ink-600">{t('merchant.groups.noMatch', { q: query.trim() })}</p> : null}
             <ul className="flex flex-col gap-2">
               {shown.map((g) => {
                 const active = g.id === fallback;
